@@ -1,4 +1,4 @@
-const CACHE_NAME = "qlct-tanphuoc-v3";
+const CACHE_NAME = "qlct-tanphuoc-v4";
 
 const CORE_ASSETS = [
   "./",
