@@ -1964,29 +1964,70 @@ function handleFirebaseAuthAction() {
   }
 }
 
+function reportFirebaseAuthError(err) {
+  console.error("Lỗi đăng nhập Google:", err);
+  const code = err?.code || "unknown";
+  const host = window.location.hostname || window.location.origin;
+  setSyncStatus("Đăng nhập chưa thành công (" + code + ")", "text-rose-300");
+  let hint =
+    "• Đảm bảo bạn đã bật Google trong Firebase Console -> Authentication -> Sign-in method.\n" +
+    "• Đảm bảo tên miền '" + host + "' đã được thêm vào Authentication -> Settings -> Authorized domains.";
+  if (code === "auth/unauthorized-domain") {
+    hint = "Tên miền '" + host + "' chưa được cấp phép trong Firebase Console!\nHãy vào Firebase Console -> Authentication -> Settings -> Authorized domains -> Add domain và thêm '" + host + "'.";
+  } else if (code === "auth/popup-blocked") {
+    hint = "Trình duyệt đang chặn cửa sổ bật lên (Popup). Hãy cho phép Popup hoặc thử lại để chuyển sang chế độ chuyển hướng.";
+  } else if (code === "auth/popup-closed-by-user") {
+    hint = "Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.";
+  }
+  const msg = "Lỗi đăng nhập Google (" + code + "): " + (err?.message || code) + "\n\n" + hint;
+  const logEl = document.getElementById("cloudLog");
+  if (logEl) logEl.textContent = msg;
+  alert(msg);
+}
+
 async function signInWithGoogleFirebase() {
   if (!initFirebaseServices()) {
     alert("Không khởi tạo được Firebase SDK. Vui lòng kiểm tra kết nối mạng.");
     return;
   }
   if (window.location.protocol === "file:") {
-    alert("Trình duyệt không hỗ trợ Đăng nhập Google khi mở file trực tiếp (file://). Hãy mở qua localhost hoặc GitHub Pages / Firebase Hosting.");
+    alert("Trình duyệt không hỗ trợ Đăng nhập Google khi mở file trực tiếp (file://). Hãy mở qua localhost, GitHub Pages hoặc Firebase Hosting.");
     return;
   }
+  if (window.self !== window.top) {
+    alert("Không thể đăng nhập Google bên trong khung xem trước (iframe). Vui lòng tải file về và mở trên trang web của bạn (localhost / GitHub Pages / Firebase Hosting).");
+    return;
+  }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+
+  const isStandalonePwa = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalonePwa) {
+    setSyncStatus("Đang chuyển hướng tới trang đăng nhập Google...", "text-amber-300");
+    await fbAuth.signInWithRedirect(provider);
+    return;
+  }
+
   try {
     setSyncStatus("Đang mở cửa sổ đăng nhập Google...", "text-amber-300");
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
     await fbAuth.signInWithPopup(provider);
   } catch (err) {
-    console.error("Lỗi đăng nhập Google:", err);
-    setSyncStatus("Đăng nhập chưa thành công (" + (err.code || err.message) + ")", "text-rose-300");
-    const logEl = document.getElementById("cloudLog");
-    if (logEl) {
-      logEl.textContent = "Lỗi đăng nhập Google: " + (err.message || err.code) +
-        "\n• Đảm bảo bạn đã bật Google trong Firebase Console -> Authentication -> Sign-in method." +
-        "\n• Đảm bảo tên miền đang chạy đã nằm trong Authorized domains.";
+    const code = err?.code || "";
+    if (
+      code === "auth/popup-blocked" ||
+      code === "auth/operation-not-supported-in-this-environment" ||
+      code === "auth/web-storage-unsupported"
+    ) {
+      try {
+        setSyncStatus("Popup bị chặn, đang chuyển hướng đăng nhập Google...", "text-amber-300");
+        await fbAuth.signInWithRedirect(provider);
+        return;
+      } catch (redirErr) {
+        reportFirebaseAuthError(redirErr);
+        return;
+      }
     }
+    reportFirebaseAuthError(err);
   }
 }
 
@@ -6844,6 +6885,11 @@ window.addEventListener("DOMContentLoaded", async () => {
   refreshAllUI();
 
   if (initFirebaseServices() && fbAuth) {
+    if (window.location.protocol.startsWith("http")) {
+      fbAuth.getRedirectResult().catch((err) => {
+        if (err && err.code) reportFirebaseAuthError(err);
+      });
+    }
     fbAuth.onAuthStateChanged(async (user) => {
       updateFirebaseAuthUI(user);
       if (user) {
