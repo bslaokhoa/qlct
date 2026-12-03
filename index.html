@@ -11,10 +11,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- Firebase SDK (App, Auth, Firestore) -->
+  <!-- Firebase SDK (App, Auth, Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; color: #1e293b; }
@@ -60,7 +60,7 @@
         <button onclick="openSavingModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1 shadow">
           <span>+ Gửi / Rút Tiết Kiệm</span>
         </button>
-        <button onclick="handleFirebaseAuthAction()" id="btnFirebaseAuthHeader" class="hidden bg-white hover:bg-teal-50 text-teal-900 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5 shadow">
+        <button onclick="handleFirebaseAuthAction()" id="btnFirebaseAuthHeader" class="bg-white hover:bg-teal-50 text-teal-900 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5 shadow">
           <span id="headerAuthDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="headerAuthText">Đăng nhập Google</span>
         </button>
@@ -688,8 +688,8 @@
         <div class="card p-6 space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="font-bold text-lg text-slate-800">1. Cơ sở dữ liệu Cloud (Firebase Firestore)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Project: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold text-teal-800">quanlychitieu-8c6db</code> • Đồng bộ tức thì & hỗ trợ Offline Persistence</p>
+              <h2 class="font-bold text-lg text-slate-800">1. Cơ sở dữ liệu Cloud (Firebase Realtime Database)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Project: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold text-teal-800">quanlychitieu-8c6db</code> • Không giới hạn lượt Reads/ngày</p>
             </div>
             <span id="fbAuthBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Chưa đăng nhập</span>
           </div>
@@ -701,7 +701,14 @@
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-slate-500">Chế độ đồng bộ:</span>
-              <span class="font-semibold text-teal-800">Tự động theo từng giao dịch + Lưu đệm IndexedDB</span>
+              <span class="font-semibold text-teal-800">Realtime Database + Lưu đệm IndexedDB</span>
+            </div>
+            <div class="pt-1.5 border-t border-slate-200 space-y-1">
+              <label class="block text-[11px] font-semibold text-slate-500">Realtime Database URL (lấy trong Firebase Console → Realtime Database → Data):</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="rtdbUrlInput" placeholder="https://quanlychitieu-8c6db-default-rtdb.asia-southeast1.firebasedatabase.app" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-mono" />
+                <button type="button" onclick="saveRtdbUrlConfig()" class="bg-teal-700 hover:bg-teal-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">Lưu URL</button>
+              </div>
             </div>
           </div>
 
@@ -1074,9 +1081,20 @@
 
 <script>
 // ==================== 1. FIREBASE CONFIG & INITIAL DATA ====================
+const DEFAULT_RTDB_URL = "https://quanlychitieu-8c6db-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+function getConfiguredRtdbUrl() {
+  try {
+    const saved = localStorage.getItem("qlct_rtdb_url");
+    if (saved && saved.startsWith("https://")) return saved.trim().replace(/\/+$/, "");
+  } catch (e) {}
+  return DEFAULT_RTDB_URL;
+}
+
 const firebaseConfig = {
   apiKey: "AIzaSyDMHmLJfh-JyBc2iizYUw5pv9Mif04hRvM",
   authDomain: "quanlychitieu-8c6db.firebaseapp.com",
+  databaseURL: getConfiguredRtdbUrl(),
   projectId: "quanlychitieu-8c6db",
   storageBucket: "quanlychitieu-8c6db.firebasestorage.app",
   messagingSenderId: "469837954570",
@@ -1090,6 +1108,22 @@ let fbCurrentUser = null;
 let fbUnsubscribes = [];
 let fbInitialHydrated = false;
 
+function safeRtdbKey(id) {
+  return String(id || "").replace(/[.#$\[\]\/]/g, "_");
+}
+
+function saveRtdbUrlConfig() {
+  const inp = document.getElementById("rtdbUrlInput");
+  const val = (inp?.value || "").trim().replace(/\/+$/, "");
+  if (!val.startsWith("https://")) {
+    alert("URL Realtime Database phải bắt đầu bằng https:// (lấy trong Firebase Console → Realtime Database → Data).");
+    return;
+  }
+  try { localStorage.setItem("qlct_rtdb_url", val); } catch (e) {}
+  alert("Đã lưu Realtime Database URL mới. Trang sẽ tải lại để kết nối.");
+  location.reload();
+}
+
 function initFirebaseServices() {
   if (fbDb) return true;
   if (typeof firebase === "undefined") {
@@ -1097,12 +1131,10 @@ function initFirebaseServices() {
     return false;
   }
   try {
+    firebaseConfig.databaseURL = getConfiguredRtdbUrl();
     fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
     fbAuth = firebase.auth();
-    fbDb = firebase.firestore();
-    fbDb.enablePersistence({ synchronizeTabs: true }).catch((err) => {
-      console.warn("Firestore persistence:", err.code || err.message);
-    });
+    fbDb = firebase.database();
     return true;
   } catch (err) {
     console.error("Lỗi khởi tạo Firebase:", err);
@@ -1299,6 +1331,9 @@ function mergeWithDefaultConfig(saved) {
   const orderList = Array.isArray(saved.expenseCategoryOrder) && saved.expenseCategoryOrder.length > 0
     ? saved.expenseCategoryOrder
     : Object.keys(mergedExp);
+  orderList.forEach(k => {
+    if (k && !mergedExp[k]) mergedExp[k] = [];
+  });
   const orderedExp = applyExpenseCategoryOrder(mergedExp, orderList);
   return {
     ...structuredClone(DEFAULT_CONFIG),
@@ -2001,16 +2036,13 @@ async function signInWithGoogleFirebase() {
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
 
-  const isStandalonePwa = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  if (isStandalonePwa) {
-    setSyncStatus("Đang chuyển hướng tới trang đăng nhập Google...", "text-amber-300");
-    await fbAuth.signInWithRedirect(provider);
-    return;
-  }
-
   try {
     setSyncStatus("Đang mở cửa sổ đăng nhập Google...", "text-amber-300");
-    await fbAuth.signInWithPopup(provider);
+    const cred = await fbAuth.signInWithPopup(provider);
+    if (cred && cred.user) {
+      updateFirebaseAuthUI(cred.user);
+      await syncFromCloud();
+    }
   } catch (err) {
     const code = err?.code || "";
     if (
@@ -2049,10 +2081,13 @@ function stopFirestoreRealtimeListeners() {
 }
 
 function sanitizeForFirestore(obj) {
+  if (Array.isArray(obj)) {
+    return obj.map(item => (item && typeof item === "object") ? sanitizeForFirestore(item) : item);
+  }
   const clean = {};
   Object.entries(obj || {}).forEach(([k, v]) => {
     if (v !== undefined && !k.startsWith("_")) {
-      clean[k] = v;
+      clean[k] = (v && typeof v === "object" && !Array.isArray(v)) ? sanitizeForFirestore(v) : v;
     }
   });
   return clean;
@@ -2063,29 +2098,29 @@ async function executeSingleFirestoreOp(payload) {
   const { action } = payload;
 
   if (action === "UPSERT_TX" && payload.item?.id) {
-    await fbDb.collection("transactions").doc(String(payload.item.id)).set(sanitizeForFirestore(payload.item), { merge: true });
+    await fbDb.ref("transactions/" + safeRtdbKey(payload.item.id)).set(sanitizeForFirestore(payload.item));
   } else if (action === "DELETE_TX" && payload.id) {
-    await fbDb.collection("transactions").doc(String(payload.id)).delete();
+    await fbDb.ref("transactions/" + safeRtdbKey(payload.id)).remove();
   } else if (action === "UPSERT_SAVING" && payload.item?.id) {
-    await fbDb.collection("savings").doc(String(payload.item.id)).set(sanitizeForFirestore(payload.item), { merge: true });
+    await fbDb.ref("savings/" + safeRtdbKey(payload.item.id)).set(sanitizeForFirestore(payload.item));
   } else if (action === "DELETE_SAVING" && payload.id) {
-    await fbDb.collection("savings").doc(String(payload.id)).delete();
+    await fbDb.ref("savings/" + safeRtdbKey(payload.id)).remove();
   } else if (action === "UPSERT_LOAN" && payload.item?.id) {
-    await fbDb.collection("loans").doc(String(payload.item.id)).set(sanitizeForFirestore(payload.item), { merge: true });
+    await fbDb.ref("loans/" + safeRtdbKey(payload.item.id)).set(sanitizeForFirestore(payload.item));
   } else if (action === "DELETE_LOAN" && payload.id) {
-    await fbDb.collection("loans").doc(String(payload.id)).delete();
+    await fbDb.ref("loans/" + safeRtdbKey(payload.id)).remove();
   } else if (action === "SAVE_CONFIG" && payload.config) {
-    await fbDb.collection("meta").doc("config").set(sanitizeForFirestore(payload.config));
+    await fbDb.ref("meta/config").set(sanitizeForFirestore(payload.config));
   } else if (action === "UPSERT_BATCH_BY_ID" && payload.entity && Array.isArray(payload.items)) {
-    const colName = payload.entity;
-    const batch = fbDb.batch();
+    const updates = {};
     payload.items.forEach(item => {
       if (item && item.id) {
-        const ref = fbDb.collection(colName).doc(String(item.id));
-        batch.set(ref, sanitizeForFirestore(item), { merge: true });
+        updates[payload.entity + "/" + safeRtdbKey(item.id)] = sanitizeForFirestore(item);
       }
     });
-    await batch.commit();
+    if (Object.keys(updates).length > 0) {
+      await fbDb.ref().update(updates);
+    }
   }
 }
 
@@ -2109,7 +2144,7 @@ function enqueueGasPayload(payload) {
     return;
   }
 
-  setSyncStatus(`Đang đồng bộ Firebase (${pendingSyncQueue.length} mục)...`, "text-amber-300");
+  setSyncStatus(`Đang đồng bộ Realtime DB (${pendingSyncQueue.length} mục)...`, "text-amber-300");
   clearTimeout(flushDebounceTimer);
   flushDebounceTimer = setTimeout(() => {
     flushSyncQueue();
@@ -2128,10 +2163,10 @@ async function flushSyncQueue() {
       saveSyncQueue();
     }
     if (pendingSyncQueue.length === 0 && fbCurrentUser) {
-      setSyncStatus("Đã đồng bộ Firebase • " + fbCurrentUser.email, "text-emerald-300");
+      setSyncStatus("Đã đồng bộ Realtime DB • " + fbCurrentUser.email, "text-emerald-300");
     }
   } catch (err) {
-    console.warn("Lỗi đồng bộ Firestore:", err);
+    console.warn("Lỗi đồng bộ Realtime DB:", err);
     setSyncStatus(`Lỗi đồng bộ (${err.code || err.message})`, "text-rose-300");
   } finally {
     isFlushingQueue = false;
@@ -2174,37 +2209,73 @@ function pushUpdatedTransactionsIncremental(txItems, savItems = [], loanItems = 
   }
 }
 
+function rtdbSnapshotToList(snap, normalizer) {
+  const val = snap && snap.exists() ? snap.val() : null;
+  if (!val || typeof val !== "object") return [];
+  const entries = Array.isArray(val) ? val.map((v, i) => [String(i), v]) : Object.entries(val);
+  const list = [];
+  entries.forEach(([key, d]) => {
+    if (d && typeof d === "object") {
+      const item = normalizer(key, d);
+      if (item) list.push(item);
+    }
+  });
+  return list;
+}
+
+function normalizeRtdbTx(key, d) {
+  if (!d.date && d.amount === undefined && !d.category && !d.note) return null;
+  return {
+    ...d,
+    id: d.id || key,
+    date: normalizeIsoDate(d.date || ""),
+    amount: Number(d.amount) || 0,
+    excludeFromStats: Boolean(d.excludeFromStats === true || String(d.note || "").trim().toLowerCase().startsWith("[không thống kê]"))
+  };
+}
+
+function normalizeRtdbSaving(key, d) {
+  if (!d.date && d.amount === undefined) return null;
+  return {
+    ...d,
+    id: d.id || key,
+    date: normalizeIsoDate(d.date || ""),
+    amount: Math.abs(Number(d.amount) || 0)
+  };
+}
+
+function normalizeRtdbLoan(key, d) {
+  if (!d.date && d.amount === undefined && !d.person) return null;
+  return {
+    ...d,
+    id: d.id || key,
+    date: normalizeIsoDate(d.date || ""),
+    amount: Math.abs(Number(d.amount) || 0),
+    settled: Boolean(d.settled)
+  };
+}
+
 function startFirestoreRealtimeListeners() {
   if (!fbDb || !fbCurrentUser) return;
   stopFirestoreRealtimeListeners();
 
-  const unsubConfig = fbDb.collection("meta").doc("config").onSnapshot((doc) => {
-    if (!doc.exists || isFullPushRunning) return;
-    const remoteCfg = doc.data();
+  const cfgRef = fbDb.ref("meta/config");
+  const cfgHandler = cfgRef.on("value", (snap) => {
+    if (!snap.exists() || isFullPushRunning) return;
+    if (pendingSyncQueue.some(p => p.action === "SAVE_CONFIG")) return;
+    const remoteCfg = snap.val();
     if (remoteCfg && typeof remoteCfg === "object") {
-      if (pendingSyncQueue.some(p => p.action === "SAVE_CONFIG")) return;
       state.config = mergeWithDefaultConfig({ ...state.config, ...remoteCfg });
       persistLocal();
       refreshAllUI();
     }
   }, (err) => console.warn("Config listener:", err));
 
-  const unsubTx = fbDb.collection("transactions").onSnapshot((snap) => {
+  const txRef = fbDb.ref("transactions");
+  const txHandler = txRef.on("value", (snap) => {
     if (isFullPushRunning) return;
-    if (snap.empty && state.transactions.length > 0 && !fbInitialHydrated) return;
-    const list = [];
-    snap.forEach(doc => {
-      const d = doc.data();
-      if (d && (d.date || d.amount !== undefined || d.category || d.note)) {
-        list.push({
-          ...d,
-          id: d.id || doc.id,
-          date: normalizeIsoDate(d.date || ""),
-          amount: Number(d.amount) || 0,
-          excludeFromStats: Boolean(d.excludeFromStats === true || String(d.note || "").trim().toLowerCase().startsWith("[không thống kê]"))
-        });
-      }
-    });
+    const list = rtdbSnapshotToList(snap, normalizeRtdbTx);
+    if (!snap.exists() && state.transactions.length > 0 && !fbInitialHydrated) return;
     if (list.length > 0 || fbInitialHydrated) {
       state.transactions = list;
       applyInvestmentSavingsRule();
@@ -2213,21 +2284,11 @@ function startFirestoreRealtimeListeners() {
     }
   }, (err) => console.warn("Transactions listener:", err));
 
-  const unsubSav = fbDb.collection("savings").onSnapshot((snap) => {
+  const savRef = fbDb.ref("savings");
+  const savHandler = savRef.on("value", (snap) => {
     if (isFullPushRunning) return;
-    if (snap.empty && state.savings.length > 0 && !fbInitialHydrated) return;
-    const list = [];
-    snap.forEach(doc => {
-      const d = doc.data();
-      if (d && (d.date || d.amount !== undefined)) {
-        list.push({
-          ...d,
-          id: d.id || doc.id,
-          date: normalizeIsoDate(d.date || ""),
-          amount: Math.abs(Number(d.amount) || 0)
-        });
-      }
-    });
+    const list = rtdbSnapshotToList(snap, normalizeRtdbSaving);
+    if (!snap.exists() && state.savings.length > 0 && !fbInitialHydrated) return;
     if (list.length > 0 || fbInitialHydrated) {
       state.savings = list;
       persistLocal();
@@ -2235,22 +2296,11 @@ function startFirestoreRealtimeListeners() {
     }
   }, (err) => console.warn("Savings listener:", err));
 
-  const unsubLoan = fbDb.collection("loans").onSnapshot((snap) => {
+  const loanRef = fbDb.ref("loans");
+  const loanHandler = loanRef.on("value", (snap) => {
     if (isFullPushRunning) return;
-    if (snap.empty && state.loans.length > 0 && !fbInitialHydrated) return;
-    const list = [];
-    snap.forEach(doc => {
-      const d = doc.data();
-      if (d && (d.date || d.amount !== undefined || d.person)) {
-        list.push({
-          ...d,
-          id: d.id || doc.id,
-          date: normalizeIsoDate(d.date || ""),
-          amount: Math.abs(Number(d.amount) || 0),
-          settled: Boolean(d.settled)
-        });
-      }
-    });
+    const list = rtdbSnapshotToList(snap, normalizeRtdbLoan);
+    if (!snap.exists() && state.loans.length > 0 && !fbInitialHydrated) return;
     if (list.length > 0 || fbInitialHydrated) {
       state.loans = list;
       persistLocal();
@@ -2258,7 +2308,12 @@ function startFirestoreRealtimeListeners() {
     }
   }, (err) => console.warn("Loans listener:", err));
 
-  fbUnsubscribes = [unsubConfig, unsubTx, unsubSav, unsubLoan];
+  fbUnsubscribes = [
+    () => cfgRef.off("value", cfgHandler),
+    () => txRef.off("value", txHandler),
+    () => savRef.off("value", savHandler),
+    () => loanRef.off("value", loanHandler)
+  ];
 }
 
 async function syncFromCloud(options = {}) {
@@ -2269,66 +2324,29 @@ async function syncFromCloud(options = {}) {
   }
 
   try {
-    setSyncStatus("Đang tải dữ liệu từ Firebase Firestore...", "text-amber-300");
+    setSyncStatus("Đang tải dữ liệu từ Realtime Database...", "text-amber-300");
     if (pendingSyncQueue.length > 0) {
       await flushSyncQueue();
     }
 
     const [cfgSnap, txSnap, savSnap, loanSnap] = await Promise.all([
-      fbDb.collection("meta").doc("config").get(),
-      fbDb.collection("transactions").get(),
-      fbDb.collection("savings").get(),
-      fbDb.collection("loans").get()
+      fbDb.ref("meta/config").once("value"),
+      fbDb.ref("transactions").once("value"),
+      fbDb.ref("savings").once("value"),
+      fbDb.ref("loans").once("value")
     ]);
 
-    const cloudTxs = [];
-    txSnap.forEach(doc => {
-      const d = doc.data();
-      if (d) {
-        cloudTxs.push({
-          ...d,
-          id: d.id || doc.id,
-          date: normalizeIsoDate(d.date || ""),
-          amount: Number(d.amount) || 0,
-          excludeFromStats: Boolean(d.excludeFromStats === true || String(d.note || "").trim().toLowerCase().startsWith("[không thống kê]"))
-        });
-      }
-    });
+    const cloudTxs = rtdbSnapshotToList(txSnap, normalizeRtdbTx);
+    const cloudSavs = rtdbSnapshotToList(savSnap, normalizeRtdbSaving);
+    const cloudLoans = rtdbSnapshotToList(loanSnap, normalizeRtdbLoan);
 
-    const cloudSavs = [];
-    savSnap.forEach(doc => {
-      const d = doc.data();
-      if (d) {
-        cloudSavs.push({
-          ...d,
-          id: d.id || doc.id,
-          date: normalizeIsoDate(d.date || ""),
-          amount: Math.abs(Number(d.amount) || 0)
-        });
-      }
-    });
-
-    const cloudLoans = [];
-    loanSnap.forEach(doc => {
-      const d = doc.data();
-      if (d) {
-        cloudLoans.push({
-          ...d,
-          id: d.id || doc.id,
-          date: normalizeIsoDate(d.date || ""),
-          amount: Math.abs(Number(d.amount) || 0),
-          settled: Boolean(d.settled)
-        });
-      }
-    });
-
-    const isCloudEmpty = cloudTxs.length === 0 && cloudSavs.length === 0 && cloudLoans.length === 0 && !cfgSnap.exists;
+    const isCloudEmpty = cloudTxs.length === 0 && cloudSavs.length === 0 && cloudLoans.length === 0 && !cfgSnap.exists();
     const hasLocalData = state.transactions.length > 0 || state.savings.length > 0 || state.loans.length > 0;
 
     if (isCloudEmpty && hasLocalData && !options.allowOverwriteWithEmpty) {
       const autoUpload = confirm(
-        `Kho Firebase Firestore hiện đang trống (0 dòng), trong khi trên máy bạn đang có ${state.transactions.length} Thu/Chi và ${state.savings.length} Tiết kiệm.\n\n` +
-        `• Bấm "OK" để ĐẨY toàn bộ dữ liệu trên máy lên Firebase ngay bây giờ.\n` +
+        `Kho Firebase Realtime Database hiện đang trống (0 dòng), trong khi trên máy bạn đang có ${state.transactions.length} Thu/Chi và ${state.savings.length} Tiết kiệm.\n\n` +
+        `• Bấm "OK" để ĐẨY toàn bộ dữ liệu trên máy lên Realtime Database ngay bây giờ.\n` +
         `• Bấm "Hủy" để giữ nguyên dữ liệu trên máy.`
       );
       if (autoUpload) {
@@ -2340,9 +2358,9 @@ async function syncFromCloud(options = {}) {
     }
 
     createPrePushSnapshot("before_pull_from_firebase");
-    pushUndoState("Tải dữ liệu từ Firebase");
-    if (cfgSnap.exists) {
-      state.config = mergeWithDefaultConfig({ ...state.config, ...cfgSnap.data() });
+    pushUndoState("Tải dữ liệu từ Realtime DB");
+    if (cfgSnap.exists()) {
+      state.config = mergeWithDefaultConfig({ ...state.config, ...cfgSnap.val() });
     }
     state.transactions = cloudTxs;
     state.savings = cloudSavs;
@@ -2354,23 +2372,23 @@ async function syncFromCloud(options = {}) {
     fbInitialHydrated = true;
     startFirestoreRealtimeListeners();
 
-    setSyncStatus(`Đã đồng bộ Firebase (${cloudTxs.length} GD) • ${fbCurrentUser.email}`, "text-emerald-300");
+    setSyncStatus(`Đã đồng bộ Realtime DB (${cloudTxs.length} GD) • ${fbCurrentUser.email}`, "text-emerald-300");
     const logEl = document.getElementById("cloudLog");
     if (logEl) {
       logEl.textContent =
-        "Đọc từ Firebase Firestore lúc " + new Date().toLocaleString("vi-VN") +
+        "Đọc từ Firebase Realtime Database lúc " + new Date().toLocaleString("vi-VN") +
         "\n• Tài khoản: " + fbCurrentUser.email +
         "\n• Thu/Chi: " + cloudTxs.length + " dòng" +
         "\n• Tiết kiệm: " + cloudSavs.length + " dòng" +
         "\n• Mượn/Cho vay: " + cloudLoans.length + " dòng";
     }
   } catch (err) {
-    console.error("Lỗi tải dữ liệu Firebase:", err);
-    setSyncStatus("Lỗi đọc Firebase (" + (err.code || err.message) + ")", "text-rose-300");
+    console.error("Lỗi tải dữ liệu Realtime DB:", err);
+    setSyncStatus("Lỗi đọc Realtime DB (" + (err.code || err.message) + ")", "text-rose-300");
     const logEl = document.getElementById("cloudLog");
     if (logEl) {
-      logEl.textContent = "Lỗi đọc dữ liệu từ Firestore: " + (err.message || err.code) +
-        "\n• Kiểm tra Firestore Rules đã cho phép email " + (fbCurrentUser?.email || "") + " đọc/ghi chưa.";
+      logEl.textContent = "Lỗi đọc dữ liệu từ Realtime Database: " + (err.message || err.code) +
+        "\n• Kiểm tra lại Realtime Database URL và Rules đã cho phép email " + (fbCurrentUser?.email || "") + " đọc/ghi chưa.";
     }
   }
 }
@@ -2404,16 +2422,12 @@ async function commitFirestoreBatches(operations, onProgress) {
   for (let i = 0; i < operations.length; i += chunkSize) {
     if (cancelFullPushRequested) throw new Error("Người dùng đã bấm dừng đồng bộ");
     const slice = operations.slice(i, i + chunkSize);
-    const batch = fbDb.batch();
+    const updates = {};
     slice.forEach(op => {
-      const ref = fbDb.collection(op.collection).doc(String(op.id));
-      if (op.type === "delete") {
-        batch.delete(ref);
-      } else {
-        batch.set(ref, sanitizeForFirestore(op.data), { merge: true });
-      }
+      const path = op.collection + "/" + safeRtdbKey(op.id);
+      updates[path] = (op.type === "delete") ? null : sanitizeForFirestore(op.data);
     });
-    await batch.commit();
+    await fbDb.ref().update(updates);
     if (typeof onProgress === "function") {
       onProgress(Math.min(i + chunkSize, operations.length), operations.length);
     }
@@ -2444,7 +2458,7 @@ async function pushAllToCloud(options = {}) {
 
   if (!options.skipConfirm) {
     const okStart = confirm(
-      `Đẩy toàn bộ dữ liệu hiện tại lên Firebase Firestore?\n` +
+      `Đẩy toàn bộ dữ liệu hiện tại lên Firebase Realtime Database?\n` +
       `• Thu/Chi: ${txs.length} dòng\n` +
       `• Tiết kiệm: ${savs.length} dòng\n` +
       `• Mượn/Cho vay: ${loansList.length} dòng`
@@ -2471,8 +2485,8 @@ async function pushAllToCloud(options = {}) {
   }
 
   try {
-    setSyncStatus("Đang lưu cấu hình lên Firebase...", "text-amber-300");
-    await fbDb.collection("meta").doc("config").set(sanitizeForFirestore(state.config));
+    setSyncStatus("Đang lưu cấu hình lên Realtime DB...", "text-amber-300");
+    await fbDb.ref("meta/config").set(sanitizeForFirestore(state.config));
 
     const ops = [];
     txs.forEach(item => { if (item?.id) ops.push({ type: "set", collection: "transactions", id: item.id, data: item }); });
@@ -2484,8 +2498,8 @@ async function pushAllToCloud(options = {}) {
     (pendingDeletedIds.loans || []).forEach(id => ops.push({ type: "delete", collection: "loans", id }));
 
     await commitFirestoreBatches(ops, (done, total) => {
-      setSyncStatus(`Đang đẩy Firebase ${done}/${total} mục...`, "text-amber-300");
-      if (logEl) logEl.textContent = `Đang đồng bộ lên Firebase Firestore: ${done} / ${total} bản ghi...`;
+      setSyncStatus(`Đang đẩy Realtime DB ${done}/${total} mục...`, "text-amber-300");
+      if (logEl) logEl.textContent = `Đang đồng bộ lên Realtime Database: ${done} / ${total} bản ghi...`;
     });
 
     pendingDeletedIds = { transactions: [], savings: [], loans: [] };
@@ -2494,18 +2508,18 @@ async function pushAllToCloud(options = {}) {
     startFirestoreRealtimeListeners();
 
     const doneTime = new Date().toLocaleTimeString("vi-VN");
-    setSyncStatus(`Đã đồng bộ Firebase lúc ${doneTime}`, "text-emerald-300");
+    setSyncStatus(`Đã đồng bộ Realtime DB lúc ${doneTime}`, "text-emerald-300");
     if (logEl) {
       logEl.textContent =
-        "ĐỒNG BỘ FIREBASE THÀNH CÔNG lúc " + new Date().toLocaleString("vi-VN") +
+        "ĐỒNG BỘ REALTIME DATABASE THÀNH CÔNG lúc " + new Date().toLocaleString("vi-VN") +
         "\n• Thu/Chi: " + txs.length + " dòng" +
         "\n• Tiết kiệm: " + savs.length + " dòng" +
         "\n• Mượn/Cho vay: " + loansList.length + " dòng";
     }
   } catch (err) {
-    setSyncStatus(`Lỗi đẩy Firebase (${err.code || err.message})`, "text-rose-300");
+    setSyncStatus(`Lỗi đẩy Realtime DB (${err.code || err.message})`, "text-rose-300");
     if (logEl) {
-      logEl.textContent = "Chưa hoàn tất đẩy dữ liệu lên Firebase: " + (err.message || err.code);
+      logEl.textContent = "Chưa hoàn tất đẩy dữ liệu lên Realtime Database: " + (err.message || err.code);
     }
   } finally {
     isFullPushRunning = false;
@@ -2531,7 +2545,7 @@ async function wipeAllDataWithConfirm() {
     `• Sổ Tiết Kiệm: ${savCount} giao dịch\n` +
     `• Mượn & Cho Vay: ${loanCount} khoản\n` +
     (isCloudConnected
-      ? `• Xóa đồng thời trên cả TRÌNH DUYỆT (IndexedDB) và FIREBASE CLOUD (${fbCurrentUser.email})!\n\n`
+      ? `• Xóa đồng thời trên cả TRÌNH DUYỆT (IndexedDB) và FIREBASE REALTIME DB (${fbCurrentUser.email})!\n\n`
       : `• Xóa toàn bộ trên TRÌNH DUYỆT (IndexedDB) (Bạn chưa đăng nhập Firebase nên dữ liệu Cloud không bị tác động).\n\n`) +
     `Hành động này KHÔNG THỂ HOÀN TÁC. Bạn có chắc chắn muốn tiếp tục?`
   );
@@ -2557,24 +2571,8 @@ async function wipeAllDataWithConfirm() {
     savePendingDeletedIds();
 
     if (isCloudConnected) {
-      setSyncStatus("Đang xóa toàn bộ dữ liệu trên Firebase Cloud...", "text-amber-300");
-      if (logEl) logEl.textContent = "Đang tải danh sách bản ghi trên Firebase Firestore để xóa sạch...";
-
-      const collections = ["transactions", "savings", "loans"];
-      const deleteOps = [];
-      for (const col of collections) {
-        const snap = await fbDb.collection(col).get();
-        snap.forEach(doc => {
-          deleteOps.push({ type: "delete", collection: col, id: doc.id });
-        });
-      }
-
-      if (deleteOps.length > 0) {
-        await commitFirestoreBatches(deleteOps, (done, total) => {
-          setSyncStatus(`Đang xóa trên Firebase ${done}/${total}...`, "text-amber-300");
-          if (logEl) logEl.textContent = `Đang xóa dữ liệu trên Firebase Firestore: ${done} / ${total} bản ghi...`;
-        });
-      }
+      setSyncStatus("Đang xóa toàn bộ dữ liệu trên Realtime Database...", "text-amber-300");
+      await fbDb.ref().update({ transactions: null, savings: null, loans: null });
     }
 
     state.transactions = [];
@@ -2584,11 +2582,11 @@ async function wipeAllDataWithConfirm() {
     refreshAllUI();
 
     if (isCloudConnected) {
-      setSyncStatus("Đã xóa sạch toàn bộ dữ liệu (Máy & Firebase)", "text-emerald-300");
+      setSyncStatus("Đã xóa sạch toàn bộ dữ liệu (Máy & Realtime DB)", "text-emerald-300");
       if (logEl) {
         logEl.textContent =
           "ĐÃ XÓA TOÀN BỘ DỮ LIỆU THÀNH CÔNG lúc " + new Date().toLocaleString("vi-VN") +
-          "\n• Đã làm trống Thu/Chi, Tiết kiệm, Mượn/Cho vay trên cả trình duyệt và Firebase Cloud." +
+          "\n• Đã làm trống Thu/Chi, Tiết kiệm, Mượn/Cho vay trên cả trình duyệt và Realtime Database." +
           "\n• Bạn có thể chọn file Excel (.xlsx) hoặc JSON (.json) bên phải để nạp lại dữ liệu mới.";
       }
     } else {
@@ -6983,6 +6981,8 @@ function refreshAllUI() {
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
+  const rtdbUrlInp = document.getElementById("rtdbUrlInput");
+  if (rtdbUrlInp) rtdbUrlInp.value = getConfiguredRtdbUrl();
   await hydrateStateFromIDB();
   const idbQueue = await idbGetItem("qlct_sync_queue");
   if (Array.isArray(idbQueue) && idbQueue.length > 0 && pendingSyncQueue.length === 0) {
