@@ -1055,19 +1055,19 @@
   </div>
 
   <!-- ==================== FLOATING ACTION BUTTON (+) ==================== -->
-  <div id="fabContainer" class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2">
-    <div id="fabQuickMenu" class="hidden flex-col items-end gap-2 mb-1">
-      <button type="button" onclick="closeFabMenu(); openLoanModal();" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg transition">
+  <div id="fabContainer" class="fixed bottom-8 left-4 sm:bottom-9 sm:left-6 z-40 flex flex-col items-start gap-2">
+    <div id="fabQuickMenu" class="hidden flex-col items-start gap-2 mb-1">
+      <button type="button" onclick="closeFabMenu(); openLoanModal();" class="flex items-center gap-2 whitespace-nowrap bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg transition">
         <span>⇄ Mượn / Cho vay</span>
       </button>
-      <button type="button" onclick="closeFabMenu(); openSavingModal();" class="flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg transition">
+      <button type="button" onclick="closeFabMenu(); openSavingModal();" class="flex items-center gap-2 whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg transition">
         <span>💰 Gửi / Rút Tiết kiệm</span>
       </button>
-      <button type="button" onclick="closeFabMenu(); openTxModal();" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg transition">
+      <button type="button" onclick="closeFabMenu(); openTxModal();" class="flex items-center gap-2 whitespace-nowrap bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg transition">
         <span>✏️ Ghi Thu / Chi</span>
       </button>
     </div>
-    <button type="button" onclick="handleFabMainClick()" id="fabMainBtn" title="Thêm giao dịch mới" class="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-teal-700 hover:bg-teal-600 active:scale-95 text-white shadow-xl border-2 border-white/80 flex items-center justify-center text-2xl sm:text-3xl font-bold transition-transform">
+    <button type="button" onclick="handleFabMainClick()" id="fabMainBtn" title="Thêm giao dịch mới" class="w-14 h-14 shrink-0 aspect-square rounded-full bg-teal-700 hover:bg-teal-600 active:scale-95 text-white shadow-xl border-2 border-white/80 flex items-center justify-center text-3xl leading-none font-bold transition-transform">
       <span id="fabMainIcon">+</span>
     </button>
   </div>
@@ -4551,8 +4551,15 @@ function bindCategoryLongPressDrag(handleEl, options) {
   let holdTimer = null;
   let startX = 0;
   let startY = 0;
+  let offsetX = 0;
+  let offsetY = 0;
   let isDragging = false;
+  let activeMode = null; // "touch" | "mouse"
   let currentTargetEl = null;
+  let ghostEl = null;
+
+  handleEl.style.webkitTouchCallout = "none";
+  handleEl.style.touchAction = "manipulation";
 
   const clearHoldTimer = () => {
     if (holdTimer) {
@@ -4563,23 +4570,63 @@ function bindCategoryLongPressDrag(handleEl, options) {
 
   const clearTargetHighlight = () => {
     if (currentTargetEl) {
-      currentTargetEl.classList.remove("ring-2", "ring-amber-400", "bg-amber-50/70");
+      currentTargetEl.classList.remove("ring-2", "ring-amber-500", "bg-amber-100/70");
       currentTargetEl = null;
     }
+  };
+
+  const removeGhost = () => {
+    if (ghostEl && ghostEl.parentNode) {
+      ghostEl.parentNode.removeChild(ghostEl);
+    }
+    ghostEl = null;
+  };
+
+  const createGhost = (clientX, clientY) => {
+    removeGhost();
+    const rect = visualEl.getBoundingClientRect();
+    offsetX = clientX - rect.left;
+    offsetY = clientY - rect.top;
+
+    const clone = visualEl.cloneNode(true);
+    clone.style.position = "fixed";
+    clone.style.left = rect.left + "px";
+    clone.style.top = rect.top + "px";
+    clone.style.width = rect.width + "px";
+    clone.style.margin = "0";
+    clone.style.pointerEvents = "none";
+    clone.style.zIndex = "9999";
+    clone.style.opacity = "0.94";
+    clone.style.transform = "scale(1.03)";
+    clone.style.boxShadow = "0 14px 30px rgba(15, 23, 42, 0.22)";
+    clone.classList.add("ring-2", "ring-teal-500", "bg-white");
+    document.body.appendChild(clone);
+    ghostEl = clone;
+  };
+
+  const moveGhost = (clientX, clientY) => {
+    if (!ghostEl) return;
+    ghostEl.style.left = (clientX - offsetX) + "px";
+    ghostEl.style.top = (clientY - offsetY) + "px";
   };
 
   const cleanupDrag = () => {
     clearHoldTimer();
     clearTargetHighlight();
+    removeGhost();
     if (isDragging) {
-      visualEl.classList.remove("ring-2", "ring-teal-500", "bg-teal-50", "shadow-lg", "scale-[1.02]", "opacity-90", "z-20");
+      visualEl.classList.remove("opacity-35", "ring-2", "ring-teal-400");
       document.body.style.userSelect = "";
+      document.body.style.webkitUserSelect = "";
       isDragging = false;
       activeCategoryDrag = null;
     }
-    window.removeEventListener("pointermove", onPointerMove);
-    window.removeEventListener("pointerup", onPointerUp);
-    window.removeEventListener("pointercancel", onPointerCancel);
+    activeMode = null;
+    window.removeEventListener("touchmove", onTouchMove);
+    window.removeEventListener("touchend", onTouchEnd);
+    window.removeEventListener("touchcancel", onTouchCancel);
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
   };
 
   const findHoverTarget = (clientX, clientY) => {
@@ -4594,7 +4641,67 @@ function bindCategoryLongPressDrag(handleEl, options) {
     return null;
   };
 
-  const onPointerMove = (e) => {
+  const activateDrag = (clientX, clientY) => {
+    isDragging = true;
+    activeCategoryDrag = { dragType, itemKey, parentKey };
+    document.body.style.userSelect = "none";
+    document.body.style.webkitUserSelect = "none";
+    visualEl.classList.add("opacity-35", "ring-2", "ring-teal-400");
+    createGhost(clientX, clientY);
+    if (navigator.vibrate) {
+      try { navigator.vibrate(25); } catch (_) {}
+    }
+  };
+
+  const updateHover = (clientX, clientY) => {
+    moveGhost(clientX, clientY);
+    const target = findHoverTarget(clientX, clientY);
+    if (target !== currentTargetEl) {
+      clearTargetHighlight();
+      if (target) {
+        currentTargetEl = target;
+        currentTargetEl.classList.add("ring-2", "ring-amber-500", "bg-amber-100/70");
+      }
+    }
+  };
+
+  const finishDrop = (clientX, clientY) => {
+    const target = (clientX !== undefined && clientY !== undefined ? findHoverTarget(clientX, clientY) : null) || currentTargetEl;
+    const targetKey = target ? target.getAttribute("data-drag-key") : null;
+    cleanupDrag();
+    if (targetKey && targetKey !== itemKey && typeof onDropReorder === "function") {
+      onDropReorder(itemKey, targetKey);
+    }
+  };
+
+  const onTouchMove = (e) => {
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    if (!isDragging) {
+      if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > 10) {
+        cleanupDrag();
+      }
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    updateHover(touch.clientX, touch.clientY);
+  };
+
+  const onTouchEnd = (e) => {
+    if (!isDragging) {
+      cleanupDrag();
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    const touch = (e.changedTouches && e.changedTouches[0]) || null;
+    finishDrop(touch ? touch.clientX : undefined, touch ? touch.clientY : undefined);
+  };
+
+  const onTouchCancel = () => {
+    cleanupDrag();
+  };
+
+  const onMouseMove = (e) => {
     if (!isDragging) {
       if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
         cleanupDrag();
@@ -4602,36 +4709,42 @@ function bindCategoryLongPressDrag(handleEl, options) {
       return;
     }
     e.preventDefault();
-    const target = findHoverTarget(e.clientX, e.clientY);
-    if (target !== currentTargetEl) {
-      clearTargetHighlight();
-      if (target) {
-        currentTargetEl = target;
-        currentTargetEl.classList.add("ring-2", "ring-amber-400", "bg-amber-50/70");
-      }
-    }
+    updateHover(e.clientX, e.clientY);
   };
 
-  const onPointerUp = (e) => {
-    if (isDragging) {
-      const target = findHoverTarget(e.clientX, e.clientY) || currentTargetEl;
-      const targetKey = target ? target.getAttribute("data-drag-key") : null;
+  const onMouseUp = (e) => {
+    if (!isDragging) {
       cleanupDrag();
-      if (targetKey && targetKey !== itemKey && typeof onDropReorder === "function") {
-        onDropReorder(itemKey, targetKey);
-      }
       return;
     }
-    cleanupDrag();
+    finishDrop(e.clientX, e.clientY);
   };
 
-  const onPointerCancel = () => {
-    cleanupDrag();
-  };
-
-  handleEl.addEventListener("pointerdown", (e) => {
-    if (e.button !== undefined && e.button !== 0) return;
+  handleEl.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
     if (e.target.closest("button, input, select, textarea, a")) return;
+    const touch = e.touches[0];
+    activeMode = "touch";
+    startX = touch.clientX;
+    startY = touch.clientY;
+    isDragging = false;
+    clearHoldTimer();
+
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      activateDrag(startX, startY);
+    }, 300);
+
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: false });
+    window.addEventListener("touchcancel", onTouchCancel);
+  }, { passive: true });
+
+  handleEl.addEventListener("mousedown", (e) => {
+    if (activeMode === "touch") return;
+    if (e.button !== 0) return;
+    if (e.target.closest("button, input, select, textarea, a")) return;
+    activeMode = "mouse";
     startX = e.clientX;
     startY = e.clientY;
     isDragging = false;
@@ -4639,18 +4752,17 @@ function bindCategoryLongPressDrag(handleEl, options) {
 
     holdTimer = setTimeout(() => {
       holdTimer = null;
-      isDragging = true;
-      activeCategoryDrag = { dragType, itemKey, parentKey };
-      document.body.style.userSelect = "none";
-      visualEl.classList.add("ring-2", "ring-teal-500", "bg-teal-50", "shadow-lg", "scale-[1.02]", "opacity-90", "z-20");
-      if (navigator.vibrate) {
-        try { navigator.vibrate(20); } catch (_) {}
-      }
-    }, 320);
+      activateDrag(startX, startY);
+    }, 300);
 
-    window.addEventListener("pointermove", onPointerMove, { passive: false });
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerCancel);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+  });
+
+  handleEl.addEventListener("contextmenu", (e) => {
+    if (isDragging || holdTimer) {
+      e.preventDefault();
+    }
   });
 
   if (typeof onDoubleClickDelete === "function") {
