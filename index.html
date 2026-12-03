@@ -36,7 +36,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- HEADER -->
-  <header class="bg-teal-800 text-white shadow-md sticky top-0 z-30">
+  <header class="bg-teal-800 text-white">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div>
@@ -67,18 +67,19 @@
       </div>
     </div>
 
-    <!-- NAVIGATION TABS -->
-    <nav class="bg-teal-900/60 border-t border-teal-700/60">
-      <div class="max-w-7xl mx-auto px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar text-xs sm:text-sm font-medium">
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active px-4 py-1.5 rounded-lg whitespace-nowrap transition">Tổng quan & Biểu đồ</button>
-        <button onclick="switchTab('history')" id="nav-history" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Lịch sử Thu / Chi</button>
-        <button onclick="switchTab('savings')" id="nav-savings" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Sổ Tiết Kiệm</button>
-        <button onclick="switchTab('loans')" id="nav-loans" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Mượn & Cho Vay</button>
-        <button onclick="switchTab('categories')" id="nav-categories" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Quản lý Danh mục</button>
-        <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Firebase Cloud & Import Excel</button>
-      </div>
-    </nav>
   </header>
+
+  <!-- STICKY NAVIGATION TABS -->
+  <nav class="bg-teal-900 text-white border-t border-teal-700/60 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar text-xs sm:text-sm font-medium">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn tab-active px-4 py-1.5 rounded-lg whitespace-nowrap transition">Tổng quan & Biểu đồ</button>
+      <button onclick="switchTab('history')" id="nav-history" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Lịch sử Thu / Chi</button>
+      <button onclick="switchTab('savings')" id="nav-savings" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Sổ Tiết Kiệm</button>
+      <button onclick="switchTab('loans')" id="nav-loans" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Mượn & Cho Vay</button>
+      <button onclick="switchTab('categories')" id="nav-categories" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Quản lý Danh mục</button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Firebase Cloud & Import Excel</button>
+    </div>
+  </nav>
 
   <!-- MAIN CONTENT -->
   <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
