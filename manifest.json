@@ -1,0 +1,18 @@
+{
+  "name": "Quản lý chi tiêu Tấn Phước",
+  "short_name": "Chi tiêu TP",
+  "description": "Ứng dụng quản lý chi tiêu cá nhân, sổ tiết kiệm và vay mượn đồng bộ Firebase",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#115e59",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
