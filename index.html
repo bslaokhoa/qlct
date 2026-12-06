@@ -240,7 +240,7 @@
                 <button type="button" onclick="setMatrixGroupTab('loan')" id="mgrp-loan" class="mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Mượn &amp; Vay</button>
                 <button type="button" onclick="setMatrixGroupTab('saving')" id="mgrp-saving" class="mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Tiết kiệm</button>
               </div>
-              <input type="text" id="matrixCategorySearch" oninput="renderMatrixColumnPicker()" placeholder="Tìm tên danh mục..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white w-44" />
+              <input type="text" id="matrixCategorySearch" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="renderMatrixColumnPicker()" placeholder="Tìm tên danh mục..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white w-44" />
             </div>
 
             <div id="matrixColumnPicker" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1 text-xs"></div>
@@ -343,7 +343,7 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Tìm ghi chú / chi tiết</label>
-              <input type="text" id="filterSearch" oninput="state.historyPage=1;renderHistory()" placeholder="VD: cháo vịt, xăng, Nhi..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
+              <input type="text" id="filterSearch" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="state.historyPage=1;renderHistory()" placeholder="VD: cháo vịt, xăng, Nhi..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
             </div>
           </div>
           <div class="flex justify-end">
@@ -580,7 +580,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Tìm người / ghi chú</label>
-            <input type="text" id="filterLoanSearch" oninput="renderLoans()" placeholder="VD: tên người, ngân hàng..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
+            <input type="text" id="filterLoanSearch" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="renderLoans()" placeholder="VD: tên người, ngân hàng..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
           </div>
         </div>
         <div class="flex justify-end">
@@ -706,7 +706,7 @@
           <div class="flex flex-wrap gap-2">
             <button onclick="signInWithGoogleFirebase()" id="btnFbSignIn" class="bg-teal-700 hover:bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-semibold">Đăng nhập Google để đồng bộ</button>
             <button onclick="signOutFirebase()" id="btnFbSignOut" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 px-3.5 py-2 rounded-lg text-sm font-semibold">Đăng xuất</button>
-            <button onclick="syncFromCloud()" title="Lấy dữ liệu từ Firebase Firestore ghi đè về máy" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">↓ Tải từ Firebase về</button>
+            <button onclick="syncFromCloud({ forceFull: true })" title="Lấy dữ liệu từ Firebase Firestore ghi đè về máy" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">↓ Tải từ Firebase về</button>
             <button onclick="pushAllToCloud()" id="btnPushAll" title="Đẩy toàn bộ dữ liệu trên máy lên Firebase Firestore" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">↑ Đẩy toàn bộ lên Firebase</button>
             <button onclick="requestCancelPushAll()" id="btnCancelPushAll" class="hidden bg-amber-600 hover:bg-amber-500 text-white px-3.5 py-2 rounded-lg text-sm font-semibold">Dừng đẩy</button>
             <button onclick="wipeAllDataWithConfirm()" id="btnWipeAllData" class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-lg text-sm font-semibold shadow-xs">Xóa toàn bộ dữ liệu</button>
@@ -1405,6 +1405,264 @@ async function hydrateStateFromIDB() {
 
 let charts = { savingsGrowth: null };
 
+// ==================== ID-BASED CATEGORIES & YEAR-PARTITIONED SYNC ====================
+let localSyncVersions = safeParseLocalJson("qlct_sync_versions", {});
+
+async function loadLocalSyncVersionsFromIDB() {
+  const v = await idbGetItem("qlct_sync_versions");
+  if (v && typeof v === "object") {
+    localSyncVersions = v;
+  }
+  return localSyncVersions;
+}
+
+function saveLocalSyncVersions(nextVersions) {
+  localSyncVersions = { ...(nextVersions || {}) };
+  try {
+    localStorage.setItem("qlct_sync_versions", JSON.stringify(localSyncVersions));
+  } catch (e) {}
+  return idbSetItem("qlct_sync_versions", localSyncVersions);
+}
+
+function getTxYear(txOrDate) {
+  const raw = typeof txOrDate === "string" ? txOrDate : (txOrDate?.date || "");
+  const iso = normalizeIsoDate(raw);
+  const m = iso.match(/^(\d{4})-/);
+  if (m) return m[1];
+  return String(new Date().getFullYear());
+}
+
+function generateCategoryUid(prefix) {
+  return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+}
+
+function escapeJsInlineAttr(str) {
+  return String(str || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function rebuildLegacyCategoryViewsFromDict() {
+  const dict = state.config?.categories;
+  if (!dict || typeof dict !== "object") return;
+
+  const expParents = [];
+  const incCats = [];
+  const subsByParent = {};
+
+  Object.entries(dict).forEach(([id, entry]) => {
+    if (!entry || typeof entry !== "object" || !entry.name) return;
+    if (entry.parentId) {
+      if (!subsByParent[entry.parentId]) subsByParent[entry.parentId] = [];
+      subsByParent[entry.parentId].push({ id, name: String(entry.name).trim(), order: Number(entry.order ?? 9999) });
+    } else if (entry.flow === "income") {
+      incCats.push({ id, name: String(entry.name).trim(), order: Number(entry.order ?? 9999) });
+    } else {
+      expParents.push({ id, name: String(entry.name).trim(), order: Number(entry.order ?? 9999) });
+    }
+  });
+
+  expParents.sort((a, b) => a.order - b.order);
+  incCats.sort((a, b) => a.order - b.order);
+
+  const nextExpMap = {};
+  const nextExpOrder = [];
+  expParents.forEach(p => {
+    const subs = (subsByParent[p.id] || []).sort((a, b) => a.order - b.order).map(s => s.name);
+    nextExpMap[p.name] = Array.from(new Set(subs));
+    nextExpOrder.push(p.name);
+  });
+
+  state.config.expenseCategories = nextExpMap;
+  state.config.expenseCategoryOrder = nextExpOrder;
+  state.config.incomeCategories = Array.from(new Set(incCats.map(i => i.name)));
+}
+
+function syncCategoryDictOrdersFromLegacyViews() {
+  if (!state.config?.categories || typeof state.config.categories !== "object") return;
+  const dict = state.config.categories;
+
+  const expOrder = Array.isArray(state.config.expenseCategoryOrder)
+    ? state.config.expenseCategoryOrder
+    : Object.keys(state.config.expenseCategories || {});
+
+  expOrder.forEach((catName, idx) => {
+    const clean = String(catName || "").trim().toLowerCase();
+    const pEntry = Object.values(dict).find(e => e && !e.parentId && e.flow !== "income" && String(e.name || "").trim().toLowerCase() === clean);
+    if (pEntry) {
+      pEntry.order = idx;
+      const subs = state.config.expenseCategories?.[catName] || [];
+      subs.forEach((subName, sIdx) => {
+        const cleanSub = String(subName || "").trim().toLowerCase();
+        const sEntry = Object.values(dict).find(e => e && e.parentId === pEntry.id && String(e.name || "").trim().toLowerCase() === cleanSub);
+        if (sEntry) sEntry.order = sIdx;
+      });
+    }
+  });
+
+  (state.config.incomeCategories || []).forEach((incName, idx) => {
+    const clean = String(incName || "").trim().toLowerCase();
+    const iEntry = Object.values(dict).find(e => e && !e.parentId && e.flow === "income" && String(e.name || "").trim().toLowerCase() === clean);
+    if (iEntry) iEntry.order = idx;
+  });
+}
+
+function ensureCategoryIdsInitialized() {
+  if (!state.config || typeof state.config !== "object") return;
+  if (!state.config.categories || typeof state.config.categories !== "object") {
+    state.config.categories = {};
+  }
+  const dict = state.config.categories;
+  const hasExistingDict = Object.keys(dict).length > 0;
+
+  // Ensure every entry has its .id property
+  Object.entries(dict).forEach(([k, v]) => {
+    if (v && typeof v === "object" && !v.id) v.id = k;
+  });
+
+  // If dict was populated from Cloud, sync legacy views first unless local legacy views had unmapped items
+  const expOrder = Array.isArray(state.config.expenseCategoryOrder) && state.config.expenseCategoryOrder.length
+    ? state.config.expenseCategoryOrder
+    : Object.keys(state.config.expenseCategories || {});
+
+  expOrder.forEach((catName, idx) => {
+    const clean = String(catName || "").trim();
+    if (!clean) return;
+    let pEntry = Object.values(dict).find(e => e && !e.parentId && e.flow !== "income" && String(e.name || "").trim().toLowerCase() === clean.toLowerCase());
+    if (!pEntry) {
+      const id = generateCategoryUid("cat_e");
+      pEntry = { id, name: clean, flow: "expense", order: idx };
+      dict[id] = pEntry;
+    }
+    const subs = state.config.expenseCategories?.[catName] || [];
+    subs.forEach((subName, sIdx) => {
+      const cleanSub = String(subName || "").trim();
+      if (!cleanSub) return;
+      let sEntry = Object.values(dict).find(e => e && e.parentId === pEntry.id && String(e.name || "").trim().toLowerCase() === cleanSub.toLowerCase());
+      if (!sEntry) {
+        const subId = generateCategoryUid("sub_e");
+        sEntry = { id: subId, name: cleanSub, flow: "expense", parentId: pEntry.id, order: sIdx };
+        dict[subId] = sEntry;
+      }
+    });
+  });
+
+  (state.config.incomeCategories || []).forEach((incName, idx) => {
+    const clean = String(incName || "").trim();
+    if (!clean) return;
+    let iEntry = Object.values(dict).find(e => e && !e.parentId && e.flow === "income" && String(e.name || "").trim().toLowerCase() === clean.toLowerCase());
+    if (!iEntry) {
+      const id = generateCategoryUid("cat_i");
+      iEntry = { id, name: clean, flow: "income", order: idx };
+      dict[id] = iEntry;
+    }
+  });
+
+  if (hasExistingDict) {
+    rebuildLegacyCategoryViewsFromDict();
+  }
+}
+
+function findCategoryId(flow, name) {
+  const dict = state.config?.categories || {};
+  const targetFlow = flow === "income" ? "income" : "expense";
+  const clean = String(name || "").trim().toLowerCase();
+  if (!clean) return "";
+  const found = Object.values(dict).find(e => e && !e.parentId && e.flow === targetFlow && String(e.name || "").trim().toLowerCase() === clean);
+  return found ? found.id : "";
+}
+
+function findSubcategoryId(parentId, subName) {
+  const dict = state.config?.categories || {};
+  const clean = String(subName || "").trim().toLowerCase();
+  if (!parentId || !clean) return "";
+  const found = Object.values(dict).find(e => e && e.parentId === parentId && String(e.name || "").trim().toLowerCase() === clean);
+  return found ? found.id : "";
+}
+
+function ensureCategoryId(flow, name) {
+  const clean = String(name || "").trim();
+  if (!clean) return "";
+  ensureCategoryIdsInitialized();
+  let id = findCategoryId(flow, clean);
+  if (!id) {
+    const targetFlow = flow === "income" ? "income" : "expense";
+    id = generateCategoryUid(targetFlow === "income" ? "cat_i" : "cat_e");
+    const siblings = Object.values(state.config.categories).filter(e => e && !e.parentId && e.flow === targetFlow);
+    state.config.categories[id] = { id, name: clean, flow: targetFlow, order: siblings.length };
+    rebuildLegacyCategoryViewsFromDict();
+  }
+  return id;
+}
+
+function ensureSubcategoryId(parentId, subName) {
+  const clean = String(subName || "").trim();
+  if (!parentId || !clean) return "";
+  ensureCategoryIdsInitialized();
+  let id = findSubcategoryId(parentId, clean);
+  if (!id) {
+    id = generateCategoryUid("sub_e");
+    const siblings = Object.values(state.config.categories).filter(e => e && e.parentId === parentId);
+    state.config.categories[id] = { id, name: clean, flow: "expense", parentId, order: siblings.length };
+    rebuildLegacyCategoryViewsFromDict();
+  }
+  return id;
+}
+
+function hydrateTransactionCategoryNames(txList = state.transactions) {
+  const dict = state.config?.categories || {};
+  (txList || []).forEach(t => {
+    if (!t || isTransferTransaction(t)) return;
+    if (t.subId && dict[t.subId]) {
+      const subEntry = dict[t.subId];
+      t.subcategory = subEntry.name;
+      if (subEntry.parentId && dict[subEntry.parentId]) {
+        t.catId = subEntry.parentId;
+        t.category = dict[subEntry.parentId].name;
+      }
+    }
+    if (t.catId && dict[t.catId]) {
+      t.category = dict[t.catId].name;
+    }
+  });
+}
+
+function migrateTransactionsToCategoryIds(txList = state.transactions) {
+  ensureCategoryIdsInitialized();
+  let changed = false;
+  (txList || []).forEach(t => {
+    if (!t || isTransferTransaction(t)) return;
+    const flow = t.flow === "income" ? "income" : "expense";
+    if (!t.catId && t.category) {
+      t.catId = ensureCategoryId(flow, t.category);
+      changed = true;
+    }
+    if (flow === "expense" && !t.subId && t.subcategory && t.catId) {
+      t.subId = ensureSubcategoryId(t.catId, t.subcategory);
+      changed = true;
+    }
+  });
+  hydrateTransactionCategoryNames(txList);
+  return changed;
+}
+
+function sanitizeTxForCloud(tx) {
+  const clean = sanitizeForFirestore(tx);
+  if (!isTransferTransaction(tx) && clean.catId && state.config?.categories?.[clean.catId]) {
+    delete clean.category;
+    if (clean.subId && state.config?.categories?.[clean.subId]) {
+      delete clean.subcategory;
+    } else if (!clean.subId) {
+      delete clean.subcategory;
+    }
+  }
+  return clean;
+}
+
+
 function isTransferTransaction(t) {
   if (!t) return false;
   if (t.isTransfer === true) return true;
@@ -2087,31 +2345,84 @@ function sanitizeForFirestore(obj) {
 async function executeSingleFirestoreOp(payload) {
   if (!fbDb || !fbCurrentUser) throw new Error("Chưa đăng nhập Firebase");
   const { action } = payload;
+  const nowTs = Date.now();
+  const updates = {};
+  const nextLocalVersions = { ...localSyncVersions };
 
   if (action === "UPSERT_TX" && payload.item?.id) {
-    await fbDb.ref("transactions/" + safeRtdbKey(payload.item.id)).set(sanitizeForFirestore(payload.item));
+    const yr = getTxYear(payload.item);
+    const key = safeRtdbKey(payload.item.id);
+    updates[`transactions/${yr}/${key}`] = sanitizeTxForCloud(payload.item);
+    updates[`meta/sync_versions/tx_${yr}`] = nowTs;
+    nextLocalVersions[`tx_${yr}`] = nowTs;
+    if (payload.oldYear && payload.oldYear !== yr) {
+      updates[`transactions/${payload.oldYear}/${key}`] = null;
+      updates[`meta/sync_versions/tx_${payload.oldYear}`] = nowTs;
+      nextLocalVersions[`tx_${payload.oldYear}`] = nowTs;
+    }
   } else if (action === "DELETE_TX" && payload.id) {
-    await fbDb.ref("transactions/" + safeRtdbKey(payload.id)).remove();
+    const key = safeRtdbKey(payload.id);
+    if (payload.year) {
+      updates[`transactions/${payload.year}/${key}`] = null;
+      updates[`meta/sync_versions/tx_${payload.year}`] = nowTs;
+      nextLocalVersions[`tx_${payload.year}`] = nowTs;
+    } else {
+      const years = Object.keys(localSyncVersions).filter(k => k.startsWith("tx_")).map(k => k.slice(3));
+      const curY = String(new Date().getFullYear());
+      if (!years.includes(curY)) years.push(curY);
+      years.forEach(yr => {
+        updates[`transactions/${yr}/${key}`] = null;
+        updates[`meta/sync_versions/tx_${yr}`] = nowTs;
+        nextLocalVersions[`tx_${yr}`] = nowTs;
+      });
+    }
   } else if (action === "UPSERT_SAVING" && payload.item?.id) {
-    await fbDb.ref("savings/" + safeRtdbKey(payload.item.id)).set(sanitizeForFirestore(payload.item));
+    updates["savings/" + safeRtdbKey(payload.item.id)] = sanitizeForFirestore(payload.item);
+    updates["meta/sync_versions/savings"] = nowTs;
+    nextLocalVersions.savings = nowTs;
   } else if (action === "DELETE_SAVING" && payload.id) {
-    await fbDb.ref("savings/" + safeRtdbKey(payload.id)).remove();
+    updates["savings/" + safeRtdbKey(payload.id)] = null;
+    updates["meta/sync_versions/savings"] = nowTs;
+    nextLocalVersions.savings = nowTs;
   } else if (action === "UPSERT_LOAN" && payload.item?.id) {
-    await fbDb.ref("loans/" + safeRtdbKey(payload.item.id)).set(sanitizeForFirestore(payload.item));
+    updates["loans/" + safeRtdbKey(payload.item.id)] = sanitizeForFirestore(payload.item);
+    updates["meta/sync_versions/loans"] = nowTs;
+    nextLocalVersions.loans = nowTs;
   } else if (action === "DELETE_LOAN" && payload.id) {
-    await fbDb.ref("loans/" + safeRtdbKey(payload.id)).remove();
+    updates["loans/" + safeRtdbKey(payload.id)] = null;
+    updates["meta/sync_versions/loans"] = nowTs;
+    nextLocalVersions.loans = nowTs;
   } else if (action === "SAVE_CONFIG" && payload.config) {
-    await fbDb.ref("meta/config").set(sanitizeForFirestore(payload.config));
+    updates["meta/config"] = sanitizeForFirestore(payload.config);
+    updates["meta/sync_versions/config"] = nowTs;
+    nextLocalVersions.config = nowTs;
   } else if (action === "UPSERT_BATCH_BY_ID" && payload.entity && Array.isArray(payload.items)) {
-    const updates = {};
+    const touchedYears = new Set();
     payload.items.forEach(item => {
-      if (item && item.id) {
-        updates[payload.entity + "/" + safeRtdbKey(item.id)] = sanitizeForFirestore(item);
+      if (!item || !item.id) return;
+      const key = safeRtdbKey(item.id);
+      if (payload.entity === "transactions") {
+        const yr = getTxYear(item);
+        updates[`transactions/${yr}/${key}`] = sanitizeTxForCloud(item);
+        touchedYears.add(yr);
+      } else {
+        updates[payload.entity + "/" + key] = sanitizeForFirestore(item);
       }
     });
-    if (Object.keys(updates).length > 0) {
-      await fbDb.ref().update(updates);
+    if (payload.entity === "transactions") {
+      touchedYears.forEach(yr => {
+        updates[`meta/sync_versions/tx_${yr}`] = nowTs;
+        nextLocalVersions[`tx_${yr}`] = nowTs;
+      });
+    } else if (payload.entity === "savings" || payload.entity === "loans") {
+      updates[`meta/sync_versions/${payload.entity}`] = nowTs;
+      nextLocalVersions[payload.entity] = nowTs;
     }
+  }
+
+  if (Object.keys(updates).length > 0) {
+    await saveLocalSyncVersions(nextLocalVersions);
+    await fbDb.ref().update(updates);
   }
 }
 
@@ -2246,64 +2557,53 @@ function normalizeRtdbLoan(key, d) {
   };
 }
 
+function parseTransactionsRootSnapshot(txSnap) {
+  const val = txSnap && txSnap.exists() ? txSnap.val() : null;
+  if (!val || typeof val !== "object") return { list: [], isPartitioned: true, hasLegacyFlat: false };
+  const list = [];
+  let hasPartitionedYear = false;
+  let hasLegacyFlat = false;
+
+  Object.entries(val).forEach(([key, node]) => {
+    if (!node || typeof node !== "object") return;
+    if (/^\d{4}$/.test(key) && !node.date && node.amount === undefined) {
+      hasPartitionedYear = true;
+      Object.entries(node).forEach(([subKey, d]) => {
+        if (d && typeof d === "object") {
+          const item = normalizeRtdbTx(subKey, d);
+          if (item) list.push(item);
+        }
+      });
+    } else {
+      hasLegacyFlat = true;
+      const item = normalizeRtdbTx(key, node);
+      if (item) list.push(item);
+    }
+  });
+  return { list, isPartitioned: hasPartitionedYear && !hasLegacyFlat, hasLegacyFlat };
+}
+
 function startFirestoreRealtimeListeners() {
   if (!fbDb || !fbCurrentUser) return;
   stopFirestoreRealtimeListeners();
 
-  const cfgRef = fbDb.ref("meta/config");
-  const cfgHandler = cfgRef.on("value", (snap) => {
-    if (!snap.exists() || isFullPushRunning) return;
-    if (pendingSyncQueue.some(p => p.action === "SAVE_CONFIG")) return;
-    const remoteCfg = snap.val();
-    if (remoteCfg && typeof remoteCfg === "object") {
-      state.config = mergeWithDefaultConfig({ ...state.config, ...remoteCfg });
-      persistLocal();
-      refreshAllUI();
+  const verRef = fbDb.ref("meta/sync_versions");
+  const verHandler = verRef.on("value", async (snap) => {
+    if (!snap.exists() || isFullPushRunning || isFlushingQueue || !fbInitialHydrated) return;
+    const serverVersions = snap.val() || {};
+    const changedKeys = Object.keys(serverVersions).filter(
+      k => Number(serverVersions[k] || 0) > Number(localSyncVersions[k] || 0)
+    );
+    const removedTxYears = Object.keys(localSyncVersions).filter(
+      k => k.startsWith("tx_") && Number(localSyncVersions[k] || 0) > 0 && !Object.prototype.hasOwnProperty.call(serverVersions, k)
+    );
+    if (changedKeys.length > 0 || removedTxYears.length > 0) {
+      await syncFromCloud({ silent: true, prefetchedVersions: serverVersions });
     }
-  }, (err) => console.warn("Config listener:", err));
-
-  const txRef = fbDb.ref("transactions");
-  const txHandler = txRef.on("value", (snap) => {
-    if (isFullPushRunning) return;
-    const list = rtdbSnapshotToList(snap, normalizeRtdbTx);
-    if (!snap.exists() && state.transactions.length > 0 && !fbInitialHydrated) return;
-    if (list.length > 0 || fbInitialHydrated) {
-      state.transactions = list;
-      applyInvestmentSavingsRule();
-      persistLocal();
-      refreshAllUI();
-    }
-  }, (err) => console.warn("Transactions listener:", err));
-
-  const savRef = fbDb.ref("savings");
-  const savHandler = savRef.on("value", (snap) => {
-    if (isFullPushRunning) return;
-    const list = rtdbSnapshotToList(snap, normalizeRtdbSaving);
-    if (!snap.exists() && state.savings.length > 0 && !fbInitialHydrated) return;
-    if (list.length > 0 || fbInitialHydrated) {
-      state.savings = list;
-      persistLocal();
-      refreshAllUI();
-    }
-  }, (err) => console.warn("Savings listener:", err));
-
-  const loanRef = fbDb.ref("loans");
-  const loanHandler = loanRef.on("value", (snap) => {
-    if (isFullPushRunning) return;
-    const list = rtdbSnapshotToList(snap, normalizeRtdbLoan);
-    if (!snap.exists() && state.loans.length > 0 && !fbInitialHydrated) return;
-    if (list.length > 0 || fbInitialHydrated) {
-      state.loans = list;
-      persistLocal();
-      refreshAllUI();
-    }
-  }, (err) => console.warn("Loans listener:", err));
+  }, (err) => console.warn("Sync versions listener:", err));
 
   fbUnsubscribes = [
-    () => cfgRef.off("value", cfgHandler),
-    () => txRef.off("value", txHandler),
-    () => savRef.off("value", savHandler),
-    () => loanRef.off("value", loanHandler)
+    () => verRef.off("value", verHandler)
   ];
 }
 
@@ -2315,63 +2615,171 @@ async function syncFromCloud(options = {}) {
   }
 
   try {
-    setSyncStatus("Đang tải dữ liệu từ Realtime Database...", "text-amber-300");
+    if (!options.silent) {
+      setSyncStatus("Đang kiểm tra phiên bản Realtime DB...", "text-amber-300");
+    }
     if (pendingSyncQueue.length > 0) {
       await flushSyncQueue();
     }
 
-    const [cfgSnap, txSnap, savSnap, loanSnap] = await Promise.all([
-      fbDb.ref("meta/config").once("value"),
-      fbDb.ref("transactions").once("value"),
-      fbDb.ref("savings").once("value"),
-      fbDb.ref("loans").once("value")
-    ]);
+    await loadLocalSyncVersionsFromIDB();
 
-    const cloudTxs = rtdbSnapshotToList(txSnap, normalizeRtdbTx);
-    const cloudSavs = rtdbSnapshotToList(savSnap, normalizeRtdbSaving);
-    const cloudLoans = rtdbSnapshotToList(loanSnap, normalizeRtdbLoan);
+    let serverVersions = options.prefetchedVersions || null;
+    if (!serverVersions) {
+      const verSnap = await fbDb.ref("meta/sync_versions").once("value");
+      serverVersions = verSnap.exists() ? (verSnap.val() || null) : null;
+    }
 
-    const isCloudEmpty = cloudTxs.length === 0 && cloudSavs.length === 0 && cloudLoans.length === 0 && !cfgSnap.exists();
-    const hasLocalData = state.transactions.length > 0 || state.savings.length > 0 || state.loans.length > 0;
+    // Trường hợp 1: Firebase chưa có meta/sync_versions (cần kiểm tra cấu trúc cũ hoặc kho trống)
+    if (!serverVersions || typeof serverVersions !== "object" || Object.keys(serverVersions).length === 0) {
+      const [cfgSnap, txSnap, savSnap, loanSnap] = await Promise.all([
+        fbDb.ref("meta/config").once("value"),
+        fbDb.ref("transactions").once("value"),
+        fbDb.ref("savings").once("value"),
+        fbDb.ref("loans").once("value")
+      ]);
 
-    if (isCloudEmpty && hasLocalData && !options.allowOverwriteWithEmpty) {
-      const autoUpload = confirm(
-        `Kho Firebase Realtime Database hiện đang trống (0 dòng), trong khi trên máy bạn đang có ${state.transactions.length} Thu/Chi và ${state.savings.length} Tiết kiệm.\n\n` +
-        `• Bấm "OK" để ĐẨY toàn bộ dữ liệu trên máy lên Realtime Database ngay bây giờ.\n` +
-        `• Bấm "Hủy" để giữ nguyên dữ liệu trên máy.`
-      );
-      if (autoUpload) {
-        await pushAllToCloud({ skipConfirm: true });
+      const parsedTx = parseTransactionsRootSnapshot(txSnap);
+      const cloudTxs = parsedTx.list;
+      const cloudSavs = rtdbSnapshotToList(savSnap, normalizeRtdbSaving);
+      const cloudLoans = rtdbSnapshotToList(loanSnap, normalizeRtdbLoan);
+
+      const isCloudEmpty = cloudTxs.length === 0 && cloudSavs.length === 0 && cloudLoans.length === 0 && !cfgSnap.exists();
+      const hasLocalData = state.transactions.length > 0 || state.savings.length > 0 || state.loans.length > 0;
+
+      if (isCloudEmpty && hasLocalData && !options.allowOverwriteWithEmpty) {
+        const autoUpload = confirm(
+          `Kho Firebase Realtime Database hiện đang trống (0 dòng), trong khi trên máy bạn đang có ${state.transactions.length} Thu/Chi và ${state.savings.length} Tiết kiệm.\n\n` +
+          `• Bấm "OK" để ĐẨY toàn bộ dữ liệu trên máy lên Realtime Database (chuẩn phân vùng theo năm + ID danh mục) ngay bây giờ.\n` +
+          `• Bấm "Hủy" để giữ nguyên dữ liệu trên máy.`
+        );
+        if (autoUpload) {
+          await pushAllToCloud({ skipConfirm: true });
+        }
+        fbInitialHydrated = true;
+        startFirestoreRealtimeListeners();
+        return;
       }
-      fbInitialHydrated = true;
-      startFirestoreRealtimeListeners();
+
+      createPrePushSnapshot("before_pull_from_firebase");
+      if (!options.silent) pushUndoState("Tải & nâng cấp cấu trúc Realtime DB");
+      if (cfgSnap.exists()) {
+        state.config = mergeWithDefaultConfig({ ...state.config, ...cfgSnap.val() });
+      }
+      state.transactions = cloudTxs;
+      state.savings = cloudSavs;
+      state.loans = cloudLoans;
+      applyInvestmentSavingsRule();
+      migrateTransactionsToCategoryIds();
+      await persistLocal();
+      refreshAllUI();
+
+      // Tự động nâng cấp cấu trúc cũ trên Firebase lên cấu trúc tối ưu (chia theo năm + ID danh mục + sync_versions)
+      if (!isCloudEmpty && (parsedTx.hasLegacyFlat || !serverVersions)) {
+        setSyncStatus("Đang tối ưu hóa cấu trúc phân vùng theo năm trên Firebase...", "text-amber-300");
+        await pushAllToCloud({ skipConfirm: true });
+      } else {
+        fbInitialHydrated = true;
+        startFirestoreRealtimeListeners();
+      }
       return;
     }
 
-    createPrePushSnapshot("before_pull_from_firebase");
-    pushUndoState("Tải dữ liệu từ Realtime DB");
-    if (cfgSnap.exists()) {
-      state.config = mergeWithDefaultConfig({ ...state.config, ...cfgSnap.val() });
+    // Trường hợp 2: Delta Sync thông minh dựa trên meta/sync_versions
+    const forceFull = Boolean(options.forceFull);
+    const needConfig = forceFull || Number(serverVersions.config || 0) > Number(localSyncVersions.config || 0);
+    const needSavings = forceFull || Number(serverVersions.savings || 0) > Number(localSyncVersions.savings || 0);
+    const needLoans = forceFull || Number(serverVersions.loans || 0) > Number(localSyncVersions.loans || 0);
+
+    const txYearsToFetch = [];
+    const activeServerYears = new Set();
+    Object.keys(serverVersions).forEach(k => {
+      if (k.startsWith("tx_")) {
+        const yr = k.slice(3);
+        activeServerYears.add(yr);
+        if (forceFull || Number(serverVersions[k] || 0) > Number(localSyncVersions[k] || 0)) {
+          txYearsToFetch.push(yr);
+        }
+      }
+    });
+
+    const removedYears = Object.keys(localSyncVersions)
+      .filter(k => k.startsWith("tx_") && Number(localSyncVersions[k] || 0) > 0 && !activeServerYears.has(k.slice(3)))
+      .map(k => k.slice(3));
+
+    if (!needConfig && !needSavings && !needLoans && txYearsToFetch.length === 0 && removedYears.length === 0) {
+      fbInitialHydrated = true;
+      startFirestoreRealtimeListeners();
+      setSyncStatus(`Đã khớp Realtime DB (${state.transactions.length} GD • 0 KB tải thêm)`, "text-emerald-300");
+      const logEl = document.getElementById("cloudLog");
+      if (logEl && !options.silent) {
+        logEl.textContent =
+          "Kiểm tra phiên bản lúc " + new Date().toLocaleString("vi-VN") +
+          "\n• Dữ liệu trên máy đã khớp 100% với Firebase (0 KB tải thêm)." +
+          "\n• Các nhánh đang theo dõi: " + Object.keys(serverVersions).join(", ");
+      }
+      return;
     }
-    state.transactions = cloudTxs;
-    state.savings = cloudSavs;
-    state.loans = cloudLoans;
+
+    if (!options.silent) {
+      setSyncStatus(`Đang tải cập nhật (${txYearsToFetch.length} năm thay đổi)...`, "text-amber-300");
+    }
+
+    const fetchPromises = [];
+    if (needConfig) fetchPromises.push(fbDb.ref("meta/config").once("value").then(s => ({ kind: "config", snap: s })));
+    if (needSavings) fetchPromises.push(fbDb.ref("savings").once("value").then(s => ({ kind: "savings", snap: s })));
+    if (needLoans) fetchPromises.push(fbDb.ref("loans").once("value").then(s => ({ kind: "loans", snap: s })));
+    txYearsToFetch.forEach(yr => {
+      fetchPromises.push(fbDb.ref(`transactions/${yr}`).once("value").then(s => ({ kind: "tx_year", year: yr, snap: s })));
+    });
+
+    const results = await Promise.all(fetchPromises);
+    if (!options.silent) {
+      createPrePushSnapshot("before_delta_pull_firebase");
+      pushUndoState("Đồng bộ cập nhật từ Realtime DB");
+    }
+
+    results.forEach(res => {
+      if (res.kind === "config" && res.snap.exists()) {
+        state.config = mergeWithDefaultConfig({ ...state.config, ...res.snap.val() });
+        ensureCategoryIdsInitialized();
+      } else if (res.kind === "savings") {
+        state.savings = rtdbSnapshotToList(res.snap, normalizeRtdbSaving);
+      } else if (res.kind === "loans") {
+        state.loans = rtdbSnapshotToList(res.snap, normalizeRtdbLoan);
+      } else if (res.kind === "tx_year") {
+        const yearItems = rtdbSnapshotToList(res.snap, normalizeRtdbTx);
+        state.transactions = state.transactions.filter(t => getTxYear(t) !== res.year).concat(yearItems);
+      }
+    });
+
+    if (removedYears.length > 0) {
+      const remSet = new Set(removedYears);
+      state.transactions = state.transactions.filter(t => !remSet.has(getTxYear(t)));
+    }
+
     applyInvestmentSavingsRule();
+    migrateTransactionsToCategoryIds();
+    await saveLocalSyncVersions(serverVersions);
     await persistLocal();
     refreshAllUI();
 
     fbInitialHydrated = true;
     startFirestoreRealtimeListeners();
 
-    setSyncStatus(`Đã đồng bộ Realtime DB (${cloudTxs.length} GD) • ${fbCurrentUser.email}`, "text-emerald-300");
+    setSyncStatus(`Đã đồng bộ Realtime DB (${state.transactions.length} GD) • ${fbCurrentUser.email}`, "text-emerald-300");
     const logEl = document.getElementById("cloudLog");
     if (logEl) {
+      const fetchedParts = [];
+      if (needConfig) fetchedParts.push("Cấu hình/Danh mục");
+      if (txYearsToFetch.length) fetchedParts.push("Thu/Chi năm " + txYearsToFetch.join(", "));
+      if (needSavings) fetchedParts.push("Tiết kiệm");
+      if (needLoans) fetchedParts.push("Mượn/Cho vay");
       logEl.textContent =
-        "Đọc từ Firebase Realtime Database lúc " + new Date().toLocaleString("vi-VN") +
+        "Delta Sync thành công lúc " + new Date().toLocaleString("vi-VN") +
         "\n• Tài khoản: " + fbCurrentUser.email +
-        "\n• Thu/Chi: " + cloudTxs.length + " dòng" +
-        "\n• Tiết kiệm: " + cloudSavs.length + " dòng" +
-        "\n• Mượn/Cho vay: " + cloudLoans.length + " dòng";
+        "\n• Đã tải nhánh thay đổi: " + (fetchedParts.length ? fetchedParts.join(" | ") : "Xóa năm cũ") +
+        "\n• Tổng hiện tại: " + state.transactions.length + " Thu/Chi, " + state.savings.length + " Tiết kiệm, " + state.loans.length + " Mượn/Vay";
     }
   } catch (err) {
     console.error("Lỗi tải dữ liệu Realtime DB:", err);
@@ -2415,8 +2823,8 @@ async function commitFirestoreBatches(operations, onProgress) {
     const slice = operations.slice(i, i + chunkSize);
     const updates = {};
     slice.forEach(op => {
-      const path = op.collection + "/" + safeRtdbKey(op.id);
-      updates[path] = (op.type === "delete") ? null : sanitizeForFirestore(op.data);
+      const path = op.path || (op.collection + "/" + safeRtdbKey(op.id));
+      updates[path] = (op.type === "delete") ? null : op.data;
     });
     await fbDb.ref().update(updates);
     if (typeof onProgress === "function") {
@@ -2443,13 +2851,14 @@ async function pushAllToCloud(options = {}) {
   }
   if (isFullPushRunning) return;
 
+  migrateTransactionsToCategoryIds();
   const txs = Array.isArray(state.transactions) ? state.transactions : [];
   const savs = Array.isArray(state.savings) ? state.savings : [];
   const loansList = Array.isArray(state.loans) ? state.loans : [];
 
   if (!options.skipConfirm) {
     const okStart = confirm(
-      `Đẩy toàn bộ dữ liệu hiện tại lên Firebase Realtime Database?\n` +
+      `Đẩy toàn bộ dữ liệu hiện tại lên Firebase Realtime Database (chia nhánh theo năm + ID danh mục)?\n` +
       `• Thu/Chi: ${txs.length} dòng\n` +
       `• Tiết kiệm: ${savs.length} dòng\n` +
       `• Mượn/Cho vay: ${loansList.length} dòng`
@@ -2476,36 +2885,88 @@ async function pushAllToCloud(options = {}) {
   }
 
   try {
-    setSyncStatus("Đang lưu cấu hình lên Realtime DB...", "text-amber-300");
+    const nowTs = Date.now();
+    setSyncStatus("Đang đóng gói dữ liệu theo năm & ID danh mục...", "text-amber-300");
+
+    const txByYear = {};
+    txs.forEach(item => {
+      if (!item || !item.id) return;
+      const yr = getTxYear(item);
+      if (!txByYear[yr]) txByYear[yr] = {};
+      txByYear[yr][safeRtdbKey(item.id)] = sanitizeTxForCloud(item);
+    });
+
+    const savObj = {};
+    savs.forEach(item => {
+      if (item && item.id) savObj[safeRtdbKey(item.id)] = sanitizeForFirestore(item);
+    });
+
+    const loanObj = {};
+    loansList.forEach(item => {
+      if (item && item.id) loanObj[safeRtdbKey(item.id)] = sanitizeForFirestore(item);
+    });
+
+    const nextVersions = {
+      config: nowTs,
+      savings: nowTs,
+      loans: nowTs
+    };
+    Object.keys(txByYear).forEach(yr => {
+      nextVersions[`tx_${yr}`] = nowTs;
+    });
+
     await fbDb.ref("meta/config").set(sanitizeForFirestore(state.config));
 
     const ops = [];
-    txs.forEach(item => { if (item?.id) ops.push({ type: "set", collection: "transactions", id: item.id, data: item }); });
-    savs.forEach(item => { if (item?.id) ops.push({ type: "set", collection: "savings", id: item.id, data: item }); });
-    loansList.forEach(item => { if (item?.id) ops.push({ type: "set", collection: "loans", id: item.id, data: item }); });
+    Object.entries(txByYear).forEach(([yr, map]) => {
+      Object.entries(map).forEach(([k, data]) => {
+        ops.push({ type: "set", path: `transactions/${yr}/${k}`, data });
+      });
+    });
+    Object.entries(savObj).forEach(([k, data]) => {
+      ops.push({ type: "set", path: `savings/${k}`, data });
+    });
+    Object.entries(loanObj).forEach(([k, data]) => {
+      ops.push({ type: "set", path: `loans/${k}`, data });
+    });
 
-    (pendingDeletedIds.transactions || []).forEach(id => ops.push({ type: "delete", collection: "transactions", id }));
-    (pendingDeletedIds.savings || []).forEach(id => ops.push({ type: "delete", collection: "savings", id }));
-    (pendingDeletedIds.loans || []).forEach(id => ops.push({ type: "delete", collection: "loans", id }));
+    // Dọn dẹp các nhánh phẳng cũ (không phải thư mục năm 4 chữ số) nếu còn tồn tại trên Firebase
+    try {
+      const existingTxKeysSnap = await fbDb.ref("transactions").shallow().once("value");
+      if (existingTxKeysSnap.exists()) {
+        const existingKeys = Object.keys(existingTxKeysSnap.val() || {});
+        existingKeys.forEach(k => {
+          if (!/^\d{4}$/.test(k) || !txByYear[k]) {
+            ops.push({ type: "delete", path: `transactions/${k}` });
+          }
+        });
+      }
+    } catch (e) {}
 
     await commitFirestoreBatches(ops, (done, total) => {
       setSyncStatus(`Đang đẩy Realtime DB ${done}/${total} mục...`, "text-amber-300");
       if (logEl) logEl.textContent = `Đang đồng bộ lên Realtime Database: ${done} / ${total} bản ghi...`;
     });
 
+    await fbDb.ref("meta/sync_versions").set(nextVersions);
+    await saveLocalSyncVersions(nextVersions);
+    await persistLocal();
+
     pendingDeletedIds = { transactions: [], savings: [], loans: [] };
     savePendingDeletedIds();
     fbInitialHydrated = true;
     startFirestoreRealtimeListeners();
 
+    const yearSummary = Object.entries(txByYear).sort().map(([y, m]) => `${y} (${Object.keys(m).length})`).join(", ");
     const doneTime = new Date().toLocaleTimeString("vi-VN");
     setSyncStatus(`Đã đồng bộ Realtime DB lúc ${doneTime}`, "text-emerald-300");
     if (logEl) {
       logEl.textContent =
         "ĐỒNG BỘ REALTIME DATABASE THÀNH CÔNG lúc " + new Date().toLocaleString("vi-VN") +
-        "\n• Thu/Chi: " + txs.length + " dòng" +
+        "\n• Phân vùng Thu/Chi theo năm: " + (yearSummary || "0 dòng") +
         "\n• Tiết kiệm: " + savs.length + " dòng" +
-        "\n• Mượn/Cho vay: " + loansList.length + " dòng";
+        "\n• Mượn/Cho vay: " + loansList.length + " dòng" +
+        "\n• Danh mục ID: " + Object.keys(state.config.categories || {}).length + " mã";
     }
   } catch (err) {
     setSyncStatus(`Lỗi đẩy Realtime DB (${err.code || err.message})`, "text-rose-300");
@@ -2563,12 +3024,13 @@ async function wipeAllDataWithConfirm() {
 
     if (isCloudConnected) {
       setSyncStatus("Đang xóa toàn bộ dữ liệu trên Realtime Database...", "text-amber-300");
-      await fbDb.ref().update({ transactions: null, savings: null, loans: null });
+      await fbDb.ref().update({ transactions: null, savings: null, loans: null, "meta/sync_versions": null });
     }
 
     state.transactions = [];
     state.savings = [];
     state.loans = [];
+    await saveLocalSyncVersions({});
     await persistLocal();
     refreshAllUI();
 
@@ -3005,6 +3467,7 @@ function importExcelWorkbook(event) {
       state.config.sources = Array.from(srcs);
       if (!state.config.visibleSources?.length) state.config.visibleSources = Array.from(srcs);
 
+      migrateTransactionsToCategoryIds();
       persistLocal();
       refreshAllUI();
       event.target.value = "";
@@ -3261,10 +3724,32 @@ function openTxModal(txId = null) {
     document.getElementById("txDate").value = tx.date;
     document.getElementById("txAmountK").value = Number((tx.amount / 1000).toFixed(3));
     document.getElementById("txSource").value = tx.source;
+    const srcOptions = [...srcSelect.options].map(o => o.value);
+    if (tx.source && !srcOptions.includes(tx.source)) {
+      const opt = document.createElement("option");
+      opt.value = tx.source;
+      opt.textContent = tx.source + " (đã xóa)";
+      srcSelect.appendChild(opt);
+    }
+    srcSelect.value = tx.source;
     updateTxModalCategories();
-    document.getElementById("txCategory").value = tx.category;
+    const catSel = document.getElementById("txCategory");
+    if (tx.category && ![...catSel.options].some(o => o.value === tx.category)) {
+      const opt = document.createElement("option");
+      opt.value = tx.category;
+      opt.textContent = tx.category + " (đã xóa)";
+      catSel.appendChild(opt);
+    }
+    catSel.value = tx.category;
     updateTxModalSubcategories();
-    document.getElementById("txSubcategory").value = tx.subcategory || "";
+    const subSel = document.getElementById("txSubcategory");
+    if (tx.subcategory && ![...subSel.options].some(o => o.value === tx.subcategory)) {
+      const opt = document.createElement("option");
+      opt.value = tx.subcategory;
+      opt.textContent = tx.subcategory + " (đã xóa)";
+      subSel.appendChild(opt);
+    }
+    subSel.value = tx.subcategory || "";
     document.getElementById("txNote").value = String(tx.note || "").replace(/^\[Không thống kê\]\s*/i, "");
     document.getElementById("txExcludeFromStats").checked = isExcludedFromStatsTransaction(tx);
   } else {
@@ -3521,13 +4006,20 @@ async function saveTransaction(e) {
     ? `[Không thống kê]${cleanNote ? " " + cleanNote : ""}`
     : cleanNote;
 
+  const catName = document.getElementById("txCategory").value;
+  const subName = flow === "expense" ? document.getElementById("txSubcategory").value : "";
+  const catId = ensureCategoryId(flow, catName);
+  const subId = (flow === "expense" && subName) ? ensureSubcategoryId(catId, subName) : "";
+
   const item = {
     id,
     date: document.getElementById("txDate").value,
     flow,
     amount: Math.round(amountK * 1000),
-    category: document.getElementById("txCategory").value,
-    subcategory: flow === "expense" ? document.getElementById("txSubcategory").value : "",
+    catId,
+    subId,
+    category: catName,
+    subcategory: subName,
     note: finalNote,
     source: document.getElementById("txSource").value,
     excludeFromStats,
@@ -3535,6 +4027,7 @@ async function saveTransaction(e) {
   };
 
   const idx = state.transactions.findIndex(t => t.id === id);
+  const oldYear = idx >= 0 ? getTxYear(state.transactions[idx]) : null;
   pushUndoState(`${idx >= 0 ? "Sửa" : "Thêm"} ${flow === "income" ? "thu" : "chi"} ${item.category} (${formatVND(item.amount)})`);
   if (idx >= 0) state.transactions[idx] = item;
   else state.transactions.unshift(item);
@@ -3543,7 +4036,7 @@ async function saveTransaction(e) {
   persistLocal();
   closeTxModal();
   refreshAllUI();
-  await callGasPost({ action: "UPSERT_TX", item });
+  await callGasPost({ action: "UPSERT_TX", item, oldYear });
 }
 
 async function deleteTransaction(id) {
@@ -3562,8 +4055,8 @@ async function deleteTransaction(id) {
     trackDeletedId("transactions", pairedItem.id);
     persistLocal();
     refreshAllUI();
-    await callGasPost({ action: "DELETE_TX", id });
-    await callGasPost({ action: "DELETE_TX", id: pairedItem.id });
+    await callGasPost({ action: "DELETE_TX", id, year: getTxYear(target) });
+    await callGasPost({ action: "DELETE_TX", id: pairedItem.id, year: getTxYear(pairedItem) });
     return;
   }
 
@@ -3573,7 +4066,7 @@ async function deleteTransaction(id) {
   trackDeletedId("transactions", id);
   persistLocal();
   refreshAllUI();
-  await callGasPost({ action: "DELETE_TX", id });
+  await callGasPost({ action: "DELETE_TX", id, year: getTxYear(target) });
 }
 
 // ==================== 5. SAVINGS & PERIOD FILTER ====================
@@ -3585,8 +4078,9 @@ function setSavingsRange(mode) {
   const toEl = document.getElementById("savDateTo");
 
   if (mode === "thisMonth") {
-    fromEl.value = `${y}-${m}-01`;
-    toEl.value = `${y}-${m}-31`;
+    const b = getMonthBoundaryDates(`${y}-${m}`);
+    fromEl.value = b.start;
+    toEl.value = b.end;
   } else if (mode === "2024" || mode === "2025" || mode === "2026") {
     fromEl.value = `${mode}-01-01`;
     toEl.value = `${mode}-12-31`;
@@ -4014,11 +4508,9 @@ function setHistoryRange(mode) {
   const toEl = document.getElementById("filterTo");
 
   if (mode === "thisMonth") {
-    fromEl.value = `${y}-${m}-01`;
-    toEl.value = `${y}-${m}-31`;
-  } else if (false && mode === "thisYear") {
-    fromEl.value = `${y}-01-01`;
-    toEl.value = `${y}-12-31`;
+    const b = getMonthBoundaryDates(`${y}-${m}`);
+    fromEl.value = b.start;
+    toEl.value = b.end;
   } else if (mode === "2024" || mode === "2025" || mode === "2026") {
     fromEl.value = `${mode}-01-01`;
     toEl.value = `${mode}-12-31`;
@@ -4769,7 +5261,7 @@ function renderCategoriesManager() {
   const expContainer = document.getElementById("expenseCatManagerList");
   expContainer.innerHTML = expEntries.map(([cat, subs], idx) => {
     const safeDomId = `subInput_idx_${idx}`;
-    const escCat = cat.replace(/'/g, "\'");
+    const escCat = escapeJsInlineAttr(cat);
     const attrCat = cat.replace(/"/g, "&quot;");
     return `
     <div data-drag-type="exp-cat" data-drag-key="${attrCat}" class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-2 transition-all">
@@ -4784,7 +5276,7 @@ function renderCategoriesManager() {
       </div>
       <div class="flex flex-wrap gap-1.5">
         ${subs.map((s) => {
-          const escSub = s.replace(/'/g, "\'");
+          const escSub = escapeJsInlineAttr(s);
           const attrSub = s.replace(/"/g, "&quot;");
           return `
           <span data-drag-type="exp-sub" data-drag-parent="${attrCat}" data-drag-key="${attrSub}" class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2.5 py-1 rounded-md text-xs shadow-2xs cursor-grab active:cursor-grabbing select-none transition-all hover:border-teal-300" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để xóa">
@@ -4831,7 +5323,7 @@ function renderCategoriesManager() {
   const incArr = state.config.incomeCategories;
   const incContainer = document.getElementById("incomeCatManagerList");
   incContainer.innerHTML = incArr.map((c) => {
-    const escInc = c.replace(/'/g, "\'");
+    const escInc = escapeJsInlineAttr(c);
     const attrInc = c.replace(/"/g, "&quot;");
     return `
     <div data-drag-type="inc-cat" data-drag-key="${attrInc}" class="py-2 px-1.5 -mx-1.5 rounded-lg flex justify-between items-center gap-2 cursor-grab active:cursor-grabbing select-none hover:bg-slate-50 transition" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để xóa">
@@ -4860,7 +5352,7 @@ function renderCategoriesManager() {
   const srcArr = state.config.sources;
   const srcContainer = document.getElementById("sourceManagerList");
   srcContainer.innerHTML = srcArr.map((s) => {
-    const escSrc = s.replace(/'/g, "\'");
+    const escSrc = escapeJsInlineAttr(s);
     const attrSrc = s.replace(/"/g, "&quot;");
     return `
     <div data-drag-type="source-item" data-drag-key="${attrSrc}" class="py-2 px-1.5 -mx-1.5 rounded-lg flex justify-between items-center gap-2 cursor-grab active:cursor-grabbing select-none hover:bg-slate-50 transition" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để xóa">
@@ -4889,6 +5381,9 @@ function renderCategoriesManager() {
 
 async function syncConfigChange() {
   sanitizeCategoryConfig();
+  ensureCategoryIdsInitialized();
+  syncCategoryDictOrdersFromLegacyViews();
+  hydrateTransactionCategoryNames();
   persistLocal();
   refreshAllUI();
   await callGasPost({ action: "SAVE_CONFIG", config: state.config });
@@ -4930,19 +5425,39 @@ function renameExpenseCategory(oldName) {
   if (!newName || newName.trim() === oldName) return;
   const clean = newName.trim();
   const cleanOldNorm = String(oldName || "").trim().toLowerCase();
-  const changedTxs = [];
   const todayStr = new Date().toISOString().slice(0, 10);
 
-  // Sao lưu nhanh trước khi đổi/gộp danh mục
-  createPrePushSnapshot("before_rename_expense_category");
-  pushUndoState(`Đổi tên nhóm chi "${oldName}" → "${clean}"`);
-
+  ensureCategoryIdsInitialized();
+  const oldCatId = findCategoryId("expense", oldName);
   const conflict = Object.keys(state.config.expenseCategories).find(
     k => k !== oldName && String(k || "").trim().toLowerCase() === clean.toLowerCase()
   );
 
   if (conflict) {
     if (!confirm(`Danh mục "${conflict}" đã tồn tại.\n\nBạn có muốn GỘP "${oldName}" vào "${conflict}" và giữ nguyên toàn bộ giao dịch lịch sử (chuyển sang "${conflict}") không?`)) return;
+
+    createPrePushSnapshot("before_merge_expense_category");
+    pushUndoState(`Gộp nhóm chi "${oldName}" → "${conflict}"`);
+
+    const targetCatId = findCategoryId("expense", conflict);
+    const changedTxs = [];
+    const subMergeMap = new Map();
+
+    // Chuyển các mục con từ oldCatId sang targetCatId trong từ điển ID
+    if (oldCatId && targetCatId && oldCatId !== targetCatId) {
+      Object.values(state.config.categories).forEach(entry => {
+        if (entry && entry.parentId === oldCatId) {
+          const dupTargetSubId = findSubcategoryId(targetCatId, entry.name);
+          if (dupTargetSubId && dupTargetSubId !== entry.id) {
+            subMergeMap.set(entry.id, dupTargetSubId);
+            delete state.config.categories[entry.id];
+          } else {
+            entry.parentId = targetCatId;
+          }
+        }
+      });
+      delete state.config.categories[oldCatId];
+    }
 
     const existingSubs = Array.isArray(state.config.expenseCategories[conflict]) ? state.config.expenseCategories[conflict] : [];
     const oldSubs = Array.isArray(state.config.expenseCategories[oldName]) ? state.config.expenseCategories[oldName] : [];
@@ -4963,7 +5478,9 @@ function renameExpenseCategory(oldName) {
     }
 
     (state.transactions || []).forEach(t => {
-      if (t && t.flow === "expense" && String(t.category || "").trim().toLowerCase() === cleanOldNorm) {
+      if (t && t.flow === "expense" && ((oldCatId && t.catId === oldCatId) || String(t.category || "").trim().toLowerCase() === cleanOldNorm)) {
+        t.catId = targetCatId;
+        if (t.subId && subMergeMap.has(t.subId)) t.subId = subMergeMap.get(t.subId);
         t.category = conflict;
         t.updatedAt = todayStr;
         changedTxs.push(t);
@@ -4976,6 +5493,13 @@ function renameExpenseCategory(oldName) {
     return;
   }
 
+  // Đổi tên thông thường: chỉ cập nhật đúng 1 dòng trong meta/config.categories (0 giao dịch phải đẩy lại!)
+  createPrePushSnapshot("before_rename_expense_category");
+  pushUndoState(`Đổi tên nhóm chi "${oldName}" → "${clean}"`);
+
+  if (oldCatId && state.config.categories[oldCatId]) {
+    state.config.categories[oldCatId].name = clean;
+  }
   const oldSubsCopy = Array.isArray(state.config.expenseCategories[oldName]) ? [...state.config.expenseCategories[oldName]] : [];
   if (Array.isArray(state.config.expenseCategoryOrder)) {
     state.config.expenseCategoryOrder = state.config.expenseCategoryOrder.map(k => k === oldName ? clean : k);
@@ -4986,17 +5510,8 @@ function renameExpenseCategory(oldName) {
   state.config.expenseCategories[clean] = oldSubsCopy;
   state.config.expenseCategories = applyExpenseCategoryOrder(state.config.expenseCategories, state.config.expenseCategoryOrder);
 
-  (state.transactions || []).forEach(t => {
-    if (t && t.flow === "expense" && String(t.category || "").trim().toLowerCase() === cleanOldNorm) {
-      t.category = clean;
-      t.updatedAt = todayStr;
-      changedTxs.push(t);
-    }
-  });
-
   updateMatrixIdsAfterCategoryChange(`exp_cat:${oldName}`, `exp_cat:${clean}`);
   syncConfigChange();
-  pushUpdatedTransactionsIncremental(changedTxs);
 }
 
 function countExpenseByCategory(cat, sub = null) {
@@ -5020,6 +5535,11 @@ function deleteExpenseCategory(cat) {
     : `Xóa nhóm chi "${cat}"? (Chưa có giao dịch chi nào dùng nhóm này).`;
   if (!confirm(msg)) return;
   pushUndoState(`Xóa nhóm chi "${cat}"`);
+  const delCatId = findCategoryId("expense", cat);
+  if (delCatId) {
+    (state.transactions || []).forEach(t => { if (t && t.catId === delCatId) { t.category = cat; delete t.catId; } });
+    Object.entries(state.config.categories || {}).forEach(([k, v]) => { if (v && (k === delCatId || v.parentId === delCatId)) delete state.config.categories[k]; });
+  }
   delete state.config.expenseCategories[cat];
   if (Array.isArray(state.config.expenseCategoryOrder)) {
     state.config.expenseCategoryOrder = state.config.expenseCategoryOrder.filter(k => k !== cat);
@@ -5058,18 +5578,27 @@ function renameSubcategory(cat, oldSub) {
   const cleanCatNorm = String(cat || "").trim().toLowerCase();
   const cleanOldSubNorm = String(oldSub || "").trim().toLowerCase();
   const arr = state.config.expenseCategories[cat] || [];
-  const changedTxs = [];
   const todayStr = new Date().toISOString().slice(0, 10);
 
-  createPrePushSnapshot("before_rename_subcategory");
-  pushUndoState(`Đổi tên chi tiết "${oldSub}" → "${clean}"`);
-
+  ensureCategoryIdsInitialized();
+  const catId = findCategoryId("expense", cat);
+  const oldSubId = findSubcategoryId(catId, oldSub);
   const conflict = arr.find(s => s !== oldSub && String(s || "").trim().toLowerCase() === clean.toLowerCase());
+
   if (conflict) {
     if (!confirm(`Chi tiết "${conflict}" đã có trong nhóm "${cat}". Gộp "${oldSub}" vào "${conflict}" và giữ toàn bộ giao dịch lịch sử?`)) return;
+    createPrePushSnapshot("before_merge_subcategory");
+    pushUndoState(`Gộp chi tiết "${oldSub}" → "${conflict}"`);
+
+    const targetSubId = findSubcategoryId(catId, conflict);
+    if (oldSubId && targetSubId && oldSubId !== targetSubId) {
+      delete state.config.categories[oldSubId];
+    }
     state.config.expenseCategories[cat] = arr.filter(s => s !== oldSub);
+    const changedTxs = [];
     (state.transactions || []).forEach(t => {
-      if (t && t.flow === "expense" && String(t.category || "").trim().toLowerCase() === cleanCatNorm && String(t.subcategory || "").trim().toLowerCase() === cleanOldSubNorm) {
+      if (t && t.flow === "expense" && ((oldSubId && t.subId === oldSubId) || (String(t.category || "").trim().toLowerCase() === cleanCatNorm && String(t.subcategory || "").trim().toLowerCase() === cleanOldSubNorm))) {
+        t.subId = targetSubId;
         t.subcategory = conflict;
         t.updatedAt = todayStr;
         changedTxs.push(t);
@@ -5080,18 +5609,18 @@ function renameSubcategory(cat, oldSub) {
     pushUpdatedTransactionsIncremental(changedTxs);
     return;
   }
+
+  // Đổi tên thông thường: chỉ cập nhật 1 dòng trong meta/config.categories (0 giao dịch phải đẩy lại!)
+  createPrePushSnapshot("before_rename_subcategory");
+  pushUndoState(`Đổi tên chi tiết "${oldSub}" → "${clean}"`);
+
+  if (oldSubId && state.config.categories[oldSubId]) {
+    state.config.categories[oldSubId].name = clean;
+  }
   const idx = arr.indexOf(oldSub);
   if (idx >= 0) arr[idx] = clean;
-  (state.transactions || []).forEach(t => {
-    if (t && t.flow === "expense" && String(t.category || "").trim().toLowerCase() === cleanCatNorm && String(t.subcategory || "").trim().toLowerCase() === cleanOldSubNorm) {
-      t.subcategory = clean;
-      t.updatedAt = todayStr;
-      changedTxs.push(t);
-    }
-  });
   updateMatrixIdsAfterCategoryChange(`exp_sub:${cat}::${oldSub}`, `exp_sub:${cat}::${clean}`);
   syncConfigChange();
-  pushUpdatedTransactionsIncremental(changedTxs);
 }
 
 function deleteSubcategory(cat, sub) {
@@ -5101,6 +5630,12 @@ function deleteSubcategory(cat, sub) {
     : `Xóa chi tiết "${sub}" khỏi nhóm "${cat}"? (Chưa có giao dịch chi nào dùng chi tiết này).`;
   if (!confirm(msg)) return;
   pushUndoState(`Xóa chi tiết "${sub}"`);
+  const pCatId = findCategoryId("expense", cat);
+  const delSubId = findSubcategoryId(pCatId, sub);
+  if (delSubId) {
+    (state.transactions || []).forEach(t => { if (t && t.subId === delSubId) { t.subcategory = sub; delete t.subId; } });
+    delete state.config.categories[delSubId];
+  }
   state.config.expenseCategories[cat] = (state.config.expenseCategories[cat] || []).filter(s => s !== sub);
   if (Array.isArray(state.config.matrixSelectedIds)) {
     state.config.matrixSelectedIds = state.config.matrixSelectedIds.filter(
@@ -5162,36 +5697,43 @@ function confirmMoveSubcategory(e) {
   }
 
   pushUndoState(`Chuyển mục con "${subName}" sang "${targetCat}"`);
-  // Xóa khỏi danh mục cũ
+  ensureCategoryIdsInitialized();
+  const fromCatId = findCategoryId("expense", fromCat);
+  const targetCatId = findCategoryId("expense", targetCat);
+  const oldSubId = findSubcategoryId(fromCatId, subName);
+
   state.config.expenseCategories[fromCat] = fromSubs.filter(s => s !== subName);
-
-  // Thêm vào danh mục đích nếu chưa có
   const finalSubName = existingInTarget || subName;
-  if (!existingInTarget) {
-    state.config.expenseCategories[targetCat] = [...targetSubs, subName];
-  }
 
-  // Cập nhật các giao dịch chi cũ sang danh mục mới
-  const changedTxs = [];
-  const cleanFromCat = fromCat.trim().toLowerCase();
-  const cleanSub = subName.trim().toLowerCase();
-  (state.transactions || []).forEach(t => {
-    if (
-      t &&
-      t.flow === "expense" &&
-      String(t.category || "").trim().toLowerCase() === cleanFromCat &&
-      String(t.subcategory || "").trim().toLowerCase() === cleanSub
-    ) {
-      t.category = targetCat;
-      t.subcategory = finalSubName;
-      changedTxs.push(t);
+  if (existingInTarget) {
+    const targetSubId = findSubcategoryId(targetCatId, existingInTarget);
+    if (oldSubId && targetSubId && oldSubId !== targetSubId) {
+      delete state.config.categories[oldSubId];
     }
-  });
-
-  closeMoveSubcatModal();
-  syncConfigChange();
-  if (changedTxs.length > 0) {
-    pushUpdatedTransactionsIncremental(changedTxs);
+    const changedTxs = [];
+    const cleanFromCat = fromCat.trim().toLowerCase();
+    const cleanSub = subName.trim().toLowerCase();
+    (state.transactions || []).forEach(t => {
+      if (t && t.flow === "expense" && ((oldSubId && t.subId === oldSubId) || (String(t.category || "").trim().toLowerCase() === cleanFromCat && String(t.subcategory || "").trim().toLowerCase() === cleanSub))) {
+        t.catId = targetCatId;
+        t.subId = targetSubId;
+        t.category = targetCat;
+        t.subcategory = finalSubName;
+        changedTxs.push(t);
+      }
+    });
+    closeMoveSubcatModal();
+    syncConfigChange();
+    if (changedTxs.length > 0) pushUpdatedTransactionsIncremental(changedTxs);
+  } else {
+    // Chuyển parentId trong từ điển ID: 0 giao dịch cũ phải đẩy lại!
+    if (oldSubId && state.config.categories[oldSubId] && targetCatId) {
+      state.config.categories[oldSubId].parentId = targetCatId;
+    }
+    state.config.expenseCategories[targetCat] = [...targetSubs, subName];
+    updateMatrixIdsAfterCategoryChange(`exp_sub:${fromCat}::${subName}`, `exp_sub:${targetCat}::${finalSubName}`);
+    closeMoveSubcatModal();
+    syncConfigChange();
   }
 }
 
@@ -5214,20 +5756,28 @@ function renameIncomeCategory(oldName) {
   if (!newName || newName.trim() === oldName) return;
   const clean = newName.trim();
   const cleanOldNorm = String(oldName || "").trim().toLowerCase();
-  const changedTxs = [];
   const todayStr = new Date().toISOString().slice(0, 10);
 
-  createPrePushSnapshot("before_rename_income_category");
-  pushUndoState(`Đổi tên khoản thu "${oldName}" → "${clean}"`);
-
+  ensureCategoryIdsInitialized();
+  const oldCatId = findCategoryId("income", oldName);
   const conflict = state.config.incomeCategories.find(
     c => c !== oldName && String(c || "").trim().toLowerCase() === clean.toLowerCase()
   );
+
   if (conflict) {
     if (!confirm(`Khoản thu "${conflict}" đã có. Bạn có muốn gộp "${oldName}" vào "${conflict}" và chuyển toàn bộ giao dịch thu sang "${conflict}" không?`)) return;
+    createPrePushSnapshot("before_merge_income_category");
+    pushUndoState(`Gộp khoản thu "${oldName}" → "${conflict}"`);
+
+    const targetCatId = findCategoryId("income", conflict);
+    if (oldCatId && targetCatId && oldCatId !== targetCatId) {
+      delete state.config.categories[oldCatId];
+    }
     state.config.incomeCategories = state.config.incomeCategories.filter(c => c !== oldName);
+    const changedTxs = [];
     (state.transactions || []).forEach(t => {
-      if (t && t.flow === "income" && String(t.category || "").trim().toLowerCase() === cleanOldNorm) {
+      if (t && t.flow === "income" && ((oldCatId && t.catId === oldCatId) || String(t.category || "").trim().toLowerCase() === cleanOldNorm)) {
+        t.catId = targetCatId;
         t.category = conflict;
         t.updatedAt = todayStr;
         changedTxs.push(t);
@@ -5238,18 +5788,18 @@ function renameIncomeCategory(oldName) {
     pushUpdatedTransactionsIncremental(changedTxs);
     return;
   }
+
+  // Đổi tên thông thường: chỉ cập nhật 1 dòng trong meta/config.categories (0 giao dịch phải đẩy lại!)
+  createPrePushSnapshot("before_rename_income_category");
+  pushUndoState(`Đổi tên khoản thu "${oldName}" → "${clean}"`);
+
+  if (oldCatId && state.config.categories[oldCatId]) {
+    state.config.categories[oldCatId].name = clean;
+  }
   const idx = state.config.incomeCategories.indexOf(oldName);
   if (idx >= 0) state.config.incomeCategories[idx] = clean;
-  (state.transactions || []).forEach(t => {
-    if (t && t.flow === "income" && String(t.category || "").trim().toLowerCase() === cleanOldNorm) {
-      t.category = clean;
-      t.updatedAt = todayStr;
-      changedTxs.push(t);
-    }
-  });
   updateMatrixIdsAfterCategoryChange(`inc_cat:${oldName}`, `inc_cat:${clean}`);
   syncConfigChange();
-  pushUpdatedTransactionsIncremental(changedTxs);
 }
 
 function countIncomeByCategory(name) {
@@ -5266,6 +5816,11 @@ function deleteIncomeCategory(name) {
     : `Xóa danh mục thu "${name}"? (Chưa có giao dịch thu nào dùng danh mục này).`;
   if (!confirm(msg)) return;
   pushUndoState(`Xóa khoản thu "${name}"`);
+  const delIncId = findCategoryId("income", name);
+  if (delIncId) {
+    (state.transactions || []).forEach(t => { if (t && t.catId === delIncId) { t.category = name; delete t.catId; } });
+    delete state.config.categories[delIncId];
+  }
   state.config.incomeCategories = state.config.incomeCategories.filter(c => c !== name);
   if (Array.isArray(state.config.matrixSelectedIds)) {
     state.config.matrixSelectedIds = state.config.matrixSelectedIds.filter(
@@ -5410,7 +5965,7 @@ function deleteSourceItem(name) {
 function getAvailableMonthOptions() {
   const ymSet = new Set();
   let minYM = "2024-01";
-  let maxYM = "2026-12";
+  let maxYM = `${Math.max(2026, new Date().getFullYear())}-12`;
 
   const allDates = [
     ...state.transactions.map(t => normalizeIsoDate(t.date)),
@@ -5577,14 +6132,16 @@ function setQuickRange(mode) {
   const toEl = document.getElementById("dashDateTo");
 
   if (mode === "thisMonth") {
-    fromEl.value = `${y}-${m}-01`;
-    toEl.value = `${y}-${m}-31`;
+    const b = getMonthBoundaryDates(`${y}-${m}`);
+    fromEl.value = b.start;
+    toEl.value = b.end;
   } else if (mode === "2024" || mode === "2025" || mode === "2026") {
     fromEl.value = `${mode}-01-01`;
     toEl.value = `${mode}-12-31`;
   } else {
+    const maxY = Math.max(2026, y, ...state.transactions.map(t => Number(getTxYear(t)) || 2026));
     fromEl.value = "2024-01-01";
-    toEl.value = "2026-12-31";
+    toEl.value = `${maxY}-12-31`;
   }
   highlightQuickRangeBtn('dashboard', mode);
   syncMonthDropdownWithInputs('dashboard');
@@ -5962,7 +6519,7 @@ function setAllMatrixColumns(selectAll) {
 function buildMonthKeysList(fromDateStr, toDateStr) {
   const monthSet = new Set();
   let minYM = "2024-01";
-  let maxYM = "2026-12";
+  let maxYM = `${Math.max(2026, new Date().getFullYear())}-12`;
 
   const candidateDates = [
     ...state.transactions.map(t => normalizeIsoDate(t.date)),
@@ -6190,8 +6747,9 @@ function setLoansRange(mode) {
   const toEl = document.getElementById("loanDateTo");
 
   if (mode === "thisMonth") {
-    fromEl.value = `${y}-${m}-01`;
-    toEl.value = `${y}-${m}-31`;
+    const b = getMonthBoundaryDates(`${y}-${m}`);
+    fromEl.value = b.start;
+    toEl.value = b.end;
   } else if (mode === "2024" || mode === "2025" || mode === "2026") {
     fromEl.value = `${mode}-01-01`;
     toEl.value = `${mode}-12-31`;
@@ -6932,6 +7490,7 @@ function importJsonBackup(event) {
       }
 
       applyInvestmentSavingsRule();
+      migrateTransactionsToCategoryIds();
       persistLocal();
       refreshAllUI();
       event.target.value = "";
@@ -6973,11 +7532,13 @@ window.addEventListener("DOMContentLoaded", async () => {
   const rtdbUrlInp = document.getElementById("rtdbUrlInput");
   if (rtdbUrlInp) rtdbUrlInp.value = getConfiguredRtdbUrl();
   await hydrateStateFromIDB();
+  await loadLocalSyncVersionsFromIDB();
   const idbQueue = await idbGetItem("qlct_sync_queue");
   if (Array.isArray(idbQueue) && idbQueue.length > 0 && pendingSyncQueue.length === 0) {
     pendingSyncQueue = idbQueue;
   }
   applyInvestmentSavingsRule();
+  migrateTransactionsToCategoryIds();
   await persistLocal();
   setQuickRange("thisMonth");
   highlightQuickRangeBtn("history", "all");
