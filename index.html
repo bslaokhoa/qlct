@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#115e59" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Firebase SDK (App, Auth, Realtime Database) -->
@@ -54,12 +54,6 @@
             <span>↷</span><span class="hidden sm:inline">Làm lại</span>
           </button>
         </div>
-        <button onclick="openTxModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1 shadow">
-          <span>+ Ghi Thu / Chi</span>
-        </button>
-        <button onclick="openSavingModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1 shadow">
-          <span>+ Gửi / Rút Tiết Kiệm</span>
-        </button>
         <button onclick="handleFirebaseAuthAction()" id="btnFirebaseAuthHeader" class="bg-white hover:bg-teal-50 text-teal-900 font-semibold px-2.5 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1.5 shadow">
           <span id="headerAuthDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="headerAuthText">Đăng nhập Google</span>
