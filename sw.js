@@ -1,10 +1,6 @@
-const CACHE_NAME = "qlct-tanphuoc-v9.2";
+const CACHE_NAME = "qlct-tanphuoc-v9";
 
-const CORE_ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon.svg",
+const CORE_CDN_ASSETS = [
   "https://cdn.tailwindcss.com/3.4.17",
   "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
   "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
@@ -41,7 +37,17 @@ function isCacheFirstAsset(url) {
   }
 }
 
-function fetchWithTimeout(request, timeoutMs = 3000) {
+async function toCleanResponse(res) {
+  if (!res || !res.redirected) return res;
+  const body = await res.clone().arrayBuffer();
+  return new Response(body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: res.headers
+  });
+}
+
+function fetchWithTimeout(request, timeoutMs = 2500) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("Network timeout")), timeoutMs);
     fetch(request)
@@ -56,14 +62,48 @@ function fetchWithTimeout(request, timeoutMs = 3000) {
   });
 }
 
+async function cacheShellHtml(cache) {
+  const candidates = ["./", "./index.html"];
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url, { cache: "no-cache" });
+      if (res && res.ok) {
+        const clean = await toCleanResponse(res);
+        await cache.put("./", clean.clone());
+        await cache.put("./index.html", clean);
+        return;
+      }
+    } catch (e) {}
+  }
+}
+
+async function cacheAssetSafely(cache, url) {
+  try {
+    const res = await fetch(url);
+    if (res && res.ok) {
+      await cache.put(url, res);
+      return;
+    }
+  } catch (e) {}
+  try {
+    const opaqueRes = await fetch(url, { mode: "no-cors" });
+    if (opaqueRes) {
+      await cache.put(url, opaqueRes);
+    }
+  } catch (e) {
+    console.warn("Skip cache:", url, e);
+  }
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.allSettled(
-        CORE_ASSETS.map((url) =>
-          cache.add(url).catch((err) => console.warn("Skip cache:", url, err))
-        )
-      );
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cacheShellHtml(cache);
+      await Promise.allSettled([
+        cacheAssetSafely(cache, "./manifest.json"),
+        cacheAssetSafely(cache, "./icon.svg"),
+        ...CORE_CDN_ASSETS.map((url) => cacheAssetSafely(cache, url))
+      ]);
     })
   );
   self.skipWaiting();
@@ -85,27 +125,29 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 1. Điều hướng trang (HTML): Network-first có timeout ngắn + fallback về index.html trong cache
+  // 1. Điều hướng trang (HTML): Network-first có timeout ngắn + fallback không redirect về ./ hoặc ./index.html
   if (event.request.mode === "navigate") {
     event.respondWith(
-      fetchWithTimeout(event.request, 3000)
-        .then((networkResponse) => {
+      fetchWithTimeout(event.request, 2500)
+        .then(async (networkResponse) => {
           if (networkResponse && networkResponse.ok) {
-            const cloneForReq = networkResponse.clone();
-            const cloneForIndex = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, cloneForReq);
-              cache.put("./index.html", cloneForIndex);
-            });
+            const clean = await toCleanResponse(networkResponse);
+            const cache = await caches.open(CACHE_NAME);
+            cache.put("./", clean.clone());
+            cache.put("./index.html", clean.clone());
+            if (!networkResponse.redirected) {
+              cache.put(event.request, clean.clone());
+            }
+            return clean;
           }
           return networkResponse;
         })
         .catch(async () => {
-          return (
+          const matched =
             (await caches.match(event.request, { ignoreSearch: true })) ||
-            (await caches.match("./index.html")) ||
-            (await caches.match("./"))
-          );
+            (await caches.match("./")) ||
+            (await caches.match("./index.html"));
+          return matched ? toCleanResponse(matched) : Response.error();
         })
     );
     return;
@@ -136,7 +178,7 @@ self.addEventListener("fetch", (event) => {
 
   // 3. Các tài nguyên nội bộ khác (manifest.json, icon.svg...): Network-first fallback về cache
   event.respondWith(
-    fetchWithTimeout(event.request, 3000)
+    fetchWithTimeout(event.request, 2500)
       .then((networkResponse) => {
         if (networkResponse && (networkResponse.ok || networkResponse.type === "opaque")) {
           const clone = networkResponse.clone();

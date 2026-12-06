@@ -7148,12 +7148,13 @@ document.addEventListener("click", (e) => {
 
 // ==================== PWA OFFLINE SERVICE WORKER & REALTIME SYNC ====================
 if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js")
-      .then(() => console.log("Service Worker PWA sẵn sàng hoạt động Offline."))
-      .catch((err) => console.warn("Lỗi đăng ký SW:", err));
-  });
+  navigator.serviceWorker
+    .register("./sw.js")
+    .then((reg) => {
+      reg.update().catch(() => {});
+      console.log("Service Worker PWA sẵn sàng hoạt động Offline.");
+    })
+    .catch((err) => console.warn("Lỗi đăng ký SW:", err));
 }
 
 window.addEventListener("online", () => {
