@@ -2931,17 +2931,25 @@ async function pushAllToCloud(options = {}) {
     });
 
     // Dọn dẹp các nhánh phẳng cũ (không phải thư mục năm 4 chữ số) nếu còn tồn tại trên Firebase
+    let cleanedLegacyKeysCount = 0;
     try {
-      const existingTxKeysSnap = await fbDb.ref("transactions").shallow().once("value");
-      if (existingTxKeysSnap.exists()) {
-        const existingKeys = Object.keys(existingTxKeysSnap.val() || {});
-        existingKeys.forEach(k => {
-          if (!/^\d{4}$/.test(k) || !txByYear[k]) {
-            ops.push({ type: "delete", path: `transactions/${k}` });
-          }
-        });
+      const idToken = await fbCurrentUser.getIdToken();
+      const shallowUrl = `${getConfiguredRtdbUrl()}/transactions.json?shallow=true&auth=${encodeURIComponent(idToken)}`;
+      const shallowRes = await fetch(shallowUrl);
+      if (shallowRes.ok) {
+        const shallowData = await shallowRes.json();
+        if (shallowData && typeof shallowData === "object") {
+          Object.keys(shallowData).forEach(k => {
+            if (!/^\d{4}$/.test(k) || !txByYear[k]) {
+              ops.push({ type: "delete", path: `transactions/${k}` });
+              cleanedLegacyKeysCount += 1;
+            }
+          });
+        }
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn("Không dọn được nhánh phẳng cũ qua shallow REST:", e);
+    }
 
     await commitFirestoreBatches(ops, (done, total) => {
       setSyncStatus(`Đang đẩy Realtime DB ${done}/${total} mục...`, "text-amber-300");
@@ -2966,7 +2974,8 @@ async function pushAllToCloud(options = {}) {
         "\n• Phân vùng Thu/Chi theo năm: " + (yearSummary || "0 dòng") +
         "\n• Tiết kiệm: " + savs.length + " dòng" +
         "\n• Mượn/Cho vay: " + loansList.length + " dòng" +
-        "\n• Danh mục ID: " + Object.keys(state.config.categories || {}).length + " mã";
+        "\n• Danh mục ID: " + Object.keys(state.config.categories || {}).length + " mã" +
+        (cleanedLegacyKeysCount > 0 ? "\n• Đã dọn nhánh phẳng cũ: " + cleanedLegacyKeysCount + " mục" : "");
     }
   } catch (err) {
     setSyncStatus(`Lỗi đẩy Realtime DB (${err.code || err.message})`, "text-rose-300");
