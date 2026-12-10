@@ -2765,8 +2765,8 @@ async function executeSingleFirestoreOp(payload) {
   }
 
   if (Object.keys(updates).length > 0) {
-    await saveLocalSyncVersions(nextLocalVersions);
     await fbDb.ref().update(updates);
+    await saveLocalSyncVersions(nextLocalVersions);
   }
 }
 
@@ -3160,11 +3160,12 @@ async function syncFromCloud(options = {}) {
       if (txYearsToFetch.length) fetchedParts.push("Thu/Chi năm " + txYearsToFetch.join(", "));
       if (needSavings) fetchedParts.push("Tiết kiệm");
       if (needLoans) fetchedParts.push("Mượn/Cho vay");
+      if (needUtilities) fetchedParts.push("Điện/Nước");
       logEl.textContent =
         "Delta Sync thành công lúc " + new Date().toLocaleString("vi-VN") +
         "\n• Tài khoản: " + fbCurrentUser.email +
         "\n• Đã tải nhánh thay đổi: " + (fetchedParts.length ? fetchedParts.join(" | ") : "Xóa năm cũ") +
-        "\n• Tổng hiện tại: " + state.transactions.length + " Thu/Chi, " + state.savings.length + " Tiết kiệm, " + state.loans.length + " Mượn/Vay";
+        "\n• Tổng hiện tại: " + state.transactions.length + " Thu/Chi, " + state.savings.length + " Tiết kiệm, " + state.loans.length + " Mượn/Vay, " + (state.utilities || []).length + " Điện/Nước";
     }
   } catch (err) {
     console.error("Lỗi tải dữ liệu Realtime DB:", err);
@@ -3247,7 +3248,8 @@ async function pushAllToCloud(options = {}) {
       `Đẩy toàn bộ dữ liệu hiện tại lên Firebase Realtime Database (chia nhánh theo năm + ID danh mục)?\n` +
       `• Thu/Chi: ${txs.length} dòng\n` +
       `• Tiết kiệm: ${savs.length} dòng\n` +
-      `• Mượn/Cho vay: ${loansList.length} dòng`
+      `• Mượn/Cho vay: ${loansList.length} dòng\n` +
+      `• Điện/Nước: ${utilsList.length} dòng`
     );
     if (!okStart) return;
   }
@@ -3321,9 +3323,7 @@ async function pushAllToCloud(options = {}) {
     Object.entries(loanObj).forEach(([k, data]) => {
       ops.push({ type: "set", path: `loans/${k}`, data });
     });
-    Object.entries(utilObj).forEach(([k, data]) => {
-      ops.push({ type: "set", path: `utilities/${k}`, data });
-    });
+    await fbDb.ref("utilities").set(Object.keys(utilObj).length > 0 ? utilObj : null);
 
     // Dọn dẹp các nhánh phẳng cũ (không phải thư mục năm 4 chữ số) nếu còn tồn tại trên Firebase
     let cleanedLegacyKeysCount = 0;
@@ -3369,6 +3369,7 @@ async function pushAllToCloud(options = {}) {
         "\n• Phân vùng Thu/Chi theo năm: " + (yearSummary || "0 dòng") +
         "\n• Tiết kiệm: " + savs.length + " dòng" +
         "\n• Mượn/Cho vay: " + loansList.length + " dòng" +
+        "\n• Điện/Nước: " + utilsList.length + " dòng" +
         "\n• Danh mục ID: " + Object.keys(state.config.categories || {}).length + " mã" +
         (cleanedLegacyKeysCount > 0 ? "\n• Đã dọn nhánh phẳng cũ: " + cleanedLegacyKeysCount + " mục" : "");
     }
@@ -8399,14 +8400,21 @@ async function saveUtilFormulaConfig() {
   uc.waterFormula = waterFormula;
   uc.totalFormula = totalFormula;
 
+  const renamedUtils = [];
   (state.utilities || []).forEach(u => {
-    if (u.roomId === "room_1") u.roomName = r1Name;
-    if (u.roomId === "room_2") u.roomName = r2Name;
+    const targetName = u.roomId === "room_1" ? r1Name : (u.roomId === "room_2" ? r2Name : null);
+    if (targetName && u.roomName !== targetName) {
+      u.roomName = targetName;
+      renamedUtils.push(u);
+    }
   });
 
   await persistLocal();
   renderUtilities();
   await callGasPost({ action: "SAVE_CONFIG", config: state.config });
+  if (renamedUtils.length > 0) {
+    pushUpdatedTransactionsIncremental([], [], [], renamedUtils);
+  }
   showUndoRedoToast("✓ Đã lưu công thức & thông tin 2 phòng");
 }
 
