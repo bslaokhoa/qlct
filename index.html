@@ -67,6 +67,7 @@
       <button onclick="switchTab('history')" id="nav-history" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Lịch sử Thu / Chi</button>
       <button onclick="switchTab('savings')" id="nav-savings" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Sổ Tiết Kiệm</button>
       <button onclick="switchTab('loans')" id="nav-loans" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Mượn & Cho Vay</button>
+      <button onclick="switchTab('utilities')" id="nav-utilities" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Điện &amp; Nước</button>
       <button onclick="switchTab('categories')" id="nav-categories" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Quản lý Danh mục</button>
       <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn text-teal-100 hover:bg-teal-800 px-4 py-1.5 rounded-lg whitespace-nowrap transition">Firebase Cloud & Import Excel</button>
     </div>
@@ -628,6 +629,153 @@
       </div>
     </section>
 
+
+    <!-- ==================== TAB ĐIỆN & NƯỚC (2 PHÒNG & CÔNG THỨC TỰ LẬP) ==================== -->
+    <section id="tab-utilities" class="hidden space-y-4">
+      <!-- Thanh điều khiển trên cùng -->
+      <div class="card p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" id="utilRoomFilterGroup">
+          <button type="button" data-room="all" onclick="setUtilRoomFilter('all')" class="px-3 py-1.5 text-xs font-semibold bg-teal-700 text-white rounded-lg transition">Tất cả (2 phòng)</button>
+          <button type="button" data-room="room_1" onclick="setUtilRoomFilter('room_1')" id="btnUtilFilterRoom1" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Phòng 1</button>
+          <button type="button" data-room="room_2" onclick="setUtilRoomFilter('room_2')" id="btnUtilFilterRoom2" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Phòng 2</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="utilMonthFilter" onchange="renderUtilities()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-medium text-slate-700">
+            <option value="">-- Tất cả tháng --</option>
+          </select>
+          <select id="utilStatusFilter" onchange="renderUtilities()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-medium text-slate-700">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="unpaid">Chưa đóng</option>
+            <option value="paid">Đã đóng</option>
+          </select>
+          <button type="button" onclick="toggleUtilFormulaPanel()" id="btnToggleUtilFormula" class="px-3 py-1.5 text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg inline-flex items-center gap-1.5 transition">
+            <span id="chevUtilFormula">▾</span>
+            <span>Công thức &amp; Phòng</span>
+          </button>
+          <button type="button" onclick="openUtilityModal()" class="bg-teal-700 hover:bg-teal-600 text-white font-semibold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm shadow">
+            + Ghi Điện / Nước
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung thiết lập tên 2 phòng & lập công thức tính thành tiền -->
+      <div id="utilFormulaPanel" class="card p-4 space-y-3.5 border-l-4 border-l-amber-500">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Thiết lập 2 Phòng &amp; Ô Lập Công Thức Tính Thành Tiền</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500">Tự nhập công thức tính tiền điện, tiền nước và tổng thành tiền. Bấm vào các biến bên dưới để chèn nhanh vào ô công thức đang chọn.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyUtilFormulaPreset('standard')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Mẫu chuẩn đồng hồ</button>
+            <button type="button" onclick="applyUtilFormulaPreset('fixedWater')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Mẫu nước khoán 100k</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tên Phòng 1</label>
+            <input type="text" id="utilRoom1NameInput" oninput="previewUtilFormulaConfig()" placeholder="Phòng 1" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tên Phòng 2</label>
+            <input type="text" id="utilRoom2NameInput" oninput="previewUtilFormulaConfig()" placeholder="Phòng 2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Đơn giá Điện mặc định (đ/kWh)</label>
+            <input type="number" id="utilDefaultElecPriceInput" oninput="previewUtilFormulaConfig()" min="0" step="100" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-amber-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Đơn giá Nước mặc định (đ/m³)</label>
+            <input type="number" id="utilDefaultWaterPriceInput" oninput="previewUtilFormulaConfig()" min="0" step="500" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-sky-800" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-amber-800 mb-1">Công thức Tiền Điện (elecTotal)</label>
+            <input type="text" id="utilElecFormulaInput" onfocus="setActiveUtilFormulaTarget('utilElecFormulaInput')" oninput="previewUtilFormulaConfig()" placeholder="(elecNew - elecOld) * elecPrice" class="w-full border border-amber-300 bg-amber-50/30 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-sky-800 mb-1">Công thức Tiền Nước (waterTotal)</label>
+            <input type="text" id="utilWaterFormulaInput" onfocus="setActiveUtilFormulaTarget('utilWaterFormulaInput')" oninput="previewUtilFormulaConfig()" placeholder="(waterNew - waterOld) * waterPrice" class="w-full border border-sky-300 bg-sky-50/30 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-teal-800 mb-1">Công thức Tổng Thành Tiền (totalAmount)</label>
+            <input type="text" id="utilTotalFormulaInput" onfocus="setActiveUtilFormulaTarget('utilTotalFormulaInput')" oninput="previewUtilFormulaConfig()" placeholder="elecTotal + waterTotal + extraFee" class="w-full border border-teal-400 bg-teal-50/40 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-teal-900" />
+          </div>
+        </div>
+
+        <!-- Thanh nút chèn nhanh biến & phép tính -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="font-semibold text-slate-500 mr-1">Chèn biến:</span>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('elecNew')" class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-mono">elecNew (Điện mới)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('elecOld')" class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-mono">elecOld (Điện cũ)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('elecUsed')" class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-mono">elecUsed (kWh)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('elecPrice')" class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-mono">elecPrice (Giá điện)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('elecTotal')" class="px-2 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-mono font-semibold">elecTotal</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('waterNew')" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-mono">waterNew (Nước mới)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('waterOld')" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-mono">waterOld (Nước cũ)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('waterUsed')" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-mono">waterUsed (m³)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('waterPrice')" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-mono">waterPrice (Giá nước)</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('waterTotal')" class="px-2 py-0.5 rounded bg-sky-200 hover:bg-sky-300 text-sky-950 font-mono font-semibold">waterTotal</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('extraFee')" class="px-2 py-0.5 rounded bg-teal-100 hover:bg-teal-200 text-teal-900 font-mono font-semibold">extraFee (Phí khác)</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/80">
+            <div class="flex flex-wrap items-center gap-1">
+              <span class="text-[11px] font-semibold text-slate-500 mr-1">Phép tính:</span>
+              <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken(' + ')" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-xs">+</button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken(' - ')" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-xs">-</button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken(' * ')" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-xs">*</button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken(' / ')" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-xs">/</button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('(')" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-xs">(</button>
+              <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken(')')" class="px-2.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-xs">)</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="recalculateAllUtilitiesWithCurrentFormula()" class="px-2.5 py-1 text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg">Tính lại bảng cũ</button>
+              <button type="button" onclick="saveUtilFormulaConfig()" class="px-3.5 py-1 text-xs font-semibold bg-teal-700 hover:bg-teal-600 text-white rounded-lg shadow-xs">Lưu công thức &amp; Phòng</button>
+            </div>
+          </div>
+          <div id="utilFormulaTestPreview" class="text-[11px] text-slate-600 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- 3 Thẻ tổng hợp: Phòng 1, Phòng 2, Tổng 2 phòng -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="card p-3.5 border-l-4 border-l-amber-500 flex flex-col justify-between" id="utilCardRoom1"></div>
+        <div class="card p-3.5 border-l-4 border-l-sky-500 flex flex-col justify-between" id="utilCardRoom2"></div>
+        <div class="card p-3.5 border-l-4 border-l-teal-600 flex flex-col justify-between" id="utilCardSummary"></div>
+      </div>
+
+      <!-- Bảng lịch sử chỉ số điện nước -->
+      <div class="card overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="utilTableSummaryText" class="font-medium text-slate-700">Hiển thị 0 kỳ ghi điện nước</span>
+          <span class="text-slate-400">Nhấp vào trạng thái để đổi Đã đóng / Chưa đóng</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+              <tr>
+                <th class="px-2.5 py-2.5 bg-slate-100 border-r border-slate-200 whitespace-nowrap sticky left-0 z-10 text-center">Kỳ / Ngày</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">Phòng</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">Điện (kWh)</th>
+                <th class="px-3 py-2.5 text-right whitespace-nowrap">Tiền Điện</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">Nước (m³)</th>
+                <th class="px-3 py-2.5 text-right whitespace-nowrap">Tiền Nước</th>
+                <th class="px-3 py-2.5 text-right whitespace-nowrap">Phí khác</th>
+                <th class="px-3 py-2.5 text-right whitespace-nowrap">Thành tiền</th>
+                <th class="px-3 py-2.5 text-center whitespace-nowrap">Trạng thái</th>
+                <th class="px-3 py-2.5 text-center whitespace-nowrap">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="utilitiesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 4: QUẢN LÝ DANH MỤC ==================== -->
     <section id="tab-categories" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1052,9 +1200,148 @@
     </div>
   </div>
 
+
+  <!-- ==================== MODAL: GHI / SỬA CHỈ SỐ ĐIỆN NƯỚC ==================== -->
+  <div id="utilityModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 my-auto">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-lg text-slate-800" id="utilityModalTitle">Ghi Chỉ Số Điện &amp; Nước</h3>
+        <button type="button" onclick="closeUtilityModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form id="utilityForm" onsubmit="saveUtilityItem(event)" class="space-y-3">
+        <input type="hidden" id="utilId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phòng</label>
+            <select id="utilRoomId" onchange="onUtilModalRoomChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold text-slate-800"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kỳ tháng</label>
+            <input type="month" id="utilMonth" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày chốt</label>
+            <input type="date" id="utilDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <!-- Khối Điện -->
+        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-900 uppercase">⚡ Chỉ số Điện (kWh)</span>
+            <span id="utilElecLiveSub" class="text-xs font-semibold text-amber-800">0 kWh • 0 ₫</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Số cũ</label>
+              <input type="number" id="utilElecOld" oninput="updateUtilityModalPreview()" min="0" step="any" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Số mới</label>
+              <input type="number" id="utilElecNew" oninput="updateUtilityModalPreview()" min="0" step="any" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Đơn giá (đ)</label>
+              <input type="number" id="utilElecPrice" oninput="updateUtilityModalPreview()" min="0" step="any" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Khối Nước -->
+        <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-900 uppercase">💧 Chỉ số Nước (m³)</span>
+            <span id="utilWaterLiveSub" class="text-xs font-semibold text-sky-800">0 m³ • 0 ₫</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Số cũ</label>
+              <input type="number" id="utilWaterOld" oninput="updateUtilityModalPreview()" min="0" step="any" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Số mới</label>
+              <input type="number" id="utilWaterNew" oninput="updateUtilityModalPreview()" min="0" step="any" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Đơn giá (đ)</label>
+              <input type="number" id="utilWaterPrice" oninput="updateUtilityModalPreview()" min="0" step="any" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phí khác / Tiền phòng (VNĐ)</label>
+            <input type="number" id="utilExtraFee" oninput="updateUtilityModalPreview()" step="any" value="0" placeholder="VD: 50000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú</label>
+            <input type="text" id="utilNote" placeholder="VD: Rác + Wifi..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-semibold text-teal-800 uppercase">Tổng thành tiền (theo công thức)</p>
+            <p id="utilModalFormulaHint" class="text-[11px] text-slate-500 font-mono mt-0.5"></p>
+          </div>
+          <p id="utilTotalLivePreview" class="text-lg font-bold text-teal-900 shrink-0">0 ₫</p>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
+          <input type="checkbox" id="utilPaid" class="rounded text-teal-700" />
+          <span class="font-semibold">Đánh dấu đã thanh toán / đã đóng</span>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeUtilityModal()" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-600 text-white font-semibold">Lưu chỉ số</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GHI ĐIỆN NƯỚC VÀO LỊCH SỬ THU / CHI ==================== -->
+  <div id="utilityRecordTxModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2.5">
+        <h3 class="font-bold text-base text-slate-800">Ghi Tiền Điện Nước Vào Thu / Chi</h3>
+        <button type="button" onclick="closeUtilityRecordTxModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="confirmUtilityRecordTx(event)" class="space-y-3">
+        <input type="hidden" id="utilRecTxId" />
+        <div id="utilRecTxSummary" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1"></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Loại giao dịch</label>
+            <select id="utilRecTxFlow" onchange="updateUtilRecTxCategories()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-semibold">
+              <option value="expense">Khoản Chi (-)</option>
+              <option value="income">Khoản Thu (+)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nguồn tiền</label>
+            <select id="utilRecTxSource" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Phân loại</label>
+          <select id="utilRecTxCategory" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeUtilityRecordTxModal()" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm bg-slate-100 hover:bg-slate-200">Hủy</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm bg-teal-700 hover:bg-teal-600 text-white font-semibold">Lưu vào Thu / Chi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== FLOATING ACTION BUTTON (+) ==================== -->
   <div id="fabContainer" class="fixed bottom-8 left-4 sm:bottom-9 sm:left-6 z-40 flex flex-col items-start gap-2">
     <div id="fabQuickMenu" class="hidden flex-col items-start gap-2 mb-1">
+      <button type="button" onclick="closeFabMenu(); openUtilityModal();" class="flex items-center gap-2 whitespace-nowrap bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg transition">
+        <span>⚡ Ghi Điện / Nước</span>
+      </button>
       <button type="button" onclick="closeFabMenu(); openLoanModal();" class="flex items-center gap-2 whitespace-nowrap bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-lg transition">
         <span>⇄ Mượn / Cho vay</span>
       </button>
@@ -1168,7 +1455,18 @@ const DEFAULT_CONFIG = {
     "BV", "ABC", "Công việc khác", "Thưởng", "Khách", "Medlatec",
     "Lì xì", "Lãi tiết kiệm", "Bán VNDIRECT", "Rút tikop"
   ],
-  sources: ["BIDV", "Tiền mặt", "Tikop", "Vietinbank"]
+  sources: ["BIDV", "Tiền mặt", "Tikop", "Vietinbank"],
+  utilitiesConfig: {
+    rooms: [
+      { id: "room_1", name: "Phòng 1" },
+      { id: "room_2", name: "Phòng 2" }
+    ],
+    elecFormula: "(elecNew - elecOld) * elecPrice",
+    waterFormula: "(waterNew - waterOld) * waterPrice",
+    totalFormula: "elecTotal + waterTotal + extraFee",
+    defaultElecPrice: 3500,
+    defaultWaterPrice: 15000
+  }
 };
 
 const INITIAL_SAVINGS_SEED = [
@@ -1343,7 +1641,14 @@ function mergeWithDefaultConfig(saved) {
     },
     visibleSources: Array.isArray(saved.visibleSources)
       ? saved.visibleSources
-      : structuredClone(DEFAULT_CONFIG.visibleSources)
+      : structuredClone(DEFAULT_CONFIG.visibleSources),
+    utilitiesConfig: {
+      ...structuredClone(DEFAULT_CONFIG.utilitiesConfig),
+      ...(saved.utilitiesConfig || {}),
+      rooms: Array.isArray(saved.utilitiesConfig?.rooms) && saved.utilitiesConfig.rooms.length >= 2
+        ? saved.utilitiesConfig.rooms
+        : structuredClone(DEFAULT_CONFIG.utilitiesConfig.rooms)
+    }
   };
 }
 
@@ -1352,16 +1657,18 @@ let state = {
   transactions: safeParseLocalJson("qlct_transactions", []),
   savings: safeParseLocalJson("qlct_savings", null) || structuredClone(INITIAL_SAVINGS_SEED),
   loans: safeParseLocalJson("qlct_loans", []),
+  utilities: safeParseLocalJson("qlct_utilities", []),
   historyPage: 1,
   pageSize: 60
 };
 
 async function hydrateStateFromIDB() {
-  const [idbConfig, idbTxs, idbSavs, idbLoans, idbSnap] = await Promise.all([
+  const [idbConfig, idbTxs, idbSavs, idbLoans, idbUtils, idbSnap] = await Promise.all([
     idbGetItem("qlct_config"),
     idbGetItem("qlct_transactions"),
     idbGetItem("qlct_savings"),
     idbGetItem("qlct_loans"),
+    idbGetItem("qlct_utilities"),
     idbGetItem(PRE_PUSH_BACKUP_KEY)
   ]);
   if (idbConfig && typeof idbConfig === "object") {
@@ -1375,6 +1682,9 @@ async function hydrateStateFromIDB() {
   }
   if (Array.isArray(idbLoans)) {
     state.loans = idbLoans;
+  }
+  if (Array.isArray(idbUtils)) {
+    state.utilities = idbUtils;
   }
   if (idbSnap && typeof idbSnap === "object") {
     cachedPrePushSnapshot = idbSnap;
@@ -1391,13 +1701,15 @@ async function hydrateStateFromIDB() {
     ["qlct_config", state.config],
     ["qlct_transactions", state.transactions],
     ["qlct_savings", state.savings],
-    ["qlct_loans", state.loans]
+    ["qlct_loans", state.loans],
+    ["qlct_utilities", state.utilities]
   ]);
   if (okSaved) {
     try {
       localStorage.removeItem("qlct_transactions");
       localStorage.removeItem("qlct_savings");
       localStorage.removeItem("qlct_loans");
+      localStorage.removeItem("qlct_utilities");
       localStorage.removeItem(PRE_PUSH_BACKUP_KEY);
     } catch (e) {}
   }
@@ -1883,7 +2195,8 @@ function persistLocal() {
     ["qlct_config", state.config],
     ["qlct_transactions", state.transactions],
     ["qlct_savings", state.savings],
-    ["qlct_loans", state.loans]
+    ["qlct_loans", state.loans],
+    ["qlct_utilities", state.utilities]
   ]);
 }
 
@@ -1950,7 +2263,8 @@ function captureAppSnapshot(label = "") {
     config: structuredClone(state.config),
     transactions: structuredClone(state.transactions || []),
     savings: structuredClone(state.savings || []),
-    loans: structuredClone(state.loans || [])
+    loans: structuredClone(state.loans || []),
+    utilities: structuredClone(state.utilities || [])
   };
 }
 
@@ -2058,8 +2372,25 @@ function diffAndSyncSnapshotDelta(prevSnap, nextSnap) {
     }
   });
 
-  if (upsertedTxs.length || upsertedSavs.length || upsertedLoans.length) {
-    pushUpdatedTransactionsIncremental(upsertedTxs, upsertedSavs, upsertedLoans);
+  const prevUtilMap = new Map((prevSnap.utilities || []).map(x => [x.id, x]));
+  const nextUtilMap = new Map((nextSnap.utilities || []).map(x => [x.id, x]));
+  const upsertedUtils = [];
+  nextUtilMap.forEach((item, id) => {
+    const old = prevUtilMap.get(id);
+    if (!old || JSON.stringify(old) !== JSON.stringify(item)) {
+      upsertedUtils.push(item);
+      untrackDeletedId("utilities", id);
+    }
+  });
+  prevUtilMap.forEach((_, id) => {
+    if (!nextUtilMap.has(id)) {
+      trackDeletedId("utilities", id);
+      enqueueGasPayload({ action: "DELETE_UTILITY", id });
+    }
+  });
+
+  if (upsertedTxs.length || upsertedSavs.length || upsertedLoans.length || upsertedUtils.length) {
+    pushUpdatedTransactionsIncremental(upsertedTxs, upsertedSavs, upsertedLoans, upsertedUtils);
   }
 
   // 4. Diff config
@@ -2080,6 +2411,7 @@ async function performUndo() {
     state.transactions = structuredClone(targetSnap.transactions || []);
     state.savings = structuredClone(targetSnap.savings || []);
     state.loans = structuredClone(targetSnap.loans || []);
+    state.utilities = structuredClone(targetSnap.utilities || []);
 
     await persistLocal();
     refreshAllUI();
@@ -2103,6 +2435,7 @@ async function performRedo() {
     state.transactions = structuredClone(targetSnap.transactions || []);
     state.savings = structuredClone(targetSnap.savings || []);
     state.loans = structuredClone(targetSnap.loans || []);
+    state.utilities = structuredClone(targetSnap.utilities || []);
 
     await persistLocal();
     refreshAllUI();
@@ -2161,10 +2494,12 @@ function createPrePushSnapshot(reason = "before_push") {
       txCount: Array.isArray(state.transactions) ? state.transactions.length : 0,
       savCount: Array.isArray(state.savings) ? state.savings.length : 0,
       loanCount: Array.isArray(state.loans) ? state.loans.length : 0,
+      utilCount: Array.isArray(state.utilities) ? state.utilities.length : 0,
       config: structuredClone(state.config),
       transactions: structuredClone(state.transactions),
       savings: structuredClone(state.savings),
-      loans: structuredClone(state.loans || [])
+      loans: structuredClone(state.loans || []),
+      utilities: structuredClone(state.utilities || [])
     };
     cachedPrePushSnapshot = snapshot;
     idbSetItem(PRE_PUSH_BACKUP_KEY, snapshot);
@@ -2195,6 +2530,7 @@ async function restorePrePushSnapshot() {
     if (Array.isArray(snap.transactions)) state.transactions = snap.transactions;
     if (Array.isArray(snap.savings)) state.savings = snap.savings;
     if (Array.isArray(snap.loans)) state.loans = snap.loans;
+    if (Array.isArray(snap.utilities)) state.utilities = snap.utilities;
     if (snap.config && typeof snap.config === "object") state.config = snap.config;
     await persistLocal();
     refreshAllUI();
@@ -2392,6 +2728,14 @@ async function executeSingleFirestoreOp(payload) {
     updates["loans/" + safeRtdbKey(payload.id)] = null;
     updates["meta/sync_versions/loans"] = nowTs;
     nextLocalVersions.loans = nowTs;
+  } else if (action === "UPSERT_UTILITY" && payload.item?.id) {
+    updates["utilities/" + safeRtdbKey(payload.item.id)] = sanitizeForFirestore(payload.item);
+    updates["meta/sync_versions/utilities"] = nowTs;
+    nextLocalVersions.utilities = nowTs;
+  } else if (action === "DELETE_UTILITY" && payload.id) {
+    updates["utilities/" + safeRtdbKey(payload.id)] = null;
+    updates["meta/sync_versions/utilities"] = nowTs;
+    nextLocalVersions.utilities = nowTs;
   } else if (action === "SAVE_CONFIG" && payload.config) {
     updates["meta/config"] = sanitizeForFirestore(payload.config);
     updates["meta/sync_versions/config"] = nowTs;
@@ -2414,7 +2758,7 @@ async function executeSingleFirestoreOp(payload) {
         updates[`meta/sync_versions/tx_${yr}`] = nowTs;
         nextLocalVersions[`tx_${yr}`] = nowTs;
       });
-    } else if (payload.entity === "savings" || payload.entity === "loans") {
+    } else if (payload.entity === "savings" || payload.entity === "loans" || payload.entity === "utilities") {
       updates[`meta/sync_versions/${payload.entity}`] = nowTs;
       nextLocalVersions[payload.entity] = nowTs;
     }
@@ -2434,6 +2778,8 @@ function enqueueGasPayload(payload) {
     pendingSyncQueue = pendingSyncQueue.filter(p => !(p.action === "UPSERT_SAVING" && p.item?.id === payload.item.id));
   } else if (payload.action === "UPSERT_LOAN" && payload.item?.id) {
     pendingSyncQueue = pendingSyncQueue.filter(p => !(p.action === "UPSERT_LOAN" && p.item?.id === payload.item.id));
+  } else if (payload.action === "UPSERT_UTILITY" && payload.item?.id) {
+    pendingSyncQueue = pendingSyncQueue.filter(p => !(p.action === "UPSERT_UTILITY" && p.item?.id === payload.item.id));
   } else if (payload.action === "SAVE_CONFIG") {
     pendingSyncQueue = pendingSyncQueue.filter(p => p.action !== "SAVE_CONFIG");
   }
@@ -2480,7 +2826,7 @@ async function callGasPost(payload) {
   return true;
 }
 
-function pushUpdatedTransactionsIncremental(txItems, savItems = [], loanItems = []) {
+function pushUpdatedTransactionsIncremental(txItems, savItems = [], loanItems = [], utilItems = []) {
   const chunkSize = 400;
   if (Array.isArray(txItems) && txItems.length > 0) {
     for (let i = 0; i < txItems.length; i += chunkSize) {
@@ -2506,6 +2852,15 @@ function pushUpdatedTransactionsIncremental(txItems, savItems = [], loanItems = 
         action: "UPSERT_BATCH_BY_ID",
         entity: "loans",
         items: loanItems.slice(i, i + chunkSize)
+      });
+    }
+  }
+  if (Array.isArray(utilItems) && utilItems.length > 0) {
+    for (let i = 0; i < utilItems.length; i += chunkSize) {
+      enqueueGasPayload({
+        action: "UPSERT_BATCH_BY_ID",
+        entity: "utilities",
+        items: utilItems.slice(i, i + chunkSize)
       });
     }
   }
@@ -2554,6 +2909,29 @@ function normalizeRtdbLoan(key, d) {
     date: normalizeIsoDate(d.date || ""),
     amount: Math.abs(Number(d.amount) || 0),
     settled: Boolean(d.settled)
+  };
+}
+
+function normalizeRtdbUtility(key, d) {
+  if (!d.month && !d.date && d.totalAmount === undefined) return null;
+  return {
+    ...d,
+    id: d.id || key,
+    date: normalizeIsoDate(d.date || ""),
+    month: String(d.month || (d.date ? d.date.slice(0, 7) : "")),
+    elecOld: Number(d.elecOld || 0),
+    elecNew: Number(d.elecNew || 0),
+    elecUsed: Number(d.elecUsed || 0),
+    elecPrice: Number(d.elecPrice || 0),
+    elecTotal: Number(d.elecTotal || 0),
+    waterOld: Number(d.waterOld || 0),
+    waterNew: Number(d.waterNew || 0),
+    waterUsed: Number(d.waterUsed || 0),
+    waterPrice: Number(d.waterPrice || 0),
+    waterTotal: Number(d.waterTotal || 0),
+    extraFee: Number(d.extraFee || 0),
+    totalAmount: Number(d.totalAmount || 0),
+    paid: Boolean(d.paid)
   };
 }
 
@@ -2632,20 +3010,22 @@ async function syncFromCloud(options = {}) {
 
     // Trường hợp 1: Firebase chưa có meta/sync_versions (cần kiểm tra cấu trúc cũ hoặc kho trống)
     if (!serverVersions || typeof serverVersions !== "object" || Object.keys(serverVersions).length === 0) {
-      const [cfgSnap, txSnap, savSnap, loanSnap] = await Promise.all([
+      const [cfgSnap, txSnap, savSnap, loanSnap, utilSnap] = await Promise.all([
         fbDb.ref("meta/config").once("value"),
         fbDb.ref("transactions").once("value"),
         fbDb.ref("savings").once("value"),
-        fbDb.ref("loans").once("value")
+        fbDb.ref("loans").once("value"),
+        fbDb.ref("utilities").once("value")
       ]);
 
       const parsedTx = parseTransactionsRootSnapshot(txSnap);
       const cloudTxs = parsedTx.list;
       const cloudSavs = rtdbSnapshotToList(savSnap, normalizeRtdbSaving);
       const cloudLoans = rtdbSnapshotToList(loanSnap, normalizeRtdbLoan);
+      const cloudUtils = rtdbSnapshotToList(utilSnap, normalizeRtdbUtility);
 
-      const isCloudEmpty = cloudTxs.length === 0 && cloudSavs.length === 0 && cloudLoans.length === 0 && !cfgSnap.exists();
-      const hasLocalData = state.transactions.length > 0 || state.savings.length > 0 || state.loans.length > 0;
+      const isCloudEmpty = cloudTxs.length === 0 && cloudSavs.length === 0 && cloudLoans.length === 0 && cloudUtils.length === 0 && !cfgSnap.exists();
+      const hasLocalData = state.transactions.length > 0 || state.savings.length > 0 || state.loans.length > 0 || (state.utilities || []).length > 0;
 
       if (isCloudEmpty && hasLocalData && !options.allowOverwriteWithEmpty) {
         const autoUpload = confirm(
@@ -2669,6 +3049,7 @@ async function syncFromCloud(options = {}) {
       state.transactions = cloudTxs;
       state.savings = cloudSavs;
       state.loans = cloudLoans;
+      state.utilities = cloudUtils;
       applyInvestmentSavingsRule();
       migrateTransactionsToCategoryIds();
       await persistLocal();
@@ -2690,6 +3071,7 @@ async function syncFromCloud(options = {}) {
     const needConfig = forceFull || Number(serverVersions.config || 0) > Number(localSyncVersions.config || 0);
     const needSavings = forceFull || Number(serverVersions.savings || 0) > Number(localSyncVersions.savings || 0);
     const needLoans = forceFull || Number(serverVersions.loans || 0) > Number(localSyncVersions.loans || 0);
+    const needUtilities = forceFull || Number(serverVersions.utilities || 0) > Number(localSyncVersions.utilities || 0);
 
     const txYearsToFetch = [];
     const activeServerYears = new Set();
@@ -2707,7 +3089,7 @@ async function syncFromCloud(options = {}) {
       .filter(k => k.startsWith("tx_") && Number(localSyncVersions[k] || 0) > 0 && !activeServerYears.has(k.slice(3)))
       .map(k => k.slice(3));
 
-    if (!needConfig && !needSavings && !needLoans && txYearsToFetch.length === 0 && removedYears.length === 0) {
+    if (!needConfig && !needSavings && !needLoans && !needUtilities && txYearsToFetch.length === 0 && removedYears.length === 0) {
       fbInitialHydrated = true;
       startFirestoreRealtimeListeners();
       setSyncStatus(`Đã khớp Realtime DB (${state.transactions.length} GD • 0 KB tải thêm)`, "text-emerald-300");
@@ -2729,6 +3111,7 @@ async function syncFromCloud(options = {}) {
     if (needConfig) fetchPromises.push(fbDb.ref("meta/config").once("value").then(s => ({ kind: "config", snap: s })));
     if (needSavings) fetchPromises.push(fbDb.ref("savings").once("value").then(s => ({ kind: "savings", snap: s })));
     if (needLoans) fetchPromises.push(fbDb.ref("loans").once("value").then(s => ({ kind: "loans", snap: s })));
+    if (needUtilities) fetchPromises.push(fbDb.ref("utilities").once("value").then(s => ({ kind: "utilities", snap: s })));
     txYearsToFetch.forEach(yr => {
       fetchPromises.push(fbDb.ref(`transactions/${yr}`).once("value").then(s => ({ kind: "tx_year", year: yr, snap: s })));
     });
@@ -2747,6 +3130,8 @@ async function syncFromCloud(options = {}) {
         state.savings = rtdbSnapshotToList(res.snap, normalizeRtdbSaving);
       } else if (res.kind === "loans") {
         state.loans = rtdbSnapshotToList(res.snap, normalizeRtdbLoan);
+      } else if (res.kind === "utilities") {
+        state.utilities = rtdbSnapshotToList(res.snap, normalizeRtdbUtility);
       } else if (res.kind === "tx_year") {
         const yearItems = rtdbSnapshotToList(res.snap, normalizeRtdbTx);
         state.transactions = state.transactions.filter(t => getTxYear(t) !== res.year).concat(yearItems);
@@ -2792,7 +3177,7 @@ async function syncFromCloud(options = {}) {
   }
 }
 
-let pendingDeletedIds = JSON.parse(localStorage.getItem("qlct_deleted_ids") || '{"transactions":[],"savings":[],"loans":[]}');
+let pendingDeletedIds = JSON.parse(localStorage.getItem("qlct_deleted_ids") || '{"transactions":[],"savings":[],"loans":[],"utilities":[]}');
 
 function savePendingDeletedIds() {
   try {
@@ -2855,6 +3240,7 @@ async function pushAllToCloud(options = {}) {
   const txs = Array.isArray(state.transactions) ? state.transactions : [];
   const savs = Array.isArray(state.savings) ? state.savings : [];
   const loansList = Array.isArray(state.loans) ? state.loans : [];
+  const utilsList = Array.isArray(state.utilities) ? state.utilities : [];
 
   if (!options.skipConfirm) {
     const okStart = confirm(
@@ -2906,10 +3292,16 @@ async function pushAllToCloud(options = {}) {
       if (item && item.id) loanObj[safeRtdbKey(item.id)] = sanitizeForFirestore(item);
     });
 
+    const utilObj = {};
+    utilsList.forEach(item => {
+      if (item && item.id) utilObj[safeRtdbKey(item.id)] = sanitizeForFirestore(item);
+    });
+
     const nextVersions = {
       config: nowTs,
       savings: nowTs,
-      loans: nowTs
+      loans: nowTs,
+      utilities: nowTs
     };
     Object.keys(txByYear).forEach(yr => {
       nextVersions[`tx_${yr}`] = nowTs;
@@ -2928,6 +3320,9 @@ async function pushAllToCloud(options = {}) {
     });
     Object.entries(loanObj).forEach(([k, data]) => {
       ops.push({ type: "set", path: `loans/${k}`, data });
+    });
+    Object.entries(utilObj).forEach(([k, data]) => {
+      ops.push({ type: "set", path: `utilities/${k}`, data });
     });
 
     // Dọn dẹp các nhánh phẳng cũ (không phải thư mục năm 4 chữ số) nếu còn tồn tại trên Firebase
@@ -2960,7 +3355,7 @@ async function pushAllToCloud(options = {}) {
     await saveLocalSyncVersions(nextVersions);
     await persistLocal();
 
-    pendingDeletedIds = { transactions: [], savings: [], loans: [] };
+    pendingDeletedIds = { transactions: [], savings: [], loans: [], utilities: [] };
     savePendingDeletedIds();
     fbInitialHydrated = true;
     startFirestoreRealtimeListeners();
@@ -3028,17 +3423,18 @@ async function wipeAllDataWithConfirm() {
   try {
     pendingSyncQueue = [];
     saveSyncQueue();
-    pendingDeletedIds = { transactions: [], savings: [], loans: [] };
+    pendingDeletedIds = { transactions: [], savings: [], loans: [], utilities: [] };
     savePendingDeletedIds();
 
     if (isCloudConnected) {
       setSyncStatus("Đang xóa toàn bộ dữ liệu trên Realtime Database...", "text-amber-300");
-      await fbDb.ref().update({ transactions: null, savings: null, loans: null, "meta/sync_versions": null });
+      await fbDb.ref().update({ transactions: null, savings: null, loans: null, utilities: null, "meta/sync_versions": null });
     }
 
     state.transactions = [];
     state.savings = [];
     state.loans = [];
+    state.utilities = [];
     await saveLocalSyncVersions({});
     await persistLocal();
     refreshAllUI();
@@ -3080,6 +3476,7 @@ function clearLocalDataOnly() {
   state.transactions = [];
   state.savings = [];
   state.loans = [];
+  state.utilities = [];
   persistLocal();
   refreshAllUI();
   const logEl = document.getElementById("cloudLog");
@@ -3546,6 +3943,29 @@ function exportExcelBackup() {
   const wsLoans = XLSX.utils.json_to_sheet(loanRows.length ? loanRows : [{ "ID": "", "Ngày GD": "", "Hình thức": "", "Đối tượng": "", "Nguồn tiền": "", "Hạn trả": "", "Ghi chú": "", "Số tiền (VNĐ)": 0, "Trạng thái": "" }]);
   XLSX.utils.book_append_sheet(wb, wsLoans, "Muon_Cho_Vay");
 
+  const utilRows = (state.utilities || []).map(u => ({
+    "ID": u.id || "",
+    "Phòng": u.roomName || u.roomId || "",
+    "Kỳ tháng": u.month || "",
+    "Ngày chốt": u.date ? formatDateOnly(u.date) : "",
+    "Điện cũ": Number(u.elecOld || 0),
+    "Điện mới": Number(u.elecNew || 0),
+    "Điện tiêu thụ": Number(u.elecUsed || 0),
+    "Đơn giá điện": Number(u.elecPrice || 0),
+    "Tiền điện": Number(u.elecTotal || 0),
+    "Nước cũ": Number(u.waterOld || 0),
+    "Nước mới": Number(u.waterNew || 0),
+    "Nước tiêu thụ": Number(u.waterUsed || 0),
+    "Đơn giá nước": Number(u.waterPrice || 0),
+    "Tiền nước": Number(u.waterTotal || 0),
+    "Phí khác": Number(u.extraFee || 0),
+    "Thành tiền": Number(u.totalAmount || 0),
+    "Trạng thái": u.paid ? "Đã đóng" : "Chưa đóng",
+    "Ghi chú": u.note || ""
+  }));
+  const wsUtil = XLSX.utils.json_to_sheet(utilRows.length ? utilRows : [{ "ID": "", "Phòng": "", "Kỳ tháng": "", "Ngày chốt": "", "Điện cũ": 0, "Điện mới": 0, "Điện tiêu thụ": 0, "Đơn giá điện": 0, "Tiền điện": 0, "Nước cũ": 0, "Nước mới": 0, "Nước tiêu thụ": 0, "Đơn giá nước": 0, "Tiền nước": 0, "Phí khác": 0, "Thành tiền": 0, "Trạng thái": "", "Ghi chú": "" }]);
+  XLSX.utils.book_append_sheet(wb, wsUtil, "Dien_Nuoc");
+
   const cfgRows = [
     { "Key": "initialSavings", "Value": Number(state.config.initialSavings || 0) }
   ];
@@ -3572,6 +3992,7 @@ function switchTab(tabName) {
   if (tabName === "history") renderHistory();
   if (tabName === "savings") renderSavings();
   if (tabName === "loans") renderLoans();
+  if (tabName === "utilities") renderUtilities();
   if (tabName === "categories") renderCategoriesManager();
 }
 
@@ -7375,7 +7796,7 @@ function renderDashboard() {
 
 // ==================== 12. JSON BACKUP & INITIALIZATION ====================
 function exportJsonBackup() {
-  const blob = new Blob([JSON.stringify({ config: state.config, transactions: state.transactions, savings: state.savings, loans: state.loans }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ config: state.config, transactions: state.transactions, savings: state.savings, loans: state.loans, utilities: state.utilities }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `sao-luu-chi-tieu-${new Date().toISOString().slice(0, 10)}.json`;
@@ -7497,6 +7918,10 @@ function importJsonBackup(event) {
       if (Array.isArray(rawLoans)) {
         state.loans = sanitizeImportedJsonArray(rawLoans, "loan");
       }
+      const rawUtils = Array.isArray(root) ? [] : (root.utilities || root.dienNuoc || []);
+      if (Array.isArray(rawUtils)) {
+        state.utilities = rawUtils.map(u => normalizeRtdbUtility(u.id || uid("util"), u)).filter(Boolean);
+      }
 
       applyInvestmentSavingsRule();
       migrateTransactionsToCategoryIds();
@@ -7534,6 +7959,7 @@ function refreshAllUI() {
   renderHistory();
   renderSavings();
   renderLoans();
+  renderUtilities();
   renderCategoriesManager();
 }
 
@@ -7691,6 +8117,10 @@ function handleFabMainClick() {
     openLoanModal();
     return;
   }
+  if (currentActiveTab === "utilities") {
+    openUtilityModal();
+    return;
+  }
   if (currentActiveTab === "history") {
     openTxModal();
     return;
@@ -7739,6 +8169,691 @@ window.addEventListener("online", () => {
 window.addEventListener("offline", () => {
   setSyncStatus("Chế độ Offline (IndexedDB) • Tự động đồng bộ khi có mạng", "text-amber-300");
 });
+
+// ==================== 13. QUẢN LÝ ĐIỆN & NƯỚC (2 PHÒNG & CÔNG THỨC TỰ LẬP) ====================
+let utilRoomFilter = "all";
+let utilFormulaPanelOpen = true;
+let activeUtilFormulaTargetId = "utilTotalFormulaInput";
+
+function getUtilitiesConfig() {
+  if (!state.config) state.config = structuredClone(DEFAULT_CONFIG);
+  if (!state.config.utilitiesConfig) {
+    state.config.utilitiesConfig = structuredClone(DEFAULT_CONFIG.utilitiesConfig);
+  }
+  const uc = state.config.utilitiesConfig;
+  if (!Array.isArray(uc.rooms) || uc.rooms.length < 2) {
+    uc.rooms = structuredClone(DEFAULT_CONFIG.utilitiesConfig.rooms);
+  }
+  return uc;
+}
+
+function getUtilRoomName(roomId) {
+  const uc = getUtilitiesConfig();
+  const found = uc.rooms.find(r => r.id === roomId);
+  return found ? found.name : (roomId === "room_2" ? "Phòng 2" : "Phòng 1");
+}
+
+function evaluateUtilityFormulaExpr(formulaStr, vars) {
+  const raw = String(formulaStr || "").trim();
+  if (!raw) return { ok: false, value: 0, error: "Công thức trống" };
+  let expr = raw.startsWith("=") ? raw.slice(1).trim() : raw;
+  expr = expr
+    .replace(/[×]/g, "*")
+    .replace(/[÷]/g, "/")
+    .replace(/[−–—]/g, "-")
+    .replace(/,/g, ".");
+
+  // Kiểm tra chỉ chứa tên biến hợp lệ, số, phép toán và hàm Math cơ bản
+  const stripped = expr.replace(/\b(elecOld|elecNew|elecUsed|elecPrice|elecTotal|waterOld|waterNew|waterUsed|waterPrice|waterTotal|extraFee|Math\.max|Math\.min|Math\.round|Math\.floor|Math\.ceil|max|min|round)\b/g, "0");
+  if (!/^[0-9+\-*/().\s]+$/.test(stripped)) {
+    return { ok: false, value: 0, error: "Có ký tự hoặc tên biến chưa hợp lệ" };
+  }
+
+  try {
+    const fn = new Function(
+      "elecOld", "elecNew", "elecUsed", "elecPrice", "elecTotal",
+      "waterOld", "waterNew", "waterUsed", "waterPrice", "waterTotal",
+      "extraFee",
+      `"use strict"; const max=Math.max, min=Math.min, round=Math.round; return (${expr});`
+    );
+    const res = fn(
+      Number(vars.elecOld || 0),
+      Number(vars.elecNew || 0),
+      Number(vars.elecUsed || 0),
+      Number(vars.elecPrice || 0),
+      Number(vars.elecTotal || 0),
+      Number(vars.waterOld || 0),
+      Number(vars.waterNew || 0),
+      Number(vars.waterUsed || 0),
+      Number(vars.waterPrice || 0),
+      Number(vars.waterTotal || 0),
+      Number(vars.extraFee || 0)
+    );
+    if (typeof res !== "number" || !isFinite(res) || isNaN(res)) {
+      return { ok: false, value: 0, error: "Kết quả không phải số hợp lệ" };
+    }
+    return { ok: true, value: Math.round(res), error: "" };
+  } catch (err) {
+    return { ok: false, value: 0, error: "Lỗi cú pháp công thức" };
+  }
+}
+
+function computeUtilityAmounts(rawInputs, customFormulas = null) {
+  const uc = getUtilitiesConfig();
+  const elecOld = Number(rawInputs.elecOld || 0);
+  const elecNew = Number(rawInputs.elecNew || 0);
+  const elecUsed = Math.max(0, elecNew - elecOld);
+  const elecPrice = Number(rawInputs.elecPrice ?? uc.defaultElecPrice ?? 3500);
+
+  const waterOld = Number(rawInputs.waterOld || 0);
+  const waterNew = Number(rawInputs.waterNew || 0);
+  const waterUsed = Math.max(0, waterNew - waterOld);
+  const waterPrice = Number(rawInputs.waterPrice ?? uc.defaultWaterPrice ?? 15000);
+
+  const extraFee = Number(rawInputs.extraFee || 0);
+
+  const elecF = customFormulas?.elecFormula ?? uc.elecFormula ?? "(elecNew - elecOld) * elecPrice";
+  const waterF = customFormulas?.waterFormula ?? uc.waterFormula ?? "(waterNew - waterOld) * waterPrice";
+  const totalF = customFormulas?.totalFormula ?? uc.totalFormula ?? "elecTotal + waterTotal + extraFee";
+
+  const baseVars = {
+    elecOld, elecNew, elecUsed, elecPrice, elecTotal: 0,
+    waterOld, waterNew, waterUsed, waterPrice, waterTotal: 0,
+    extraFee
+  };
+
+  const elecRes = evaluateUtilityFormulaExpr(elecF, baseVars);
+  const elecTotal = elecRes.ok ? elecRes.value : Math.round(elecUsed * elecPrice);
+
+  const waterRes = evaluateUtilityFormulaExpr(waterF, { ...baseVars, elecTotal });
+  const waterTotal = waterRes.ok ? waterRes.value : Math.round(waterUsed * waterPrice);
+
+  const totalRes = evaluateUtilityFormulaExpr(totalF, { ...baseVars, elecTotal, waterTotal });
+  const totalAmount = totalRes.ok ? totalRes.value : Math.round(elecTotal + waterTotal + extraFee);
+
+  return {
+    elecOld, elecNew, elecUsed, elecPrice, elecTotal,
+    waterOld, waterNew, waterUsed, waterPrice, waterTotal,
+    extraFee, totalAmount,
+    elecOk: elecRes.ok, elecError: elecRes.error,
+    waterOk: waterRes.ok, waterError: waterRes.error,
+    totalOk: totalRes.ok, totalError: totalRes.error
+  };
+}
+
+function toggleUtilFormulaPanel() {
+  utilFormulaPanelOpen = !utilFormulaPanelOpen;
+  const panel = document.getElementById("utilFormulaPanel");
+  const chev = document.getElementById("chevUtilFormula");
+  if (panel) panel.classList.toggle("hidden", !utilFormulaPanelOpen);
+  if (chev) chev.textContent = utilFormulaPanelOpen ? "▾" : "▸";
+}
+
+function setActiveUtilFormulaTarget(inputId) {
+  activeUtilFormulaTargetId = inputId;
+}
+
+function insertUtilFormulaToken(token) {
+  const inp = document.getElementById(activeUtilFormulaTargetId || "utilTotalFormulaInput");
+  if (!inp) return;
+  inp.focus();
+  const val = inp.value || "";
+  const start = typeof inp.selectionStart === "number" ? inp.selectionStart : val.length;
+  const end = typeof inp.selectionEnd === "number" ? inp.selectionEnd : val.length;
+  inp.value = val.slice(0, start) + token + val.slice(end);
+  const pos = start + token.length;
+  inp.setSelectionRange(pos, pos);
+  previewUtilFormulaConfig();
+}
+
+function applyUtilFormulaPreset(preset) {
+  const elecInp = document.getElementById("utilElecFormulaInput");
+  const waterInp = document.getElementById("utilWaterFormulaInput");
+  const totalInp = document.getElementById("utilTotalFormulaInput");
+  if (!elecInp || !waterInp || !totalInp) return;
+  if (preset === "standard") {
+    elecInp.value = "(elecNew - elecOld) * elecPrice";
+    waterInp.value = "(waterNew - waterOld) * waterPrice";
+    totalInp.value = "elecTotal + waterTotal + extraFee";
+  } else if (preset === "fixedWater") {
+    elecInp.value = "(elecNew - elecOld) * elecPrice";
+    waterInp.value = "100000";
+    totalInp.value = "elecTotal + waterTotal + extraFee";
+  }
+  previewUtilFormulaConfig();
+}
+
+function syncUtilConfigInputsFromState() {
+  const uc = getUtilitiesConfig();
+  const r1 = document.getElementById("utilRoom1NameInput");
+  const r2 = document.getElementById("utilRoom2NameInput");
+  const ep = document.getElementById("utilDefaultElecPriceInput");
+  const wp = document.getElementById("utilDefaultWaterPriceInput");
+  const ef = document.getElementById("utilElecFormulaInput");
+  const wf = document.getElementById("utilWaterFormulaInput");
+  const tf = document.getElementById("utilTotalFormulaInput");
+
+  if (r1 && document.activeElement !== r1) r1.value = uc.rooms[0]?.name || "Phòng 1";
+  if (r2 && document.activeElement !== r2) r2.value = uc.rooms[1]?.name || "Phòng 2";
+  if (ep && document.activeElement !== ep) ep.value = Number(uc.defaultElecPrice ?? 3500);
+  if (wp && document.activeElement !== wp) wp.value = Number(uc.defaultWaterPrice ?? 15000);
+  if (ef && document.activeElement !== ef) ef.value = uc.elecFormula || "(elecNew - elecOld) * elecPrice";
+  if (wf && document.activeElement !== wf) wf.value = uc.waterFormula || "(waterNew - waterOld) * waterPrice";
+  if (tf && document.activeElement !== tf) tf.value = uc.totalFormula || "elecTotal + waterTotal + extraFee";
+  previewUtilFormulaConfig();
+}
+
+function previewUtilFormulaConfig() {
+  const previewEl = document.getElementById("utilFormulaTestPreview");
+  if (!previewEl) return;
+  const elecFormula = document.getElementById("utilElecFormulaInput")?.value || "";
+  const waterFormula = document.getElementById("utilWaterFormulaInput")?.value || "";
+  const totalFormula = document.getElementById("utilTotalFormulaInput")?.value || "";
+  const elecPrice = Number(document.getElementById("utilDefaultElecPriceInput")?.value || 3500);
+  const waterPrice = Number(document.getElementById("utilDefaultWaterPriceInput")?.value || 15000);
+
+  const sample = computeUtilityAmounts(
+    { elecOld: 100, elecNew: 150, elecPrice, waterOld: 10, waterNew: 15, waterPrice, extraFee: 20000 },
+    { elecFormula, waterFormula, totalFormula }
+  );
+
+  const errs = [];
+  if (!sample.elecOk) errs.push(`Tiền điện: ${sample.elecError}`);
+  if (!sample.waterOk) errs.push(`Tiền nước: ${sample.waterError}`);
+  if (!sample.totalOk) errs.push(`Thành tiền: ${sample.totalError}`);
+
+  if (errs.length > 0) {
+    previewEl.innerHTML = `<span class="text-rose-600 font-semibold">⚠ ${errs.join(" • ")}</span>`;
+  } else {
+    previewEl.innerHTML = `Thử nhanh (50 kWh điện, 5 m³ nước, phí khác 20.000 ₫): Điện <strong class="text-amber-800">${formatVND(sample.elecTotal)}</strong> + Nước <strong class="text-sky-800">${formatVND(sample.waterTotal)}</strong> + Phí khác 20.000 ₫ ⇒ Tổng thành tiền: <strong class="text-teal-800">${formatVND(sample.totalAmount)}</strong>`;
+  }
+}
+
+async function saveUtilFormulaConfig() {
+  const uc = getUtilitiesConfig();
+  const r1Name = (document.getElementById("utilRoom1NameInput")?.value || "").trim() || "Phòng 1";
+  const r2Name = (document.getElementById("utilRoom2NameInput")?.value || "").trim() || "Phòng 2";
+  const defaultElecPrice = Math.max(0, Number(document.getElementById("utilDefaultElecPriceInput")?.value || 0));
+  const defaultWaterPrice = Math.max(0, Number(document.getElementById("utilDefaultWaterPriceInput")?.value || 0));
+  const elecFormula = (document.getElementById("utilElecFormulaInput")?.value || "").trim() || "(elecNew - elecOld) * elecPrice";
+  const waterFormula = (document.getElementById("utilWaterFormulaInput")?.value || "").trim() || "(waterNew - waterOld) * waterPrice";
+  const totalFormula = (document.getElementById("utilTotalFormulaInput")?.value || "").trim() || "elecTotal + waterTotal + extraFee";
+
+  const check = computeUtilityAmounts(
+    { elecOld: 100, elecNew: 150, elecPrice: defaultElecPrice, waterOld: 10, waterNew: 15, waterPrice: defaultWaterPrice, extraFee: 0 },
+    { elecFormula, waterFormula, totalFormula }
+  );
+  if (!check.elecOk || !check.waterOk || !check.totalOk) {
+    showUndoRedoToast("⚠ Công thức chưa hợp lệ, vui lòng kiểm tra lại.");
+    return;
+  }
+
+  pushUndoState("Cập nhật công thức & tên phòng điện nước");
+  uc.rooms = [
+    { id: "room_1", name: r1Name },
+    { id: "room_2", name: r2Name }
+  ];
+  uc.defaultElecPrice = defaultElecPrice;
+  uc.defaultWaterPrice = defaultWaterPrice;
+  uc.elecFormula = elecFormula;
+  uc.waterFormula = waterFormula;
+  uc.totalFormula = totalFormula;
+
+  (state.utilities || []).forEach(u => {
+    if (u.roomId === "room_1") u.roomName = r1Name;
+    if (u.roomId === "room_2") u.roomName = r2Name;
+  });
+
+  await persistLocal();
+  renderUtilities();
+  await callGasPost({ action: "SAVE_CONFIG", config: state.config });
+  showUndoRedoToast("✓ Đã lưu công thức & thông tin 2 phòng");
+}
+
+async function recalculateAllUtilitiesWithCurrentFormula() {
+  const list = state.utilities || [];
+  await saveUtilFormulaConfig();
+  if (list.length === 0) return;
+  pushUndoState("Tính lại thành tiền tất cả kỳ điện nước");
+  const todayStr = new Date().toISOString().slice(0, 10);
+  list.forEach(u => {
+    const calc = computeUtilityAmounts(u);
+    u.elecUsed = calc.elecUsed;
+    u.elecTotal = calc.elecTotal;
+    u.waterUsed = calc.waterUsed;
+    u.waterTotal = calc.waterTotal;
+    u.totalAmount = calc.totalAmount;
+    u.updatedAt = todayStr;
+  });
+  await persistLocal();
+  renderUtilities();
+  pushUpdatedTransactionsIncremental([], [], [], list);
+  showUndoRedoToast(`✓ Đã tính lại ${list.length} kỳ điện nước`);
+}
+
+function setUtilRoomFilter(roomId) {
+  utilRoomFilter = roomId;
+  const activeCls = ["bg-teal-700", "text-white", "font-semibold"];
+  const inactiveCls = ["bg-slate-100", "hover:bg-slate-200", "text-slate-700", "font-medium"];
+  document.querySelectorAll("#utilRoomFilterGroup button[data-room]").forEach(btn => {
+    const isSel = btn.dataset.room === roomId;
+    btn.classList.remove(...activeCls, ...inactiveCls);
+    btn.classList.add(...(isSel ? activeCls : inactiveCls));
+  });
+  renderUtilities();
+}
+
+function populateUtilMonthFilter() {
+  const sel = document.getElementById("utilMonthFilter");
+  if (!sel) return;
+  const prev = sel.value;
+  const months = Array.from(new Set((state.utilities || []).map(u => u.month).filter(Boolean))).sort().reverse();
+  sel.innerHTML = `<option value="">-- Tất cả tháng --</option>` +
+    months.map(ym => {
+      const [y, m] = ym.split("-");
+      return `<option value="${ym}">Tháng ${m}/${y}</option>`;
+    }).join("");
+  if (prev && months.includes(prev)) sel.value = prev;
+}
+
+function renderUtilities() {
+  syncUtilConfigInputsFromState();
+  populateUtilMonthFilter();
+
+  const uc = getUtilitiesConfig();
+  const r1Name = uc.rooms[0]?.name || "Phòng 1";
+  const r2Name = uc.rooms[1]?.name || "Phòng 2";
+  const b1 = document.getElementById("btnUtilFilterRoom1");
+  const b2 = document.getElementById("btnUtilFilterRoom2");
+  if (b1) b1.textContent = r1Name;
+  if (b2) b2.textContent = r2Name;
+
+  const monthF = document.getElementById("utilMonthFilter")?.value || "";
+  const statusF = document.getElementById("utilStatusFilter")?.value || "all";
+
+  const allSorted = [...(state.utilities || [])].sort((a, b) =>
+    (b.month || "").localeCompare(a.month || "") || (b.date || "").localeCompare(a.date || "")
+  );
+
+  const filtered = allSorted.filter(u => {
+    if (utilRoomFilter !== "all" && u.roomId !== utilRoomFilter) return false;
+    if (monthF && u.month !== monthF) return false;
+    if (statusF === "paid" && !u.paid) return false;
+    if (statusF === "unpaid" && u.paid) return false;
+    return true;
+  });
+
+  // Render 2 thẻ phòng + 1 thẻ tổng hợp
+  const renderRoomCard = (elId, roomId, roomName, accentClass) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const roomItems = allSorted.filter(u => u.roomId === roomId && (!monthF || u.month === monthF));
+    const latest = roomItems[0] || null;
+    const unpaidSum = allSorted.filter(u => u.roomId === roomId && !u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
+    if (!latest) {
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-800 text-sm">${roomName}</span>
+          <button type="button" onclick="openUtilityModal(null, '${roomId}')" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 hover:bg-teal-100 text-teal-800">+ Ghi số</button>
+        </div>
+        <p class="text-xs text-slate-400 py-2">Chưa có dữ liệu kỳ nào.</p>
+      `;
+      return;
+    }
+    el.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="font-bold text-slate-800 text-sm">${roomName}</span>
+          <span class="ml-1.5 text-[11px] text-slate-500">(${latest.month ? latest.month.split("-").reverse().join("/") : formatDateOnly(latest.date)})</span>
+        </div>
+        <button type="button" onclick="openUtilityModal(null, '${roomId}')" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200">+ Ghi mới</button>
+      </div>
+      <div class="mt-2 space-y-1 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-600">⚡ Điện (${latest.elecOld} → ${latest.elecNew} = <strong>${latest.elecUsed} kWh</strong>):</span>
+          <span class="font-semibold text-amber-800">${formatVND(latest.elecTotal)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-600">💧 Nước (${latest.waterOld} → ${latest.waterNew} = <strong>${latest.waterUsed} m³</strong>):</span>
+          <span class="font-semibold text-sky-800">${formatVND(latest.waterTotal)}</span>
+        </div>
+        ${latest.extraFee ? `<div class="flex justify-between"><span class="text-slate-600">Phí khác:</span><span class="font-medium text-slate-700">${formatVND(latest.extraFee)}</span></div>` : ""}
+        <div class="flex justify-between border-t border-slate-100 pt-1">
+          <span class="font-semibold text-slate-700">Thành tiền kỳ gần nhất:</span>
+          <span class="font-bold ${accentClass}">${formatVND(latest.totalAmount)}</span>
+        </div>
+        ${unpaidSum > 0 ? `<div class="text-[11px] text-rose-600 font-semibold text-right">Còn chưa đóng: ${formatVND(unpaidSum)}</div>` : `<div class="text-[11px] text-emerald-700 font-medium text-right">✓ Đã đóng đủ</div>`}
+      </div>
+    `;
+  };
+
+  renderRoomCard("utilCardRoom1", "room_1", r1Name, "text-amber-800");
+  renderRoomCard("utilCardRoom2", "room_2", r2Name, "text-sky-800");
+
+  const sumTotal = filtered.reduce((s, u) => s + Number(u.totalAmount || 0), 0);
+  const sumPaid = filtered.filter(u => u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
+  const sumUnpaid = sumTotal - sumPaid;
+  const sumKwh = filtered.reduce((s, u) => s + Number(u.elecUsed || 0), 0);
+  const sumM3 = filtered.reduce((s, u) => s + Number(u.waterUsed || 0), 0);
+
+  const sumCard = document.getElementById("utilCardSummary");
+  if (sumCard) {
+    sumCard.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-bold text-teal-900 text-sm">Tổng hợp (${filtered.length} kỳ)</span>
+        <span class="text-[11px] font-semibold text-slate-500">${sumKwh} kWh • ${sumM3} m³</span>
+      </div>
+      <div class="mt-2 space-y-1 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-600">Tổng thành tiền:</span>
+          <span class="font-bold text-teal-900 text-sm">${formatVND(sumTotal)}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-emerald-700 font-medium">✓ Đã đóng:</span>
+          <span class="font-bold text-emerald-700">${formatVND(sumPaid)}</span>
+        </div>
+        <div class="flex justify-between border-t border-slate-100 pt-1">
+          <span class="text-rose-700 font-medium">○ Chưa đóng:</span>
+          <span class="font-bold text-rose-700">${formatVND(sumUnpaid)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  const sumTextEl = document.getElementById("utilTableSummaryText");
+  if (sumTextEl) {
+    sumTextEl.innerHTML = `Hiển thị <strong>${filtered.length}</strong> kỳ • Tổng: <span class="text-teal-800 font-bold">${formatVND(sumTotal)}</span>`;
+  }
+
+  const tbody = document.getElementById("utilitiesTableBody");
+  if (!tbody) return;
+  tbody.innerHTML = filtered.map(u => {
+    const rName = u.roomName || getUtilRoomName(u.roomId);
+    const monthDisp = u.month ? `${u.month.slice(5, 7)}/${u.month.slice(0, 4)}` : "-";
+    return `
+      <tr class="group hover:bg-slate-50">
+        <td class="px-2.5 py-2 bg-white group-hover:bg-slate-50 border-r border-slate-100 whitespace-nowrap sticky left-0 z-10 text-center">
+          <span class="block font-bold text-slate-800">${monthDisp}</span>
+          <span class="block text-[10px] text-slate-400">${formatDateOnly(u.date)}</span>
+        </td>
+        <td class="px-3 py-2 whitespace-nowrap font-semibold text-slate-800">
+          <span class="px-2 py-0.5 rounded-full text-[11px] ${u.roomId === 'room_2' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">${rName}</span>
+          ${u.note ? `<span class="block text-[11px] text-slate-400 font-normal mt-0.5 truncate max-w-[140px]" title="${u.note}">${u.note}</span>` : ""}
+        </td>
+        <td class="px-3 py-2 whitespace-nowrap text-slate-700">
+          <span>${u.elecOld} → ${u.elecNew}</span>
+          <span class="block text-[11px] font-semibold text-amber-700">${u.elecUsed} kWh × ${Number(u.elecPrice || 0).toLocaleString("vi-VN")}</span>
+        </td>
+        <td class="px-3 py-2 text-right font-semibold text-amber-800 whitespace-nowrap">${formatVND(u.elecTotal)}</td>
+        <td class="px-3 py-2 whitespace-nowrap text-slate-700">
+          <span>${u.waterOld} → ${u.waterNew}</span>
+          <span class="block text-[11px] font-semibold text-sky-700">${u.waterUsed} m³ × ${Number(u.waterPrice || 0).toLocaleString("vi-VN")}</span>
+        </td>
+        <td class="px-3 py-2 text-right font-semibold text-sky-800 whitespace-nowrap">${formatVND(u.waterTotal)}</td>
+        <td class="px-3 py-2 text-right text-slate-600 whitespace-nowrap">${u.extraFee ? formatVND(u.extraFee) : "-"}</td>
+        <td class="px-3 py-2 text-right font-bold text-teal-900 whitespace-nowrap">${formatVND(u.totalAmount)}</td>
+        <td class="px-3 py-2 text-center whitespace-nowrap">
+          <button type="button" onclick="toggleUtilityPaid('${u.id}')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border transition ${
+            u.paid
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+              : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-amber-50'
+          }">
+            ${u.paid ? "✓ Đã đóng" : "Chưa đóng"}
+          </button>
+        </td>
+        <td class="px-3 py-2 text-center whitespace-nowrap space-x-1.5">
+          <button type="button" onclick="openUtilityModal('${u.id}')" class="text-sky-600 hover:underline text-xs font-semibold">Sửa</button>
+          <button type="button" onclick="openUtilityRecordTxModal('${u.id}')" class="text-teal-700 hover:underline text-xs font-semibold" title="Ghi thành 1 giao dịch vào Lịch sử Thu/Chi">${u.linkedTxId ? "✓ Thu/Chi" : "Ghi Thu/Chi"}</button>
+          <button type="button" onclick="deleteUtilityItem('${u.id}')" class="text-rose-600 hover:underline text-xs font-semibold">Xóa</button>
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="10" class="p-8 text-center text-slate-400">Chưa có kỳ ghi điện nước nào. Bấm "+ Ghi Điện / Nước" để thêm.</td></tr>`;
+}
+
+function getLatestReadingForRoom(roomId) {
+  const items = [...(state.utilities || [])]
+    .filter(u => u.roomId === roomId)
+    .sort((a, b) => (b.month || "").localeCompare(a.month || "") || (b.date || "").localeCompare(a.date || ""));
+  return items[0] || null;
+}
+
+function onUtilModalRoomChange() {
+  const id = document.getElementById("utilId").value;
+  if (id) return;
+  const roomId = document.getElementById("utilRoomId").value;
+  const uc = getUtilitiesConfig();
+  const latest = getLatestReadingForRoom(roomId);
+  document.getElementById("utilElecOld").value = latest ? Number(latest.elecNew || 0) : 0;
+  document.getElementById("utilElecNew").value = latest ? Number(latest.elecNew || 0) : 0;
+  document.getElementById("utilElecPrice").value = latest ? Number(latest.elecPrice || uc.defaultElecPrice) : Number(uc.defaultElecPrice || 3500);
+  document.getElementById("utilWaterOld").value = latest ? Number(latest.waterNew || 0) : 0;
+  document.getElementById("utilWaterNew").value = latest ? Number(latest.waterNew || 0) : 0;
+  document.getElementById("utilWaterPrice").value = latest ? Number(latest.waterPrice || uc.defaultWaterPrice) : Number(uc.defaultWaterPrice || 15000);
+  updateUtilityModalPreview();
+}
+
+function openUtilityModal(utilId = null, defaultRoomId = null) {
+  const modal = document.getElementById("utilityModal");
+  const uc = getUtilitiesConfig();
+  const roomSel = document.getElementById("utilRoomId");
+  roomSel.innerHTML = uc.rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join("");
+
+  if (utilId) {
+    const u = (state.utilities || []).find(x => x.id === utilId);
+    if (!u) return;
+    document.getElementById("utilityModalTitle").textContent = "Chỉnh Sửa Chỉ Số Điện & Nước";
+    document.getElementById("utilId").value = u.id;
+    roomSel.value = u.roomId || "room_1";
+    document.getElementById("utilMonth").value = u.month || new Date().toISOString().slice(0, 7);
+    document.getElementById("utilDate").value = u.date || new Date().toISOString().slice(0, 10);
+    document.getElementById("utilElecOld").value = Number(u.elecOld || 0);
+    document.getElementById("utilElecNew").value = Number(u.elecNew || 0);
+    document.getElementById("utilElecPrice").value = Number(u.elecPrice ?? uc.defaultElecPrice);
+    document.getElementById("utilWaterOld").value = Number(u.waterOld || 0);
+    document.getElementById("utilWaterNew").value = Number(u.waterNew || 0);
+    document.getElementById("utilWaterPrice").value = Number(u.waterPrice ?? uc.defaultWaterPrice);
+    document.getElementById("utilExtraFee").value = Number(u.extraFee || 0);
+    document.getElementById("utilNote").value = u.note || "";
+    document.getElementById("utilPaid").checked = Boolean(u.paid);
+  } else {
+    document.getElementById("utilityModalTitle").textContent = "Ghi Chỉ Số Điện & Nước";
+    document.getElementById("utilId").value = "";
+    roomSel.value = defaultRoomId || (utilRoomFilter !== "all" ? utilRoomFilter : "room_1");
+    document.getElementById("utilMonth").value = new Date().toISOString().slice(0, 7);
+    document.getElementById("utilDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("utilExtraFee").value = "0";
+    document.getElementById("utilNote").value = "";
+    document.getElementById("utilPaid").checked = false;
+    onUtilModalRoomChange();
+  }
+
+  updateUtilityModalPreview();
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeUtilityModal() {
+  document.getElementById("utilityModal").classList.add("hidden");
+  document.getElementById("utilityModal").classList.remove("flex");
+}
+
+function updateUtilityModalPreview() {
+  const uc = getUtilitiesConfig();
+  const calc = computeUtilityAmounts({
+    elecOld: document.getElementById("utilElecOld").value,
+    elecNew: document.getElementById("utilElecNew").value,
+    elecPrice: document.getElementById("utilElecPrice").value,
+    waterOld: document.getElementById("utilWaterOld").value,
+    waterNew: document.getElementById("utilWaterNew").value,
+    waterPrice: document.getElementById("utilWaterPrice").value,
+    extraFee: document.getElementById("utilExtraFee").value
+  });
+
+  document.getElementById("utilElecLiveSub").textContent = `${calc.elecUsed} kWh • ${formatVND(calc.elecTotal)}`;
+  document.getElementById("utilWaterLiveSub").textContent = `${calc.waterUsed} m³ • ${formatVND(calc.waterTotal)}`;
+  document.getElementById("utilTotalLivePreview").textContent = formatVND(calc.totalAmount);
+  document.getElementById("utilModalFormulaHint").textContent = uc.totalFormula || "elecTotal + waterTotal + extraFee";
+}
+
+async function saveUtilityItem(e) {
+  e.preventDefault();
+  const id = document.getElementById("utilId").value || uid("util");
+  const roomId = document.getElementById("utilRoomId").value;
+  const roomName = getUtilRoomName(roomId);
+  const calc = computeUtilityAmounts({
+    elecOld: document.getElementById("utilElecOld").value,
+    elecNew: document.getElementById("utilElecNew").value,
+    elecPrice: document.getElementById("utilElecPrice").value,
+    waterOld: document.getElementById("utilWaterOld").value,
+    waterNew: document.getElementById("utilWaterNew").value,
+    waterPrice: document.getElementById("utilWaterPrice").value,
+    extraFee: document.getElementById("utilExtraFee").value
+  });
+
+  const existing = (state.utilities || []).find(x => x.id === id);
+  const item = {
+    id,
+    roomId,
+    roomName,
+    month: document.getElementById("utilMonth").value,
+    date: document.getElementById("utilDate").value,
+    elecOld: calc.elecOld,
+    elecNew: calc.elecNew,
+    elecUsed: calc.elecUsed,
+    elecPrice: calc.elecPrice,
+    elecTotal: calc.elecTotal,
+    waterOld: calc.waterOld,
+    waterNew: calc.waterNew,
+    waterUsed: calc.waterUsed,
+    waterPrice: calc.waterPrice,
+    waterTotal: calc.waterTotal,
+    extraFee: calc.extraFee,
+    totalAmount: calc.totalAmount,
+    paid: Boolean(document.getElementById("utilPaid").checked),
+    linkedTxId: existing?.linkedTxId || "",
+    note: document.getElementById("utilNote").value.trim(),
+    updatedAt: new Date().toISOString().slice(0, 10)
+  };
+
+  if (!Array.isArray(state.utilities)) state.utilities = [];
+  const idx = state.utilities.findIndex(x => x.id === id);
+  pushUndoState(`${idx >= 0 ? "Sửa" : "Ghi"} điện nước ${roomName} (${formatVND(item.totalAmount)})`);
+  if (idx >= 0) state.utilities[idx] = item;
+  else state.utilities.unshift(item);
+  untrackDeletedId("utilities", id);
+
+  await persistLocal();
+  closeUtilityModal();
+  renderUtilities();
+  await callGasPost({ action: "UPSERT_UTILITY", item });
+}
+
+async function toggleUtilityPaid(id) {
+  const item = (state.utilities || []).find(x => x.id === id);
+  if (!item) return;
+  pushUndoState(`Đổi trạng thái điện nước ${item.roomName || item.roomId}`);
+  item.paid = !item.paid;
+  item.updatedAt = new Date().toISOString().slice(0, 10);
+  await persistLocal();
+  renderUtilities();
+  await callGasPost({ action: "UPSERT_UTILITY", item });
+}
+
+async function deleteUtilityItem(id) {
+  const target = (state.utilities || []).find(x => x.id === id);
+  if (!target) return;
+  pushUndoState(`Xóa kỳ điện nước ${target.roomName || target.roomId}`);
+  state.utilities = state.utilities.filter(x => x.id !== id);
+  trackDeletedId("utilities", id);
+  await persistLocal();
+  renderUtilities();
+  await callGasPost({ action: "DELETE_UTILITY", id });
+  showUndoRedoToast(`Đã xóa kỳ điện nước ${target.roomName || target.roomId} (Ctrl+Z để hoàn tác)`);
+}
+
+function updateUtilRecTxCategories() {
+  const flow = document.getElementById("utilRecTxFlow").value;
+  const catSel = document.getElementById("utilRecTxCategory");
+  if (flow === "income") {
+    catSel.innerHTML = (state.config.incomeCategories || []).map(c => `<option value="${c}">${c}</option>`).join("");
+  } else {
+    const cats = getOrderedExpenseCategoryNames();
+    catSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+    if (cats.includes("Gia đình quê")) catSel.value = "Gia đình quê";
+    else if (cats.includes("Cơ bản")) catSel.value = "Cơ bản";
+  }
+}
+
+function openUtilityRecordTxModal(utilId) {
+  const u = (state.utilities || []).find(x => x.id === utilId);
+  if (!u) return;
+  document.getElementById("utilRecTxId").value = u.id;
+  document.getElementById("utilRecTxSummary").innerHTML = `
+    <div><span class="text-slate-500">Phòng:</span> <strong>${u.roomName || getUtilRoomName(u.roomId)}</strong> (${u.month})</div>
+    <div><span class="text-slate-500">Thành tiền:</span> <strong class="text-teal-800">${formatVND(u.totalAmount)}</strong></div>
+    ${u.linkedTxId ? `<div class="text-amber-700 font-medium pt-0.5">Kỳ này đã từng ghi vào Thu/Chi. Nếu lưu tiếp sẽ tạo thêm 1 giao dịch mới.</div>` : ""}
+  `;
+  const srcSel = document.getElementById("utilRecTxSource");
+  srcSel.innerHTML = (state.config.sources || []).map(s => `<option value="${s}">${s}</option>`).join("");
+  document.getElementById("utilRecTxFlow").value = "expense";
+  updateUtilRecTxCategories();
+
+  const modal = document.getElementById("utilityRecordTxModal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeUtilityRecordTxModal() {
+  document.getElementById("utilityRecordTxModal").classList.add("hidden");
+  document.getElementById("utilityRecordTxModal").classList.remove("flex");
+}
+
+async function confirmUtilityRecordTx(e) {
+  e.preventDefault();
+  const utilId = document.getElementById("utilRecTxId").value;
+  const u = (state.utilities || []).find(x => x.id === utilId);
+  if (!u) return;
+
+  const flow = document.getElementById("utilRecTxFlow").value;
+  const source = document.getElementById("utilRecTxSource").value;
+  const catName = document.getElementById("utilRecTxCategory").value;
+  const catId = ensureCategoryId(flow, catName);
+  const subName = flow === "expense" && (state.config.expenseCategories?.[catName] || []).includes("Tiền điện") ? "Tiền điện" : "";
+  const subId = subName ? ensureSubcategoryId(catId, subName) : "";
+  const roomName = u.roomName || getUtilRoomName(u.roomId);
+
+  const txId = uid("tx");
+  const txItem = {
+    id: txId,
+    date: u.date || new Date().toISOString().slice(0, 10),
+    flow,
+    amount: Math.abs(Number(u.totalAmount || 0)),
+    catId,
+    subId,
+    category: catName,
+    subcategory: subName,
+    note: `Điện nước ${roomName} (${u.month}): Điện ${u.elecUsed}kWh, Nước ${u.waterUsed}m³${u.note ? " • " + u.note : ""}`,
+    source,
+    excludeFromStats: false,
+    updatedAt: new Date().toISOString().slice(0, 10)
+  };
+
+  pushUndoState(`Ghi điện nước ${roomName} vào Thu/Chi`);
+  state.transactions.unshift(txItem);
+  untrackDeletedId("transactions", txId);
+  u.linkedTxId = txId;
+  u.paid = true;
+  u.updatedAt = new Date().toISOString().slice(0, 10);
+
+  closeUtilityRecordTxModal();
+  await persistLocal();
+  refreshAllUI();
+  await callGasPost({ action: "UPSERT_TX", item: txItem });
+  await callGasPost({ action: "UPSERT_UTILITY", item: u });
+  showUndoRedoToast("✓ Đã ghi tiền điện nước vào Lịch sử Thu / Chi");
+}
+
 </script>
 </body>
 </html>
