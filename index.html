@@ -402,7 +402,6 @@
             <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
               <tr>
                 <th class="px-1.5 py-2 bg-slate-100 border-r border-slate-200 whitespace-nowrap sticky left-0 z-10 w-[48px] text-center">Ngày</th>
-                <th class="px-3 py-2.5">Loại</th>
                 <th class="px-3 py-2.5">Phân loại</th>
                 <th class="px-3 py-2.5">Chi tiết</th>
                 <th class="px-3 py-2.5 w-[150px] sm:w-[210px]">Ghi chú</th>
@@ -783,7 +782,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <div>
               <h2 class="font-bold text-slate-800 text-base">Danh mục Khoản Chi & Chi tiết con</h2>
-              <p class="text-xs text-slate-500">Ấn giữ &amp; kéo để sắp xếp thứ tự danh mục mẹ hoặc mục con bên trong • Nhấp đúp (double click) để xóa • Đổi tên tự động cập nhật lịch sử cũ.</p>
+              <p class="text-xs text-slate-500">Ấn giữ &amp; kéo để sắp xếp thứ tự danh mục mẹ hoặc mục con bên trong • Nhấp đúp (double click) để sửa hoặc xóa • Đổi tên tự động cập nhật lịch sử cũ.</p>
             </div>
             <div class="flex gap-2">
               <input type="text" id="newExpCatInput" placeholder="Tên nhóm chi mới..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
@@ -797,7 +796,7 @@
           <div class="card p-5 space-y-3">
             <div class="border-b pb-2">
               <h2 class="font-bold text-slate-800 text-base">Danh mục Khoản Thu</h2>
-              <p class="text-[11px] text-slate-500">Ấn giữ &amp; kéo để sắp xếp • Nhấp đúp để xóa</p>
+              <p class="text-[11px] text-slate-500">Ấn giữ &amp; kéo để sắp xếp • Nhấp đúp để sửa hoặc xóa</p>
             </div>
             <div class="flex gap-2">
               <input type="text" id="newIncCatInput" placeholder="Nguồn thu mới..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
@@ -809,7 +808,7 @@
           <div class="card p-5 space-y-3">
             <div class="border-b pb-2">
               <h2 class="font-bold text-slate-800 text-base">Nguồn tiền / Ví / Tài khoản</h2>
-              <p class="text-[11px] text-slate-500">Ấn giữ &amp; kéo để sắp xếp • Nhấp đúp để xóa</p>
+              <p class="text-[11px] text-slate-500">Ấn giữ &amp; kéo để sắp xếp • Nhấp đúp để sửa hoặc xóa</p>
             </div>
             <div class="flex gap-2">
               <input type="text" id="newSourceInput" placeholder="VD: Vietinbank, MoMo..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
@@ -1103,6 +1102,36 @@
         <div class="flex justify-end gap-2 pt-3 border-t">
           <button type="button" onclick="closeMoveSubcatModal()" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">Hủy</button>
           <button type="submit" class="px-5 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-600 text-white font-semibold">Xác nhận chuyển</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL: SỬA / XÓA DANH MỤC & TIỂU MỤC (NHẤP ĐÚP) ==================== -->
+  <div id="catActionModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2.5">
+        <div>
+          <h3 class="font-bold text-base text-slate-800" id="catActionModalTitle">Sửa / Xóa danh mục</h3>
+          <p class="text-xs text-slate-500 mt-0.5" id="catActionModalSub"></p>
+        </div>
+        <button type="button" onclick="closeCategoryActionModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form id="catActionForm" onsubmit="submitCategoryActionRename(event)" class="space-y-3">
+        <input type="hidden" id="catActionKind" />
+        <input type="hidden" id="catActionOldName" />
+        <input type="hidden" id="catActionParentCat" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tên mới</label>
+          <input type="text" id="catActionNewName" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t">
+          <button type="button" onclick="triggerCategoryActionDelete()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Xóa</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCategoryActionModal()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700">Hủy</button>
+            <button type="submit" class="px-4 py-2 rounded-lg text-xs sm:text-sm bg-teal-700 hover:bg-teal-600 text-white font-semibold">Lưu tên mới</button>
+          </div>
         </div>
       </form>
     </div>
@@ -5206,20 +5235,12 @@ function renderHistory() {
     return `
     <tr class="${rowBgClass}">
       <td class="px-1.5 py-1.5 whitespace-nowrap text-center ${stickyCellBgClass} border-r border-slate-200/80 sticky left-0 z-10 w-[48px] text-[11px]">${formatDateTwoLines(t.date)}</td>
-      <td class="px-3 py-2 whitespace-nowrap">
-        <div class="flex flex-wrap items-center gap-1">
-          ${isTransferTransaction(t)
-            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800">${t.flow === 'income' ? 'Chuyển vào' : 'Chuyển ra'}</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.flow === 'income' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${t.flow === 'income' ? 'Thu' : 'Chi'}</span>`
-          }
-          ${isExcl ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200" title="Khoản này không tính vào tổng thu / tổng chi thống kê">Không TK</span>` : ""}
-        </div>
-      </td>
       <td class="px-3 py-2 font-medium text-slate-800 text-xs sm:text-sm">${t.category}</td>
       <td class="px-3 py-2 text-slate-600 text-xs sm:text-sm">${t.subcategory || '-'}</td>
       <td class="px-3 py-2 text-slate-500 w-[150px] sm:w-[210px] max-w-[150px] sm:max-w-[210px] whitespace-normal break-words leading-snug text-xs sm:text-sm" title="${displayNote}">${displayNote || '-'}</td>
       <td class="px-3 py-2 text-right font-bold whitespace-nowrap text-xs sm:text-sm ${isExcl ? 'text-amber-700' : (t.flow === 'income' ? 'text-emerald-700' : 'text-rose-700')}">
         ${t.flow === 'income' ? '+' : '-'}${formatVND(t.amount)}
+        ${isExcl ? `<span class="block mt-0.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200" title="Khoản này không tính vào tổng thu / tổng chi thống kê">Không TK</span></span>` : ""}
       </td>
       <td class="px-3 py-2 text-slate-600 text-xs sm:text-sm whitespace-nowrap">${t.source}</td>
       <td class="px-3 py-2 text-center whitespace-nowrap space-x-1.5">
@@ -5228,7 +5249,7 @@ function renderHistory() {
       </td>
     </tr>
   `;
-  }).join("") || `<tr><td colspan="8" class="p-8 text-center text-slate-400">Không có giao dịch nào phù hợp bộ lọc.</td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="p-8 text-center text-slate-400">Không có giao dịch nào phù hợp bộ lọc.</td></tr>`;
 }
 
 function changeHistoryPage(delta, scrollToTop = false) {
@@ -5696,7 +5717,7 @@ function renderCategoriesManager() {
     const attrCat = cat.replace(/"/g, "&quot;");
     return `
     <div data-drag-type="exp-cat" data-drag-key="${attrCat}" class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-2 transition-all">
-      <div data-exp-cat-header="1" data-cat="${attrCat}" class="flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing select-none rounded-lg px-1.5 py-1 -mx-1.5 hover:bg-slate-100/80 transition" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để xóa nhóm chi">
+      <div data-exp-cat-header="1" data-cat="${attrCat}" class="flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing select-none rounded-lg px-1.5 py-1 -mx-1.5 hover:bg-slate-100/80 transition" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để sửa hoặc xóa nhóm chi">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-slate-400 text-xs select-none" aria-hidden="true">⋮⋮</span>
           <span class="font-bold text-teal-900 truncate">${cat}</span>
@@ -5710,9 +5731,8 @@ function renderCategoriesManager() {
           const escSub = escapeJsInlineAttr(s);
           const attrSub = s.replace(/"/g, "&quot;");
           return `
-          <span data-drag-type="exp-sub" data-drag-parent="${attrCat}" data-drag-key="${attrSub}" class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2.5 py-1 rounded-md text-xs shadow-2xs cursor-grab active:cursor-grabbing select-none transition-all hover:border-teal-300" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để xóa">
+          <span data-drag-type="exp-sub" data-drag-parent="${attrCat}" data-drag-key="${attrSub}" class="inline-flex items-center gap-1 bg-white border border-slate-200 px-2.5 py-1 rounded-md text-xs shadow-2xs cursor-grab active:cursor-grabbing select-none transition-all hover:border-teal-300" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để sửa hoặc xóa">
             <span class="text-slate-700">${s}</span>
-            <button type="button" onclick="renameSubcategory('${escCat}', '${escSub}')" class="text-sky-600 hover:text-sky-800 hover:bg-sky-50 px-0.5 rounded font-semibold" title="Đổi tên mục con">✎</button>
             <button type="button" onclick="openMoveSubcatModal('${escCat}', '${escSub}')" class="text-teal-600 hover:text-teal-800 hover:bg-teal-50 px-0.5 rounded font-semibold" title="Chuyển sang danh mục chi khác">⇄</button>
           </span>
         `;
@@ -5734,7 +5754,7 @@ function renderCategoriesManager() {
       itemKey: catName,
       visualEl: cardEl,
       onDropReorder: (fromCat, toCat) => applyReorderedExpenseCategories(fromCat, toCat),
-      onDoubleClickDelete: (cat) => deleteExpenseCategory(cat)
+      onDoubleClickDelete: (cat) => openCategoryActionModal({ kind: "exp-cat", name: cat })
     });
   });
 
@@ -5747,7 +5767,7 @@ function renderCategoriesManager() {
       parentKey: parentCat,
       visualEl: chipEl,
       onDropReorder: (fromSub, toSub) => applyReorderedSubcategory(parentCat, fromSub, toSub),
-      onDoubleClickDelete: (sub) => deleteSubcategory(parentCat, sub)
+      onDoubleClickDelete: (sub) => openCategoryActionModal({ kind: "exp-sub", name: sub, parentCat })
     });
   });
 
@@ -5757,7 +5777,7 @@ function renderCategoriesManager() {
     const escInc = escapeJsInlineAttr(c);
     const attrInc = c.replace(/"/g, "&quot;");
     return `
-    <div data-drag-type="inc-cat" data-drag-key="${attrInc}" class="py-2 px-1.5 -mx-1.5 rounded-lg flex justify-between items-center gap-2 cursor-grab active:cursor-grabbing select-none hover:bg-slate-50 transition" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để xóa">
+    <div data-drag-type="inc-cat" data-drag-key="${attrInc}" class="py-2 px-1.5 -mx-1.5 rounded-lg flex justify-between items-center gap-2 cursor-grab active:cursor-grabbing select-none hover:bg-slate-50 transition" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để sửa hoặc xóa">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="text-slate-400 text-xs select-none" aria-hidden="true">⋮⋮</span>
         <span class="font-medium text-slate-700 truncate">${c}</span>
@@ -5776,7 +5796,7 @@ function renderCategoriesManager() {
       itemKey: incName,
       visualEl: rowEl,
       onDropReorder: (fromInc, toInc) => applyReorderedIncomeCategory(fromInc, toInc),
-      onDoubleClickDelete: (name) => deleteIncomeCategory(name)
+      onDoubleClickDelete: (name) => openCategoryActionModal({ kind: "inc-cat", name })
     });
   });
 
@@ -5786,7 +5806,7 @@ function renderCategoriesManager() {
     const escSrc = escapeJsInlineAttr(s);
     const attrSrc = s.replace(/"/g, "&quot;");
     return `
-    <div data-drag-type="source-item" data-drag-key="${attrSrc}" class="py-2 px-1.5 -mx-1.5 rounded-lg flex justify-between items-center gap-2 cursor-grab active:cursor-grabbing select-none hover:bg-slate-50 transition" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để xóa">
+    <div data-drag-type="source-item" data-drag-key="${attrSrc}" class="py-2 px-1.5 -mx-1.5 rounded-lg flex justify-between items-center gap-2 cursor-grab active:cursor-grabbing select-none hover:bg-slate-50 transition" title="Ấn giữ để kéo đổi vị trí • Nhấp đúp để sửa hoặc xóa">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="text-slate-400 text-xs select-none" aria-hidden="true">⋮⋮</span>
         <span class="font-medium text-slate-700 truncate">${s}</span>
@@ -5805,15 +5825,15 @@ function renderCategoriesManager() {
       itemKey: srcName,
       visualEl: rowEl,
       onDropReorder: (fromSrc, toSrc) => applyReorderedSourceItem(fromSrc, toSrc),
-      onDoubleClickDelete: (name) => deleteSourceItem(name)
+      onDoubleClickDelete: (name) => openCategoryActionModal({ kind: "source-item", name })
     });
   });
 }
 
 async function syncConfigChange() {
   sanitizeCategoryConfig();
-  ensureCategoryIdsInitialized();
   syncCategoryDictOrdersFromLegacyViews();
+  ensureCategoryIdsInitialized();
   hydrateTransactionCategoryNames();
   persistLocal();
   refreshAllUI();
@@ -5851,8 +5871,65 @@ function updateMatrixIdsAfterCategoryChange(oldPrefixId, newPrefixId) {
   state.config.matrixSelectedIds = Array.from(new Set(updated));
 }
 
-function renameExpenseCategory(oldName) {
-  const newName = prompt("Đổi tên danh mục chi:", oldName);
+function openCategoryActionModal({ kind, name, parentCat = "" }) {
+  const modal = document.getElementById("catActionModal");
+  if (!modal) return;
+  document.getElementById("catActionKind").value = kind || "";
+  document.getElementById("catActionOldName").value = name || "";
+  document.getElementById("catActionParentCat").value = parentCat || "";
+
+  const titleMap = {
+    "exp-cat": "Nhóm chi",
+    "exp-sub": "Tiểu mục chi",
+    "inc-cat": "Danh mục thu",
+    "source-item": "Nguồn tiền"
+  };
+  document.getElementById("catActionModalTitle").textContent = `Sửa / Xóa ${titleMap[kind] || "danh mục"}`;
+  document.getElementById("catActionModalSub").textContent = kind === "exp-sub" && parentCat
+    ? `Thuộc nhóm "${parentCat}" • Đổi tên tự động cập nhật lịch sử cũ`
+    : "Đổi tên tự động cập nhật các giao dịch lịch sử";
+
+  const inp = document.getElementById("catActionNewName");
+  inp.value = name || "";
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+}
+
+function closeCategoryActionModal() {
+  const modal = document.getElementById("catActionModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+function submitCategoryActionRename(e) {
+  e.preventDefault();
+  const kind = document.getElementById("catActionKind").value;
+  const oldName = document.getElementById("catActionOldName").value;
+  const parentCat = document.getElementById("catActionParentCat").value;
+  const newName = document.getElementById("catActionNewName").value.trim();
+  closeCategoryActionModal();
+  if (!newName || newName === oldName) return;
+  if (kind === "exp-cat") renameExpenseCategory(oldName, newName);
+  else if (kind === "exp-sub") renameSubcategory(parentCat, oldName, newName);
+  else if (kind === "inc-cat") renameIncomeCategory(oldName, newName);
+  else if (kind === "source-item") renameSourceItem(oldName, newName);
+}
+
+function triggerCategoryActionDelete() {
+  const kind = document.getElementById("catActionKind").value;
+  const oldName = document.getElementById("catActionOldName").value;
+  const parentCat = document.getElementById("catActionParentCat").value;
+  closeCategoryActionModal();
+  if (kind === "exp-cat") deleteExpenseCategory(oldName);
+  else if (kind === "exp-sub") deleteSubcategory(parentCat, oldName);
+  else if (kind === "inc-cat") deleteIncomeCategory(oldName);
+  else if (kind === "source-item") deleteSourceItem(oldName);
+}
+
+function renameExpenseCategory(oldName, providedNewName = null) {
+  const newName = providedNewName !== null ? providedNewName : prompt("Đổi tên danh mục chi:", oldName);
   if (!newName || newName.trim() === oldName) return;
   const clean = newName.trim();
   const cleanOldNorm = String(oldName || "").trim().toLowerCase();
@@ -6002,8 +6079,8 @@ function addSubcategory(cat, inputId = null) {
   syncConfigChange();
 }
 
-function renameSubcategory(cat, oldSub) {
-  const newSub = prompt(`Đổi tên chi tiết trong "${cat}":`, oldSub);
+function renameSubcategory(cat, oldSub, providedNewName = null) {
+  const newSub = providedNewName !== null ? providedNewName : prompt(`Đổi tên chi tiết trong "${cat}":`, oldSub);
   if (!newSub || newSub.trim() === oldSub) return;
   const clean = newSub.trim();
   const cleanCatNorm = String(cat || "").trim().toLowerCase();
@@ -6182,8 +6259,8 @@ function addIncomeCategory() {
   syncConfigChange();
 }
 
-function renameIncomeCategory(oldName) {
-  const newName = prompt("Đổi tên khoản thu:", oldName);
+function renameIncomeCategory(oldName, providedNewName = null) {
+  const newName = providedNewName !== null ? providedNewName : prompt("Đổi tên khoản thu:", oldName);
   if (!newName || newName.trim() === oldName) return;
   const clean = newName.trim();
   const cleanOldNorm = String(oldName || "").trim().toLowerCase();
@@ -6339,8 +6416,8 @@ function migrateSourceReferences(oldName, targetName) {
   return { changedTxs, changedSavs, changedLoans };
 }
 
-function renameSourceItem(oldName) {
-  const newName = prompt("Đổi tên nguồn tiền:", oldName);
+function renameSourceItem(oldName, providedNewName = null) {
+  const newName = providedNewName !== null ? providedNewName : prompt("Đổi tên nguồn tiền:", oldName);
   if (!newName || newName.trim() === oldName) return;
   const clean = newName.trim();
   const conflict = state.config.sources.find(s => s !== oldName && s.toLowerCase() === clean.toLowerCase());
