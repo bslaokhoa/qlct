@@ -1,4 +1,4 @@
-const CACHE_NAME = "qlct-tanphuoc-v10.8";
+const CACHE_NAME = "qlct-tanphuoc-v10.9";
 
 const CORE_CDN_ASSETS = [
   "https://cdn.tailwindcss.com/3.4.17",
