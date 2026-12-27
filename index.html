@@ -1129,8 +1129,8 @@
   </div>
 
   <!-- ==================== MODAL: SỬA / XÓA DANH MỤC & TIỂU MỤC (NHẤP ĐÚP) ==================== -->
-  <div id="catActionModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+  <div id="catActionModal" onclick="if(event.target===this) closeCategoryActionModal()" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 my-auto">
       <div class="flex justify-between items-center border-b pb-2.5">
         <div>
           <h3 class="font-bold text-base text-slate-800" id="catActionModalTitle">Sửa / Xóa danh mục</h3>
@@ -2547,9 +2547,16 @@ window.addEventListener("keydown", (e) => {
   if (isEditingText) return;
 
   const isMod = e.ctrlKey || e.metaKey;
-  if (e.key === "Escape" && typeof matrixPickerExpanded !== "undefined" && matrixPickerExpanded) {
-    closeMatrixPickerModal();
-    return;
+  if (e.key === "Escape") {
+    const catModal = document.getElementById("catActionModal");
+    if (catModal && !catModal.classList.contains("hidden")) {
+      closeCategoryActionModal();
+      return;
+    }
+    if (typeof matrixPickerExpanded !== "undefined" && matrixPickerExpanded) {
+      closeMatrixPickerModal();
+      return;
+    }
   }
   if (!isMod || e.altKey) return;
 
@@ -3027,6 +3034,7 @@ function normalizeRtdbUtility(key, d) {
     waterUsed: Number(d.waterUsed || 0),
     waterPrice: Number(d.waterPrice || 0),
     waterTotal: Number(d.waterTotal || 0),
+    roomRent: Number(d.roomRent || 0),
     extraFee: Number(d.extraFee || 0),
     totalAmount: Number(d.totalAmount || 0),
     paid: Boolean(d.paid)
@@ -6195,7 +6203,6 @@ function openCategoryActionModal({ kind, name, parentCat = "" }) {
   inp.value = name || "";
   modal.classList.remove("hidden");
   modal.classList.add("flex");
-  setTimeout(() => { inp.focus(); inp.select(); }, 30);
 }
 
 function closeCategoryActionModal() {
@@ -7534,10 +7541,16 @@ function renderMatrixColumnPicker() {
           <div class="flex items-center justify-between gap-2 px-3 py-2.5">
             <div class="flex items-center gap-2 min-w-0 flex-1">
               <input type="checkbox" ${pChecked ? "checked" : ""} ${pDisabled ? "disabled" : ""} onchange="toggleMatrixCategory('${escPId}', this.checked)" class="rounded text-teal-700 w-4 h-4 shrink-0 cursor-pointer" title="Chọn cả nhóm ${p.title}" />
-              <button type="button" onclick="${toggleFnName}('${escPTitle}')" class="flex items-center gap-1.5 min-w-0 flex-1 text-left">
-                ${subs.length > 0 ? `<span class="${accentCls} text-xs font-bold w-3.5 text-center shrink-0">${isExpanded ? "▾" : "▸"}</span>` : `<span class="w-3.5 shrink-0"></span>`}
-                <span class="font-bold text-slate-800 truncate text-sm">${p.title}</span>
-              </button>
+              ${subs.length > 0
+                ? `<button type="button" onclick="${toggleFnName}('${escPTitle}')" class="flex items-center gap-1.5 min-w-0 flex-1 text-left">
+                    <span class="${accentCls} text-xs font-bold w-3.5 text-center shrink-0">${isExpanded ? "▾" : "▸"}</span>
+                    <span class="font-bold text-slate-800 truncate text-sm">${p.title}</span>
+                  </button>`
+                : `<div class="flex items-center gap-1.5 min-w-0 flex-1 text-left">
+                    <span class="w-3.5 shrink-0"></span>
+                    <span class="font-bold text-slate-800 truncate text-sm">${p.title}</span>
+                  </div>`
+              }
             </div>
             <div class="flex items-center gap-1 shrink-0">
               ${selectedSubCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-700 text-white">${selectedSubCount}</span>` : ""}
@@ -8385,7 +8398,7 @@ function renderDashboard() {
     const subEntries = Object.entries(subcatTotalsByCat[cat] || {}).sort((a, b) => b[1] - a[1]);
     const hasSubItems = subEntries.length > 0 && !(subEntries.length === 1 && subEntries[0][0] === "(Chung / Không tiểu mục)");
 
-    const subListHtml = isExpanded
+    const subListHtml = (isExpanded && hasSubItems)
       ? `<div class="mt-2 mb-1 pl-4 pr-1 py-1.5 bg-slate-50/90 border-l-2 border-teal-400 rounded-r-lg space-y-1.5">
           ${subEntries.map(([subName, subAmt]) => {
             const subPctOfCat = amt > 0 ? ((subAmt / amt) * 100).toFixed(1) : 0;
@@ -8408,9 +8421,9 @@ function renderDashboard() {
 
     return `
       <div class="py-2">
-        <div data-exp-cat-row="${cat.replace(/"/g, '&quot;')}" class="flex items-center justify-between gap-2 px-2 py-1 -mx-2 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition" title="Nhấp để xổ tiểu mục • Nhấn giữ hoặc nhấp đúp để mở Lịch sử nhóm ${cat}">
+        <div data-exp-cat-row="${cat.replace(/"/g, '&quot;')}" data-has-subs="${hasSubItems ? '1' : '0'}" class="flex items-center justify-between gap-2 px-2 py-1 -mx-2 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition" title="${hasSubItems ? `Nhấp để xổ tiểu mục • Nhấn giữ hoặc nhấp đúp để mở Lịch sử nhóm ${cat}` : `Nhấn giữ hoặc nhấp đúp để mở Lịch sử nhóm ${cat}`}">
           <div class="min-w-0 flex items-center gap-1.5">
-            <span class="text-xs font-bold ${hasSubItems ? 'text-teal-700' : 'text-slate-300'} w-3.5 inline-block text-center">${isExpanded ? '▾' : '▸'}</span>
+            ${hasSubItems ? `<span class="text-xs font-bold text-teal-700 w-3.5 inline-block text-center">${isExpanded ? '▾' : '▸'}</span>` : `<span class="w-3.5 inline-block shrink-0"></span>`}
             <span class="font-semibold text-slate-800 truncate">${cat}</span>
             ${hasSubItems ? `<span class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-500 rounded-full">${subEntries.length}</span>` : ''}
           </div>
@@ -8426,13 +8439,16 @@ function renderDashboard() {
 
   catListEl.querySelectorAll("[data-exp-cat-row]").forEach(rowEl => {
     const catName = rowEl.getAttribute("data-exp-cat-row");
-    rowEl.addEventListener("click", () => {
-      if (rowEl.dataset.longPressed === "1") {
-        rowEl.dataset.longPressed = "0";
-        return;
-      }
-      toggleDashCategoryExpand(catName);
-    });
+    const hasSubs = rowEl.getAttribute("data-has-subs") === "1";
+    if (hasSubs) {
+      rowEl.addEventListener("click", () => {
+        if (rowEl.dataset.longPressed === "1") {
+          rowEl.dataset.longPressed = "0";
+          return;
+        }
+        toggleDashCategoryExpand(catName);
+      });
+    }
     attachLongPressHistoryTrigger(rowEl, () => {
       openHistoryFilteredByGroup("expense", catName);
     });
@@ -8468,7 +8484,7 @@ function renderDashboard() {
     const subEntries = Object.entries(incSubTotalsByCat[icat] || {}).sort((a, b) => b[1] - a[1]);
     const hasSubItems = subEntries.length > 0 && !(subEntries.length === 1 && subEntries[0][0] === "(Chung / Không tiểu mục)");
 
-    const subListHtml = isExpanded
+    const subListHtml = (isExpanded && hasSubItems)
       ? `<div class="mt-2 mb-1 pl-4 pr-1 py-1.5 bg-slate-50/90 border-l-2 border-emerald-400 rounded-r-lg space-y-1.5">
           ${subEntries.map(([subName, subAmt]) => {
             const subPctOfCat = amt > 0 ? ((subAmt / amt) * 100).toFixed(1) : 0;
@@ -8491,9 +8507,9 @@ function renderDashboard() {
 
     return `
       <div class="py-2">
-        <div data-inc-cat-row="${icat.replace(/"/g, '&quot;')}" class="flex items-center justify-between gap-2 px-2 py-1 -mx-2 rounded-lg hover:bg-emerald-50/50 cursor-pointer select-none transition" title="Nhấp để xổ tiểu mục • Nhấn giữ hoặc nhấp đúp để mở Lịch sử nhóm ${icat}">
+        <div data-inc-cat-row="${icat.replace(/"/g, '&quot;')}" data-has-subs="${hasSubItems ? '1' : '0'}" class="flex items-center justify-between gap-2 px-2 py-1 -mx-2 rounded-lg hover:bg-emerald-50/50 cursor-pointer select-none transition" title="${hasSubItems ? `Nhấp để xổ tiểu mục • Nhấn giữ hoặc nhấp đúp để mở Lịch sử nhóm ${icat}` : `Nhấn giữ hoặc nhấp đúp để mở Lịch sử nhóm ${icat}`}">
           <div class="min-w-0 flex items-center gap-1.5">
-            <span class="text-xs font-bold ${hasSubItems ? 'text-emerald-700' : 'text-slate-300'} w-3.5 inline-block text-center">${isExpanded ? '▾' : '▸'}</span>
+            ${hasSubItems ? `<span class="text-xs font-bold text-emerald-700 w-3.5 inline-block text-center">${isExpanded ? '▾' : '▸'}</span>` : `<span class="w-3.5 inline-block shrink-0"></span>`}
             <span class="font-semibold text-slate-800 truncate">${icat}</span>
             ${hasSubItems ? `<span class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-500 rounded-full">${subEntries.length}</span>` : ''}
           </div>
@@ -8509,13 +8525,16 @@ function renderDashboard() {
 
   incListEl.querySelectorAll("[data-inc-cat-row]").forEach(rowEl => {
     const incName = rowEl.getAttribute("data-inc-cat-row");
-    rowEl.addEventListener("click", () => {
-      if (rowEl.dataset.longPressed === "1") {
-        rowEl.dataset.longPressed = "0";
-        return;
-      }
-      toggleDashIncomeCategoryExpand(incName);
-    });
+    const hasSubs = rowEl.getAttribute("data-has-subs") === "1";
+    if (hasSubs) {
+      rowEl.addEventListener("click", () => {
+        if (rowEl.dataset.longPressed === "1") {
+          rowEl.dataset.longPressed = "0";
+          return;
+        }
+        toggleDashIncomeCategoryExpand(incName);
+      });
+    }
     attachLongPressHistoryTrigger(rowEl, () => {
       openHistoryFilteredByGroup("income", incName);
     });
@@ -9373,6 +9392,7 @@ function renderUtilities() {
         </td>
         <td class="px-3 py-2 whitespace-nowrap font-semibold text-slate-800">
           <span class="px-2 py-0.5 rounded-full text-[11px] ${u.roomId === 'room_2' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">${rName}</span>
+          ${u.roomRent ? `<span class="block text-[10px] text-teal-700 font-medium mt-0.5">Phòng: ${formatVND(u.roomRent)}</span>` : ""}
           ${u.note ? `<span class="block text-[11px] text-slate-400 font-normal mt-0.5 truncate max-w-[140px]" title="${u.note}">${u.note}</span>` : ""}
         </td>
         <td class="px-3 py-2 whitespace-nowrap text-slate-700">
