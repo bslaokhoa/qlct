@@ -45,10 +45,10 @@
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <div class="inline-flex items-center bg-teal-900/80 border border-teal-600/70 rounded-lg overflow-hidden shadow-xs">
-          <button type="button" onclick="performUndo()" id="btnUndoAction" disabled title="Hoàn tác thao tác vừa rồi (Ctrl+Z)" class="px-2 py-1 sm:px-2.5 sm:py-1.5 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1">
+          <button type="button" onclick="performUndo()" id="btnUndoAction" disabled title="Hoàn tác thao tác vừa rồi (Ctrl+Z)" class="px-3 py-1.5 sm:px-5 sm:py-2 sm:min-w-[104px] justify-center text-sm sm:text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1 whitespace-nowrap">
             <span>↶</span><span class="hidden sm:inline">Hoàn tác</span>
           </button>
-          <button type="button" onclick="performRedo()" id="btnRedoAction" disabled title="Làm lại thao tác đã hoàn tác (Ctrl+Y)" class="px-2 py-1 sm:px-2.5 sm:py-1.5 text-xs font-semibold text-white hover:bg-teal-700 border-l border-teal-600/70 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1">
+          <button type="button" onclick="performRedo()" id="btnRedoAction" disabled title="Làm lại thao tác đã hoàn tác (Ctrl+Y)" class="px-3 py-1.5 sm:px-5 sm:py-2 sm:min-w-[104px] justify-center text-sm sm:text-xs font-semibold text-white hover:bg-teal-700 border-l border-teal-600/70 disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1 whitespace-nowrap">
             <span>↷</span><span class="hidden sm:inline">Làm lại</span>
           </button>
         </div>
@@ -77,8 +77,8 @@
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 pt-3 pb-6 flex-1">
 
     <!-- ==================== TAB 1: DASHBOARD & BIỂU ĐỒ ==================== -->
-    <section id="tab-dashboard" class="space-y-6">
-      <div class="card p-3.5 space-y-2.5">
+    <section id="tab-dashboard" class="space-y-3">
+      <div class="card p-2.5 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-1.5" id="dashQuickRangeGroup">
             <button type="button" data-range="thisMonth" onclick="setQuickRange('thisMonth')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tháng này</button>
@@ -87,14 +87,14 @@
             <button type="button" data-range="2026" onclick="setQuickRange('2026')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2026</button>
             <button type="button" data-range="all" onclick="setQuickRange('all')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tất cả (2024–Nay)</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="togglePitOnDashboard()" id="btnTogglePitDashboard" aria-pressed="false" title="Bật/tắt chế độ Đã trừ thuế TNCN khỏi thống kê chi tiêu Tổng quan (không ảnh hưởng số dư nguồn tiền)" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5 transition">
+          <div class="grid grid-cols-2 gap-1.5 w-full">
+            <button type="button" onclick="togglePitOnDashboard()" id="btnTogglePitDashboard" aria-pressed="false" title="Bật/tắt chế độ Đã trừ thuế TNCN khỏi thống kê chi tiêu Tổng quan (không ảnh hưởng số dư nguồn tiền)" class="w-full justify-center px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5 transition whitespace-nowrap">
               <span>○</span>
-              <span>Đã trừ thuế TNCN</span>
+              <span class="truncate">Đã trừ thuế TNCN</span>
             </button>
-            <button type="button" onclick="toggleTimeDetailPanel('dash')" id="btnTimeDetail-dash" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5">
+            <button type="button" onclick="toggleTimeDetailPanel('dash')" id="btnTimeDetail-dash" class="w-full justify-center px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap">
               <span id="chevTimeDetail-dash">▸</span>
-              <span>Lọc chi tiết thời gian</span>
+              <span class="truncate">Lọc chi tiết thời gian</span>
             </button>
           </div>
         </div>
@@ -119,41 +119,41 @@
         </div>
       </div>
 
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-5 gap-3">
-        <div class="card p-3.5 border-l-4 border-l-indigo-600">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Tổng Giao Dịch</p>
-          <p class="text-base sm:text-lg font-bold text-indigo-800 mt-1" id="kpiTotalTx">0 GD</p>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="kpiTotalTxSub">Kỳ chọn: 0 / Toàn bộ: 0</p>
+      <!-- KPI Cards (siêu gọn, không kéo giãn chiều cao) -->
+      <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-5 gap-1.5 items-start">
+        <div class="card px-2 py-1.5 border-l-[3px] border-l-indigo-600">
+          <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng GD</p>
+          <p class="text-xs sm:text-sm font-bold text-indigo-800 leading-tight truncate" id="kpiTotalTx">0 GD</p>
+          <p class="text-[9px] text-slate-400 leading-tight truncate" id="kpiTotalTxSub">Kỳ chọn: 0 / Toàn bộ: 0</p>
         </div>
-        <div class="card p-3.5 border-l-4 border-l-emerald-500">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Tổng Thu (Kỳ chọn)</p>
-          <p class="text-base sm:text-lg font-bold text-emerald-700 mt-1" id="kpiIncome">0 ₫</p>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="kpiIncomeCount">0 giao dịch</p>
+        <div class="card px-2 py-1.5 border-l-[3px] border-l-emerald-500">
+          <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng Thu</p>
+          <p class="text-xs sm:text-sm font-bold text-emerald-700 leading-tight truncate" id="kpiIncome">0 ₫</p>
+          <p class="text-[9px] text-slate-400 leading-tight truncate" id="kpiIncomeCount">0 giao dịch</p>
         </div>
-        <div class="card p-3.5 border-l-4 border-l-rose-500">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Tổng Chi Tiêu (Kỳ chọn)</p>
-          <p class="text-base sm:text-lg font-bold text-rose-700 mt-1" id="kpiExpense">0 ₫</p>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="kpiExpenseCount">0 giao dịch (không gồm tiết kiệm)</p>
+        <div class="card px-2 py-1.5 border-l-[3px] border-l-rose-500">
+          <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng Chi</p>
+          <p class="text-xs sm:text-sm font-bold text-rose-700 leading-tight truncate" id="kpiExpense">0 ₫</p>
+          <p class="text-[9px] text-slate-400 leading-tight truncate" id="kpiExpenseCount">0 giao dịch</p>
         </div>
-        <div class="card p-3.5 border-l-4 border-l-sky-500">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Chênh Lệch Thu - Chi</p>
-          <p class="text-base sm:text-lg font-bold text-sky-700 mt-1" id="kpiNet">0 ₫</p>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="kpiRatio">Tỉ lệ chi/thu: 0%</p>
+        <div class="card px-2 py-1.5 border-l-[3px] border-l-sky-500">
+          <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Chênh lệch</p>
+          <p class="text-xs sm:text-sm font-bold text-sky-700 leading-tight truncate" id="kpiNet">0 ₫</p>
+          <p class="text-[9px] text-slate-400 leading-tight truncate" id="kpiRatio">Chi/thu: 0%</p>
         </div>
 
         <!-- Thẻ Số dư hiện tại theo nguồn tiền + Tùy chọn hiển thị nguồn -->
-        <div class="card p-3.5 border-l-4 border-l-teal-600 relative col-span-2 sm:col-span-1">
+        <div class="card px-2 py-1.5 border-l-[3px] border-l-teal-600 relative col-span-2 sm:col-span-1">
           <div class="flex items-center justify-between gap-1">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Số Dư Hiện Tại</p>
+            <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Số Dư</p>
             <div class="flex items-center gap-1">
-              <button onclick="openTransferModal()" class="text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded font-semibold" title="Hoán đổi tiền giữa các nguồn">⇄ Đổi</button>
-              <button onclick="toggleSourcePicker()" class="text-[11px] bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded font-semibold">Nguồn</button>
-              <button onclick="editSourceBalancesModal()" class="text-[11px] text-teal-700 hover:underline font-semibold">Gốc</button>
+              <button onclick="openTransferModal()" class="text-[9px] bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-1 py-0.2 rounded font-semibold" title="Hoán đổi tiền giữa các nguồn">⇄ Đổi</button>
+              <button onclick="toggleSourcePicker()" class="text-[9px] bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-1 py-0.2 rounded font-semibold">Nguồn</button>
+              <button onclick="editSourceBalancesModal()" class="text-[9px] text-teal-700 hover:underline font-semibold">Gốc</button>
             </div>
           </div>
-          <p class="text-base sm:text-lg font-bold text-teal-800 mt-1" id="kpiTotalSourceBalance">0 ₫</p>
-          <div id="sourceBalancesBreakdown" class="mt-2 space-y-1 text-xs border-t border-slate-100 pt-2"></div>
+          <p class="text-xs sm:text-sm font-bold text-teal-800 leading-tight truncate" id="kpiTotalSourceBalance">0 ₫</p>
+          <div id="sourceBalancesBreakdown" class="mt-1 space-y-0 text-[10px] leading-snug border-t border-slate-100 pt-1"></div>
 
           <div id="sourcePickerPopover" class="hidden absolute right-3 top-11 z-20 w-60 bg-white border border-slate-300 rounded-xl shadow-xl p-3 space-y-2">
             <div class="flex items-center justify-between border-b pb-1.5">
@@ -246,6 +246,28 @@
         </div>
         <div class="h-64 sm:h-72">
           <canvas id="savingsGrowthChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Biểu đồ tùy chọn 1 biến ở cuối trang Tổng quan -->
+      <div class="card p-4 space-y-3" id="dashCustomChartCard">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Biểu đồ tùy chọn theo tháng</h2>
+            <p class="text-[11px] text-slate-500" id="dashCustomChartSubtitle">Chọn 1 biến để vẽ biểu đồ theo kỳ đang lọc</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="dashCustomChartType" onchange="renderDashCustomChart()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white font-medium text-slate-700">
+              <option value="bar">Biểu đồ cột</option>
+              <option value="line">Biểu đồ đường</option>
+            </select>
+            <button type="button" onclick="openDashCustomChartPicker()" class="bg-teal-700 hover:bg-teal-600 text-white font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm shadow-xs">
+              📊 Tạo biểu đồ
+            </button>
+          </div>
+        </div>
+        <div id="dashCustomChartWrap" class="hidden h-64 sm:h-72 pt-2 border-t border-slate-100">
+          <canvas id="dashCustomChart"></canvas>
         </div>
       </div>
     </section>
@@ -626,6 +648,12 @@
             <option value="unpaid">Chưa đóng</option>
             <option value="paid">Đã đóng</option>
           </select>
+          <button type="button" onclick="toggleUtilAnalyticsPanel('chart')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg transition">
+            📊 Tạo biểu đồ
+          </button>
+          <button type="button" onclick="toggleUtilAnalyticsPanel('table')" class="px-3 py-1.5 text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-lg transition">
+            📋 Tạo bảng
+          </button>
           <button type="button" onclick="toggleUtilFormulaPanel()" id="btnToggleUtilFormula" class="px-3 py-1.5 text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg inline-flex items-center gap-1.5 transition">
             <span id="chevUtilFormula">▾</span>
             <span>Công thức &amp; Phòng</span>
@@ -636,12 +664,37 @@
         </div>
       </div>
 
+      <!-- Khung Tạo biểu đồ / Tạo bảng Điện & Nước -->
+      <div id="utilAnalyticsCard" class="hidden card p-4 space-y-3 border-l-4 border-l-indigo-500">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <h2 class="font-bold text-slate-800 text-sm sm:text-base" id="utilAnalyticsTitle">Biểu đồ Điện &amp; Nước theo tháng</h2>
+          <div class="flex items-center gap-2">
+            <select id="utilChartTypeSelect" onchange="renderUtilAnalytics()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-medium">
+              <option value="bar">Biểu đồ cột</option>
+              <option value="line">Biểu đồ đường</option>
+            </select>
+            <button type="button" onclick="closeUtilAnalyticsPanel()" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Đóng</button>
+          </div>
+        </div>
+        <div id="utilAnalyticsPicker" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto text-xs"></div>
+        <div id="utilChartWrap" class="hidden h-64 sm:h-72 pt-2 border-t border-slate-100">
+          <canvas id="utilCustomChart"></canvas>
+        </div>
+        <div id="utilMatrixWrap" class="hidden overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-[11px] sm:text-xs text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]" id="utilMatrixThead"></thead>
+            <tbody class="divide-y divide-slate-100" id="utilMatrixTbody"></tbody>
+            <tfoot class="bg-teal-50 text-slate-900 font-bold border-t-2 border-teal-200" id="utilMatrixTfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
       <!-- Khung thiết lập tên 2 phòng & lập công thức tính thành tiền -->
       <div id="utilFormulaPanel" class="card p-4 space-y-3.5 border-l-4 border-l-amber-500">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
           <div>
-            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Thiết lập 2 Phòng &amp; Ô Lập Công Thức Tính Thành Tiền</h2>
-            <p class="text-[11px] sm:text-xs text-slate-500">Tự nhập công thức tính tiền điện, tiền nước và tổng thành tiền. Bấm vào các biến bên dưới để chèn nhanh vào ô công thức đang chọn.</p>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Thiết lập Phòng &amp; Ô Lập Công Thức Tính Thành Tiền</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500">Thêm/sửa tên phòng và tự lập công thức tính tiền điện, tiền nước, tiền phòng, phí khác.</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="applyUtilFormulaPreset('standard')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Mẫu chuẩn đồng hồ</button>
@@ -649,15 +702,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tên Phòng 1</label>
-            <input type="text" id="utilRoom1NameInput" oninput="previewUtilFormulaConfig()" placeholder="Phòng 1" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800" />
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-600 uppercase">Danh sách phòng</span>
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="utilNewRoomNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addUtilityRoom();}" placeholder="Tên phòng mới..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white w-36 sm:w-44" />
+              <button type="button" onclick="addUtilityRoom()" class="bg-teal-700 hover:bg-teal-600 text-white px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0">+ Thêm phòng</button>
+            </div>
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tên Phòng 2</label>
-            <input type="text" id="utilRoom2NameInput" oninput="previewUtilFormulaConfig()" placeholder="Phòng 2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800" />
-          </div>
+          <div id="utilRoomsManagerList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Đơn giá Điện (đ/kWh)</label>
             <input type="number" id="utilDefaultElecPriceInput" oninput="previewUtilFormulaConfig()" min="0" step="100" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-amber-800" />
@@ -727,12 +783,8 @@
         </div>
       </div>
 
-      <!-- 3 Thẻ tổng hợp: Phòng 1, Phòng 2, Tổng 2 phòng -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div class="card p-3.5 border-l-4 border-l-amber-500 flex flex-col justify-between" id="utilCardRoom1"></div>
-        <div class="card p-3.5 border-l-4 border-l-sky-500 flex flex-col justify-between" id="utilCardRoom2"></div>
-        <div class="card p-3.5 border-l-4 border-l-teal-600 flex flex-col justify-between" id="utilCardSummary"></div>
-      </div>
+      <!-- Thẻ tổng hợp động theo từng phòng + Tổng hợp -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="utilRoomsCardsGrid"></div>
 
       <!-- Bảng lịch sử chỉ số điện nước -->
       <div class="card overflow-hidden">
@@ -1096,6 +1148,21 @@
 
 
 
+
+  <!-- ==================== MODAL: CHỌN 1 BIẾN VẼ BIỂU ĐỒ TỔNG QUAN ==================== -->
+  <div id="dashCustomChartModal" onclick="if(event.target===this) closeDashCustomChartPicker()" class="fixed inset-0 bg-slate-900/60 hidden items-stretch sm:items-center justify-center z-50 sm:p-4">
+    <div class="bg-white w-full h-full sm:max-w-xl sm:h-[85vh] sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-teal-800 text-white flex items-center justify-between gap-2 shrink-0">
+        <h3 class="font-bold text-sm sm:text-base">Chọn 1 biến để vẽ biểu đồ</h3>
+        <button type="button" onclick="closeDashCustomChartPicker()" class="w-8 h-8 rounded-lg bg-teal-700 hover:bg-teal-600 flex items-center justify-center text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-3 bg-slate-50 border-b border-slate-200 shrink-0">
+        <input type="text" id="dashCustomChartSearch" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="renderDashCustomChartPickerList()" placeholder="Tìm tên danh mục hoặc tiểu mục..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+      </div>
+      <div id="dashCustomChartPickerList" class="flex-1 overflow-y-auto p-3 space-y-1.5 text-sm"></div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL TOÀN MÀN HÌNH: CHỌN DANH MỤC BẢNG TỔNG HỢP ==================== -->
   <div id="matrixPickerModal" onclick="if(event.target===this) closeMatrixPickerModal()" class="fixed inset-0 bg-slate-900/60 hidden items-stretch sm:items-center justify-center z-50 sm:p-4">
     <div class="bg-white w-full h-full sm:max-w-3xl sm:h-[90vh] sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
@@ -1346,9 +1413,15 @@
           <span class="font-semibold">Đánh dấu đã thanh toán / đã đóng</span>
         </label>
 
-        <div class="flex justify-end gap-2 pt-3 border-t">
-          <button type="button" onclick="closeUtilityModal()" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">Hủy</button>
-          <button type="submit" class="px-5 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-600 text-white font-semibold">Lưu chỉ số</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t">
+          <div id="utilEditOnlyActions" class="hidden flex items-center gap-1.5">
+            <button type="button" onclick="deleteUtilityFromModal()" class="px-3 py-2 rounded-lg text-xs sm:text-sm bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Xóa</button>
+            <button type="button" onclick="recordTxFromUtilityModal()" class="px-3 py-2 rounded-lg text-xs sm:text-sm bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-semibold">Ghi Thu/Chi</button>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeUtilityModal()" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-lg text-sm bg-teal-700 hover:bg-teal-600 text-white font-semibold">Lưu chỉ số</button>
+          </div>
         </div>
       </form>
     </div>
@@ -1377,9 +1450,15 @@
             <select id="utilRecTxSource" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"></select>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Phân loại</label>
-          <select id="utilRecTxCategory" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"></select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phân loại</label>
+            <select id="utilRecTxCategory" onchange="updateUtilRecTxSubcategories()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tiểu mục / Chi tiết</label>
+            <select id="utilRecTxSubcategory" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"></select>
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t">
           <button type="button" onclick="closeUtilityRecordTxModal()" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm bg-slate-100 hover:bg-slate-200">Hủy</button>
@@ -1774,7 +1853,7 @@ async function hydrateStateFromIDB() {
   }
 }
 
-let charts = { savingsGrowth: null };
+let charts = { savingsGrowth: null, dashCustom: null, utilCustom: null };
 
 // ==================== ID-BASED CATEGORIES & YEAR-PARTITIONED SYNC ====================
 let localSyncVersions = safeParseLocalJson("qlct_sync_versions", {});
@@ -2109,11 +2188,11 @@ function syncPitToggleUI() {
   if (btn) {
     btn.setAttribute("aria-pressed", active ? "true" : "false");
     if (active) {
-      btn.className = "px-3 py-1.5 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white border border-amber-700 rounded-lg inline-flex items-center gap-1.5 shadow-xs transition";
-      btn.innerHTML = `<span>✓</span><span>Đã trừ thuế TNCN</span>`;
+      btn.className = "w-full justify-center px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white border border-amber-700 rounded-lg inline-flex items-center gap-1.5 shadow-xs transition whitespace-nowrap";
+      btn.innerHTML = `<span>✓</span><span class="truncate">Đã trừ thuế TNCN</span>`;
     } else {
-      btn.className = "px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5 transition";
-      btn.innerHTML = `<span>○</span><span>Đã trừ thuế TNCN</span>`;
+      btn.className = "w-full justify-center px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5 transition whitespace-nowrap";
+      btn.innerHTML = `<span>○</span><span class="truncate">Đã trừ thuế TNCN</span>`;
     }
   }
   if (statusEl) {
@@ -8356,7 +8435,7 @@ function renderDashboard() {
   }
   const netEl = document.getElementById("kpiNet");
   netEl.textContent = (net >= 0 ? "+" : "") + formatVND(net);
-  netEl.className = `text-base sm:text-lg font-bold mt-1 ${net >= 0 ? "text-sky-700" : "text-rose-700"}`;
+  netEl.className = `text-xs sm:text-sm font-bold leading-tight truncate ${net >= 0 ? "text-sky-700" : "text-rose-700"}`;
   document.getElementById("kpiRatio").textContent = `Tỉ lệ chi / thu: ${ratio}%`;
 
   // Render Thẻ Số dư hiện tại theo nguồn tiền được chọn hiển thị
@@ -8985,7 +9064,63 @@ function getUtilitiesConfig() {
 function getUtilRoomName(roomId) {
   const uc = getUtilitiesConfig();
   const found = uc.rooms.find(r => r.id === roomId);
-  return found ? found.name : (roomId === "room_2" ? "Phòng 2" : "Phòng 1");
+  return found ? found.name : roomId;
+}
+
+function renderUtilRoomsManager() {
+  const listEl = document.getElementById("utilRoomsManagerList");
+  if (!listEl) return;
+  const uc = getUtilitiesConfig();
+  const canDelete = uc.rooms.length > 1;
+  listEl.innerHTML = uc.rooms.map((r, idx) => `
+    <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1.5">
+      <span class="text-[11px] font-bold text-slate-400 shrink-0">${idx + 1}.</span>
+      <input type="text" data-util-room-input="${r.id}" value="${String(r.name || "").replace(/"/g, "&quot;")}" oninput="previewUtilFormulaConfig()" placeholder="Tên phòng" class="flex-1 min-w-0 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none" />
+      ${canDelete ? `<button type="button" onclick="removeUtilityRoom('${r.id}')" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-1.5 py-0.5 rounded text-xs font-bold shrink-0" title="Xóa phòng">&times;</button>` : ""}
+    </div>
+  `).join("");
+}
+
+async function addUtilityRoom() {
+  const inp = document.getElementById("utilNewRoomNameInput");
+  const name = (inp?.value || "").trim();
+  if (!name) {
+    alert("Vui lòng nhập tên phòng mới.");
+    return;
+  }
+  const uc = getUtilitiesConfig();
+  if (uc.rooms.some(r => String(r.name || "").trim().toLowerCase() === name.toLowerCase())) {
+    alert(`Phòng "${name}" đã tồn tại.`);
+    return;
+  }
+  pushUndoState(`Thêm phòng "${name}"`);
+  const newId = "room_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+  uc.rooms.push({ id: newId, name });
+  if (inp) inp.value = "";
+  await persistLocal();
+  renderUtilities();
+  await callGasPost({ action: "SAVE_CONFIG", config: state.config });
+  showUndoRedoToast(`✓ Đã thêm phòng "${name}"`);
+}
+
+async function removeUtilityRoom(roomId) {
+  const uc = getUtilitiesConfig();
+  if (uc.rooms.length <= 1) {
+    alert("Cần giữ lại ít nhất 1 phòng.");
+    return;
+  }
+  const room = uc.rooms.find(r => r.id === roomId);
+  const usedCount = (state.utilities || []).filter(u => u.roomId === roomId).length;
+  const msg = usedCount > 0
+    ? `Xóa phòng "${room?.name || roomId}"? Đang có ${usedCount} kỳ điện nước của phòng này (dữ liệu lịch sử vẫn được giữ lại).`
+    : `Xóa phòng "${room?.name || roomId}"?`;
+  if (!confirm(msg)) return;
+  pushUndoState(`Xóa phòng "${room?.name || roomId}"`);
+  uc.rooms = uc.rooms.filter(r => r.id !== roomId);
+  if (utilRoomFilter === roomId) utilRoomFilter = "all";
+  await persistLocal();
+  renderUtilities();
+  await callGasPost({ action: "SAVE_CONFIG", config: state.config });
 }
 
 function evaluateUtilityFormulaExpr(formulaStr, vars) {
@@ -9122,8 +9257,8 @@ function applyUtilFormulaPreset(preset) {
 
 function syncUtilConfigInputsFromState() {
   const uc = getUtilitiesConfig();
-  const r1 = document.getElementById("utilRoom1NameInput");
-  const r2 = document.getElementById("utilRoom2NameInput");
+  const isEditingRoom = document.activeElement && document.activeElement.hasAttribute("data-util-room-input");
+  if (!isEditingRoom) renderUtilRoomsManager();
   const ep = document.getElementById("utilDefaultElecPriceInput");
   const wp = document.getElementById("utilDefaultWaterPriceInput");
   const rr = document.getElementById("utilDefaultRoomRentInput");
@@ -9131,9 +9266,6 @@ function syncUtilConfigInputsFromState() {
   const ef = document.getElementById("utilElecFormulaInput");
   const wf = document.getElementById("utilWaterFormulaInput");
   const tf = document.getElementById("utilTotalFormulaInput");
-
-  if (r1 && document.activeElement !== r1) r1.value = uc.rooms[0]?.name || "Phòng 1";
-  if (r2 && document.activeElement !== r2) r2.value = uc.rooms[1]?.name || "Phòng 2";
   if (ep && document.activeElement !== ep) ep.value = Number(uc.defaultElecPrice ?? 3500);
   if (wp && document.activeElement !== wp) wp.value = Number(uc.defaultWaterPrice ?? 15000);
   if (rr && document.activeElement !== rr) rr.value = Number(uc.defaultRoomRent ?? 0);
@@ -9174,8 +9306,11 @@ function previewUtilFormulaConfig() {
 
 async function saveUtilFormulaConfig() {
   const uc = getUtilitiesConfig();
-  const r1Name = (document.getElementById("utilRoom1NameInput")?.value || "").trim() || "Phòng 1";
-  const r2Name = (document.getElementById("utilRoom2NameInput")?.value || "").trim() || "Phòng 2";
+  const updatedRooms = uc.rooms.map((r, idx) => {
+    const inp = document.querySelector(`[data-util-room-input="${r.id}"]`);
+    const nextName = (inp?.value || "").trim() || r.name || `Phòng ${idx + 1}`;
+    return { id: r.id, name: nextName };
+  });
   const defaultElecPrice = Math.max(0, Number(document.getElementById("utilDefaultElecPriceInput")?.value || 0));
   const defaultWaterPrice = Math.max(0, Number(document.getElementById("utilDefaultWaterPriceInput")?.value || 0));
   const defaultRoomRent = Math.max(0, Number(document.getElementById("utilDefaultRoomRentInput")?.value || 0));
@@ -9194,10 +9329,7 @@ async function saveUtilFormulaConfig() {
   }
 
   pushUndoState("Cập nhật công thức & tên phòng điện nước");
-  uc.rooms = [
-    { id: "room_1", name: r1Name },
-    { id: "room_2", name: r2Name }
-  ];
+  uc.rooms = updatedRooms;
   uc.defaultElecPrice = defaultElecPrice;
   uc.defaultWaterPrice = defaultWaterPrice;
   uc.defaultRoomRent = defaultRoomRent;
@@ -9206,9 +9338,10 @@ async function saveUtilFormulaConfig() {
   uc.waterFormula = waterFormula;
   uc.totalFormula = totalFormula;
 
+  const roomNameMap = new Map(updatedRooms.map(r => [r.id, r.name]));
   const renamedUtils = [];
   (state.utilities || []).forEach(u => {
-    const targetName = u.roomId === "room_1" ? r1Name : (u.roomId === "room_2" ? r2Name : null);
+    const targetName = roomNameMap.get(u.roomId);
     if (targetName && u.roomName !== targetName) {
       u.roomName = targetName;
       renamedUtils.push(u);
@@ -9275,12 +9408,16 @@ function renderUtilities() {
   populateUtilMonthFilter();
 
   const uc = getUtilitiesConfig();
-  const r1Name = uc.rooms[0]?.name || "Phòng 1";
-  const r2Name = uc.rooms[1]?.name || "Phòng 2";
-  const b1 = document.getElementById("btnUtilFilterRoom1");
-  const b2 = document.getElementById("btnUtilFilterRoom2");
-  if (b1) b1.textContent = r1Name;
-  if (b2) b2.textContent = r2Name;
+  const filterGroup = document.getElementById("utilRoomFilterGroup");
+  if (filterGroup) {
+    filterGroup.innerHTML = [
+      { id: "all", name: `Tất cả (${uc.rooms.length} phòng)` },
+      ...uc.rooms
+    ].map(r => {
+      const isSel = utilRoomFilter === r.id;
+      return `<button type="button" data-room="${r.id}" onclick="setUtilRoomFilter('${r.id}')" class="px-3 py-1.5 text-xs rounded-lg transition ${isSel ? "bg-teal-700 text-white font-semibold" : "bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"}">${r.name}</button>`;
+    }).join("");
+  }
 
   const monthF = document.getElementById("utilMonthFilter")?.value || "";
   const statusF = document.getElementById("utilStatusFilter")?.value || "all";
@@ -9297,52 +9434,55 @@ function renderUtilities() {
     return true;
   });
 
-  // Render 2 thẻ phòng + 1 thẻ tổng hợp
-  const renderRoomCard = (elId, roomId, roomName, accentClass) => {
-    const el = document.getElementById(elId);
-    if (!el) return;
-    const roomItems = allSorted.filter(u => u.roomId === roomId && (!monthF || u.month === monthF));
+  // Render động thẻ từng phòng + 1 thẻ tổng hợp
+  const borderPalette = ["border-l-amber-500", "border-l-sky-500", "border-l-indigo-500", "border-l-emerald-500", "border-l-rose-500"];
+  const textPalette = ["text-amber-800", "text-sky-800", "text-indigo-800", "text-emerald-800", "text-rose-800"];
+  const roomCardsHtml = uc.rooms.map((r, idx) => {
+    const borderCls = borderPalette[idx % borderPalette.length];
+    const accentCls = textPalette[idx % textPalette.length];
+    const roomItems = allSorted.filter(u => u.roomId === r.id && (!monthF || u.month === monthF));
     const latest = roomItems[0] || null;
-    const unpaidSum = allSorted.filter(u => u.roomId === roomId && !u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
+    const unpaidSum = allSorted.filter(u => u.roomId === r.id && !u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
     if (!latest) {
-      el.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-slate-800 text-sm">${roomName}</span>
-          <button type="button" onclick="openUtilityModal(null, '${roomId}')" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 hover:bg-teal-100 text-teal-800">+ Ghi số</button>
+      return `
+        <div class="card p-3.5 border-l-4 ${borderCls} flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800 text-sm">${r.name}</span>
+            <button type="button" onclick="openUtilityModal(null, '${r.id}')" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 hover:bg-teal-100 text-teal-800">+ Ghi số</button>
+          </div>
+          <p class="text-xs text-slate-400 py-2">Chưa có dữ liệu kỳ nào.</p>
         </div>
-        <p class="text-xs text-slate-400 py-2">Chưa có dữ liệu kỳ nào.</p>
       `;
-      return;
     }
-    el.innerHTML = `
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <span class="font-bold text-slate-800 text-sm">${roomName}</span>
-          <span class="ml-1.5 text-[11px] text-slate-500">(${latest.month ? latest.month.split("-").reverse().join("/") : formatDateOnly(latest.date)})</span>
+    return `
+      <div class="card p-3.5 border-l-4 ${borderCls} flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-slate-800 text-sm">${r.name}</span>
+            <span class="ml-1.5 text-[11px] text-slate-500">(${latest.month ? latest.month.split("-").reverse().join("/") : formatDateOnly(latest.date)})</span>
+          </div>
+          <button type="button" onclick="openUtilityModal(null, '${r.id}')" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200">+ Ghi mới</button>
         </div>
-        <button type="button" onclick="openUtilityModal(null, '${roomId}')" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200">+ Ghi mới</button>
-      </div>
-      <div class="mt-2 space-y-1 text-xs">
-        <div class="flex justify-between">
-          <span class="text-slate-600">⚡ Điện (${latest.elecOld} → ${latest.elecNew} = <strong>${latest.elecUsed} kWh</strong>):</span>
-          <span class="font-semibold text-amber-800">${formatVND(latest.elecTotal)}</span>
+        <div class="mt-2 space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-600">⚡ Điện (${latest.elecOld} → ${latest.elecNew} = <strong>${latest.elecUsed} kWh</strong>):</span>
+            <span class="font-semibold text-amber-800">${formatVND(latest.elecTotal)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">💧 Nước (${latest.waterOld} → ${latest.waterNew} = <strong>${latest.waterUsed} m³</strong>):</span>
+            <span class="font-semibold text-sky-800">${formatVND(latest.waterTotal)}</span>
+          </div>
+          ${latest.roomRent ? `<div class="flex justify-between"><span class="text-slate-600">Tiền phòng:</span><span class="font-medium text-teal-700">${formatVND(latest.roomRent)}</span></div>` : ""}
+          ${latest.extraFee ? `<div class="flex justify-between"><span class="text-slate-600">Phí khác:</span><span class="font-medium text-slate-700">${formatVND(latest.extraFee)}</span></div>` : ""}
+          <div class="flex justify-between border-t border-slate-100 pt-1">
+            <span class="font-semibold text-slate-700">Thành tiền kỳ gần nhất:</span>
+            <span class="font-bold ${accentCls}">${formatVND(latest.totalAmount)}</span>
+          </div>
+          ${unpaidSum > 0 ? `<div class="text-[11px] text-rose-600 font-semibold text-right">Còn chưa đóng: ${formatVND(unpaidSum)}</div>` : `<div class="text-[11px] text-emerald-700 font-medium text-right">✓ Đã đóng đủ</div>`}
         </div>
-        <div class="flex justify-between">
-          <span class="text-slate-600">💧 Nước (${latest.waterOld} → ${latest.waterNew} = <strong>${latest.waterUsed} m³</strong>):</span>
-          <span class="font-semibold text-sky-800">${formatVND(latest.waterTotal)}</span>
-        </div>
-        ${latest.extraFee ? `<div class="flex justify-between"><span class="text-slate-600">Phí khác:</span><span class="font-medium text-slate-700">${formatVND(latest.extraFee)}</span></div>` : ""}
-        <div class="flex justify-between border-t border-slate-100 pt-1">
-          <span class="font-semibold text-slate-700">Thành tiền kỳ gần nhất:</span>
-          <span class="font-bold ${accentClass}">${formatVND(latest.totalAmount)}</span>
-        </div>
-        ${unpaidSum > 0 ? `<div class="text-[11px] text-rose-600 font-semibold text-right">Còn chưa đóng: ${formatVND(unpaidSum)}</div>` : `<div class="text-[11px] text-emerald-700 font-medium text-right">✓ Đã đóng đủ</div>`}
       </div>
     `;
-  };
-
-  renderRoomCard("utilCardRoom1", "room_1", r1Name, "text-amber-800");
-  renderRoomCard("utilCardRoom2", "room_2", r2Name, "text-sky-800");
+  }).join("");
 
   const sumTotal = filtered.reduce((s, u) => s + Number(u.totalAmount || 0), 0);
   const sumPaid = filtered.filter(u => u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
@@ -9350,29 +9490,32 @@ function renderUtilities() {
   const sumKwh = filtered.reduce((s, u) => s + Number(u.elecUsed || 0), 0);
   const sumM3 = filtered.reduce((s, u) => s + Number(u.waterUsed || 0), 0);
 
-  const sumCard = document.getElementById("utilCardSummary");
-  if (sumCard) {
-    sumCard.innerHTML = `
-      <div class="flex items-center justify-between gap-2">
-        <span class="font-bold text-teal-900 text-sm">Tổng hợp (${filtered.length} kỳ)</span>
-        <span class="text-[11px] font-semibold text-slate-500">${sumKwh} kWh • ${sumM3} m³</span>
-      </div>
-      <div class="mt-2 space-y-1 text-xs">
-        <div class="flex justify-between">
-          <span class="text-slate-600">Tổng thành tiền:</span>
-          <span class="font-bold text-teal-900 text-sm">${formatVND(sumTotal)}</span>
+  const cardsGrid = document.getElementById("utilRoomsCardsGrid");
+  if (cardsGrid) {
+    cardsGrid.innerHTML = roomCardsHtml + `
+      <div class="card p-3.5 border-l-4 border-l-teal-600 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-teal-900 text-sm">Tổng hợp (${filtered.length} kỳ)</span>
+          <span class="text-[11px] font-semibold text-slate-500">${sumKwh} kWh • ${sumM3} m³</span>
         </div>
-        <div class="flex justify-between">
-          <span class="text-emerald-700 font-medium">✓ Đã đóng:</span>
-          <span class="font-bold text-emerald-700">${formatVND(sumPaid)}</span>
-        </div>
-        <div class="flex justify-between border-t border-slate-100 pt-1">
-          <span class="text-rose-700 font-medium">○ Chưa đóng:</span>
-          <span class="font-bold text-rose-700">${formatVND(sumUnpaid)}</span>
+        <div class="mt-2 space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-600">Tổng thành tiền:</span>
+            <span class="font-bold text-teal-900 text-sm">${formatVND(sumTotal)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-emerald-700 font-medium">✓ Đã đóng:</span>
+            <span class="font-bold text-emerald-700">${formatVND(sumPaid)}</span>
+          </div>
+          <div class="flex justify-between border-t border-slate-100 pt-1">
+            <span class="text-rose-700 font-medium">○ Chưa đóng:</span>
+            <span class="font-bold text-rose-700">${formatVND(sumUnpaid)}</span>
+          </div>
         </div>
       </div>
     `;
   }
+  if (utilAnalyticsMode) renderUtilAnalytics();
 
   const sumTextEl = document.getElementById("utilTableSummaryText");
   if (sumTextEl) {
@@ -9416,10 +9559,8 @@ function renderUtilities() {
             ${u.paid ? "✓ Đã đóng" : "Chưa đóng"}
           </button>
         </td>
-        <td class="px-3 py-2 text-center whitespace-nowrap space-x-1.5">
+        <td class="px-3 py-2 text-center whitespace-nowrap">
           <button type="button" onclick="openUtilityModal('${u.id}')" class="text-sky-600 hover:underline text-xs font-semibold">Sửa</button>
-          <button type="button" onclick="openUtilityRecordTxModal('${u.id}')" class="text-teal-700 hover:underline text-xs font-semibold" title="Ghi thành 1 giao dịch vào Lịch sử Thu/Chi">${u.linkedTxId ? "✓ Thu/Chi" : "Ghi Thu/Chi"}</button>
-          <button type="button" onclick="deleteUtilityItem('${u.id}')" class="text-rose-600 hover:underline text-xs font-semibold">Xóa</button>
         </td>
       </tr>
     `;
@@ -9483,7 +9624,9 @@ function openUtilityModal(utilId = null, defaultRoomId = null) {
     document.getElementById("utilExtraFee").value = Number(u.extraFee || 0);
     document.getElementById("utilNote").value = u.note || "";
     document.getElementById("utilPaid").checked = Boolean(u.paid);
+    document.getElementById("utilEditOnlyActions")?.classList.remove("hidden");
   } else {
+    document.getElementById("utilEditOnlyActions")?.classList.add("hidden");
     document.getElementById("utilityModalTitle").textContent = "Ghi Chỉ Số Điện & Nước";
     document.getElementById("utilId").value = "";
     roomSel.value = defaultRoomId || (utilRoomFilter !== "all" ? utilRoomFilter : "room_1");
@@ -9601,6 +9744,21 @@ async function deleteUtilityItem(id) {
   showUndoRedoToast(`Đã xóa kỳ điện nước ${target.roomName || target.roomId} (Ctrl+Z để hoàn tác)`);
 }
 
+function deleteUtilityFromModal() {
+  const id = document.getElementById("utilId").value;
+  if (!id) return;
+  if (!confirm("Xóa kỳ điện nước này?")) return;
+  closeUtilityModal();
+  deleteUtilityItem(id);
+}
+
+function recordTxFromUtilityModal() {
+  const id = document.getElementById("utilId").value;
+  if (!id) return;
+  closeUtilityModal();
+  openUtilityRecordTxModal(id);
+}
+
 function updateUtilRecTxCategories() {
   const flow = document.getElementById("utilRecTxFlow").value;
   const catSel = document.getElementById("utilRecTxCategory");
@@ -9611,6 +9769,25 @@ function updateUtilRecTxCategories() {
     catSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
     if (cats.includes("Gia đình quê")) catSel.value = "Gia đình quê";
     else if (cats.includes("Cơ bản")) catSel.value = "Cơ bản";
+  }
+  updateUtilRecTxSubcategories();
+}
+
+function updateUtilRecTxSubcategories() {
+  const flow = document.getElementById("utilRecTxFlow").value;
+  const catName = document.getElementById("utilRecTxCategory").value;
+  const subSel = document.getElementById("utilRecTxSubcategory");
+  if (!subSel) return;
+  const subs = flow === "income"
+    ? (state.config.incomeSubcategories?.[catName] || [])
+    : (state.config.expenseCategories?.[catName] || []);
+  if (subs.length > 0) {
+    subSel.innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join("") + `<option value="">-- Không có / Chung --</option>`;
+    if (flow === "expense" && subs.includes("Tiền điện")) subSel.value = "Tiền điện";
+    else subSel.value = subs[0];
+  } else {
+    subSel.innerHTML = `<option value="">-- Không có / Chung --</option>`;
+    subSel.value = "";
   }
 }
 
@@ -9648,8 +9825,8 @@ async function confirmUtilityRecordTx(e) {
   const source = document.getElementById("utilRecTxSource").value;
   const catName = document.getElementById("utilRecTxCategory").value;
   const catId = ensureCategoryId(flow, catName);
-  const subName = flow === "expense" && (state.config.expenseCategories?.[catName] || []).includes("Tiền điện") ? "Tiền điện" : "";
-  const subId = subName ? ensureSubcategoryId(catId, subName) : "";
+  const subName = document.getElementById("utilRecTxSubcategory")?.value || "";
+  const subId = subName ? ensureSubcategoryId(catId, subName, flow) : "";
   const roomName = u.roomName || getUtilRoomName(u.roomId);
 
   const txId = uid("tx");
@@ -9681,6 +9858,292 @@ async function confirmUtilityRecordTx(e) {
   await callGasPost({ action: "UPSERT_TX", item: txItem });
   await callGasPost({ action: "UPSERT_UTILITY", item: u });
   showUndoRedoToast("✓ Đã ghi tiền điện nước vào Lịch sử Thu / Chi");
+}
+
+
+// ==================== BIỂU ĐỒ TÙY CHỌN 1 BIẾN (TAB TỔNG QUAN) ====================
+let dashCustomChartSelectedId = "sum_flow:expense";
+
+function openDashCustomChartPicker() {
+  const modal = document.getElementById("dashCustomChartModal");
+  if (!modal) return;
+  renderDashCustomChartPickerList();
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeDashCustomChartPicker() {
+  const modal = document.getElementById("dashCustomChartModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+function renderDashCustomChartPickerList() {
+  const listEl = document.getElementById("dashCustomChartPickerList");
+  if (!listEl) return;
+  const q = (document.getElementById("dashCustomChartSearch")?.value || "").trim().toLowerCase();
+  const items = getAllAvailableMatrixCategories().filter(item => {
+    if (!q) return true;
+    return `${item.groupLabel} ${item.parentCat || ""} ${item.title} ${item.fullLabel}`.toLowerCase().includes(q);
+  });
+  listEl.innerHTML = items.map(item => {
+    const active = item.id === dashCustomChartSelectedId;
+    const escId = escapeJsInlineAttr(item.id);
+    return `
+      <button type="button" onclick="selectDashCustomChartVar('${escId}')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-left transition ${active ? "bg-teal-50 border-teal-500 text-teal-950 font-bold" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"}">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${item.badgeClass}">${item.groupLabel}</span>
+          <span class="truncate">${item.isSubcategory && item.parentCat ? `${item.parentCat} → ${item.title}` : item.title}</span>
+        </span>
+        ${active ? `<span class="text-teal-700 text-xs font-bold">✓</span>` : ""}
+      </button>
+    `;
+  }).join("") || `<p class="text-xs text-slate-400 text-center py-6">Không tìm thấy biến phù hợp.</p>`;
+}
+
+function selectDashCustomChartVar(id) {
+  dashCustomChartSelectedId = id;
+  closeDashCustomChartPicker();
+  renderDashCustomChart();
+}
+
+function renderDashCustomChart() {
+  const wrap = document.getElementById("dashCustomChartWrap");
+  const subEl = document.getElementById("dashCustomChartSubtitle");
+  const canvas = document.getElementById("dashCustomChart");
+  if (!wrap || !canvas || !dashCustomChartSelectedId) return;
+
+  const allItems = getAllAvailableMatrixCategories();
+  const item = allItems.find(i => i.id === dashCustomChartSelectedId);
+  if (!item) return;
+
+  const from = document.getElementById("dashDateFrom")?.value || "";
+  const to = document.getElementById("dashDateTo")?.value || "";
+  const monthKeys = buildMonthKeysList(from, to);
+  const rowDataByMonth = {};
+  monthKeys.forEach(ym => {
+    rowDataByMonth[ym] = { totalIncome: 0, totalExpense: 0, incCat: {}, incSub: {}, expCat: {}, expSub: {}, loanLend: 0, loanBorrow: 0, savDeposit: 0, savWithdraw: 0, savAcct: {} };
+  });
+
+  state.transactions.forEach(t => {
+    if (isNonStatisticalTransaction(t)) return;
+    const iso = normalizeIsoDate(t.date);
+    if (!iso || iso.length < 7 || (from && iso < from) || (to && iso > to)) return;
+    const bucket = rowDataByMonth[iso.slice(0, 7)];
+    if (!bucket) return;
+    const amt = Number(t.amount || 0);
+    const cat = String(t.category || "").trim();
+    const sub = String(t.subcategory || "").trim();
+    if (t.flow === "income") {
+      bucket.totalIncome += amt;
+      bucket.incCat[cat] = (bucket.incCat[cat] || 0) + amt;
+      if (sub) bucket.incSub[`${cat}::${sub}`] = (bucket.incSub[`${cat}::${sub}`] || 0) + amt;
+    } else if (t.flow === "expense") {
+      bucket.totalExpense += amt;
+      bucket.expCat[cat] = (bucket.expCat[cat] || 0) + amt;
+      if (sub) bucket.expSub[`${cat}::${sub}`] = (bucket.expSub[`${cat}::${sub}`] || 0) + amt;
+    }
+  });
+  (state.loans || []).forEach(l => {
+    const iso = normalizeIsoDate(l.date);
+    if (!iso || iso.length < 7 || (from && iso < from) || (to && iso > to)) return;
+    const bucket = rowDataByMonth[iso.slice(0, 7)];
+    if (!bucket) return;
+    const amt = Math.abs(Number(l.amount || 0));
+    if (l.type === "lend") bucket.loanLend += amt;
+    else if (l.type === "borrow") bucket.loanBorrow += amt;
+  });
+  state.savings.forEach(s => {
+    const iso = normalizeIsoDate(s.date);
+    if (!iso || iso.length < 7 || (from && iso < from) || (to && iso > to)) return;
+    const bucket = rowDataByMonth[iso.slice(0, 7)];
+    if (!bucket) return;
+    const amt = Math.abs(Number(s.amount || 0));
+    const acct = String(s.account || "Tiết kiệm cá nhân").trim();
+    if (s.type === "deposit") bucket.savDeposit += amt;
+    else bucket.savWithdraw += amt;
+    bucket.savAcct[acct] = (bucket.savAcct[acct] || 0) + (s.type === "deposit" ? amt : -amt);
+  });
+
+  const labels = monthKeys.map(ym => `${ym.slice(5, 7)}/${ym.slice(0, 4)}`);
+  const values = monthKeys.map(ym => computeMatrixCellValue(item.id, rowDataByMonth[ym]));
+  const chartType = document.getElementById("dashCustomChartType")?.value || "bar";
+
+  if (subEl) subEl.textContent = `Đang vẽ: ${item.fullLabel} (${monthKeys.length} tháng)`;
+  wrap.classList.remove("hidden");
+
+  if (charts.dashCustom) charts.dashCustom.destroy();
+  charts.dashCustom = new Chart(canvas, {
+    type: chartType,
+    data: {
+      labels,
+      datasets: [{
+        label: item.fullLabel,
+        data: values,
+        borderColor: "#0f766e",
+        backgroundColor: chartType === "bar" ? "rgba(15, 118, 110, 0.72)" : "rgba(15, 118, 110, 0.14)",
+        fill: chartType === "line",
+        tension: 0.25,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { tooltip: { callbacks: { label: ctx => formatVND(ctx.raw) } } },
+      scales: { y: { ticks: { callback: v => Math.abs(v) >= 1000000 ? (v / 1000000).toFixed(1) + " tr" : (v / 1000).toFixed(0) + "k" } } }
+    }
+  });
+}
+
+// ==================== BIỂU ĐỒ & BẢNG TÙY CHỌN (TAB ĐIỆN & NƯỚC) ====================
+let utilAnalyticsMode = null; // null | "chart" | "table"
+let utilChartMetricId = "total::all";
+let utilTableMetricIds = ["total::all", "elecAmt::all", "waterAmt::all"];
+
+function getAvailableUtilityMetrics() {
+  const uc = getUtilitiesConfig();
+  const metrics = [
+    { id: "total::all", label: "Tổng tiền (Gộp các phòng)", unit: "vnd", field: "totalAmount", roomId: "all" },
+    { id: "elecAmt::all", label: "Tiền điện (Gộp các phòng)", unit: "vnd", field: "elecTotal", roomId: "all" },
+    { id: "elecQty::all", label: "Số điện kWh (Gộp các phòng)", unit: "kWh", field: "elecUsed", roomId: "all" },
+    { id: "waterAmt::all", label: "Tiền nước (Gộp các phòng)", unit: "vnd", field: "waterTotal", roomId: "all" },
+    { id: "waterQty::all", label: "Số nước m³ (Gộp các phòng)", unit: "m³", field: "waterUsed", roomId: "all" },
+  ];
+  uc.rooms.forEach(r => {
+    metrics.push({ id: `total::${r.id}`, label: `Tổng tiền (${r.name})`, unit: "vnd", field: "totalAmount", roomId: r.id });
+    metrics.push({ id: `elecAmt::${r.id}`, label: `Tiền điện (${r.name})`, unit: "vnd", field: "elecTotal", roomId: r.id });
+    metrics.push({ id: `elecQty::${r.id}`, label: `Số điện kWh (${r.name})`, unit: "kWh", field: "elecUsed", roomId: r.id });
+    metrics.push({ id: `waterAmt::${r.id}`, label: `Tiền nước (${r.name})`, unit: "vnd", field: "waterTotal", roomId: r.id });
+    metrics.push({ id: `waterQty::${r.id}`, label: `Số nước m³ (${r.name})`, unit: "m³", field: "waterUsed", roomId: r.id });
+  });
+  return metrics;
+}
+
+function toggleUtilAnalyticsPanel(mode) {
+  if (utilAnalyticsMode === mode) {
+    closeUtilAnalyticsPanel();
+    return;
+  }
+  utilAnalyticsMode = mode;
+  document.getElementById("utilAnalyticsCard")?.classList.remove("hidden");
+  renderUtilAnalytics();
+}
+
+function closeUtilAnalyticsPanel() {
+  utilAnalyticsMode = null;
+  document.getElementById("utilAnalyticsCard")?.classList.add("hidden");
+}
+
+function selectUtilChartMetric(id) {
+  utilChartMetricId = id;
+  renderUtilAnalytics();
+}
+
+function toggleUtilTableMetric(id, checked) {
+  const set = new Set(utilTableMetricIds);
+  if (checked) set.add(id);
+  else set.delete(id);
+  utilTableMetricIds = Array.from(set);
+  renderUtilAnalytics();
+}
+
+function renderUtilAnalytics() {
+  const card = document.getElementById("utilAnalyticsCard");
+  if (!card || !utilAnalyticsMode) return;
+
+  const metrics = getAvailableUtilityMetrics();
+  const metricMap = new Map(metrics.map(m => [m.id, m]));
+  const pickerEl = document.getElementById("utilAnalyticsPicker");
+  const titleEl = document.getElementById("utilAnalyticsTitle");
+  const chartTypeSel = document.getElementById("utilChartTypeSelect");
+  const chartWrap = document.getElementById("utilChartWrap");
+  const matrixWrap = document.getElementById("utilMatrixWrap");
+
+  const isChart = utilAnalyticsMode === "chart";
+  if (titleEl) titleEl.textContent = isChart ? "Biểu đồ Điện & Nước theo tháng" : "Bảng tổng hợp Điện & Nước theo tháng";
+  if (chartTypeSel) chartTypeSel.classList.toggle("hidden", !isChart);
+  if (chartWrap) chartWrap.classList.toggle("hidden", !isChart);
+  if (matrixWrap) matrixWrap.classList.toggle("hidden", isChart);
+
+  if (pickerEl) {
+    if (isChart) {
+      pickerEl.innerHTML = metrics.map(m => {
+        const active = m.id === utilChartMetricId;
+        return `<button type="button" onclick="selectUtilChartMetric('${m.id}')" class="px-2.5 py-1.5 rounded-lg border text-left transition ${active ? "bg-indigo-600 text-white border-indigo-600 font-semibold" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">${m.label}</button>`;
+      }).join("");
+    } else {
+      const selSet = new Set(utilTableMetricIds);
+      pickerEl.innerHTML = metrics.map(m => `
+        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border cursor-pointer ${selSet.has(m.id) ? "bg-sky-50 border-sky-400 text-sky-900 font-semibold" : "bg-white border-slate-200 text-slate-700"}">
+          <input type="checkbox" ${selSet.has(m.id) ? "checked" : ""} onchange="toggleUtilTableMetric('${m.id}', this.checked)" class="rounded text-sky-700" />
+          <span class="truncate">${m.label}</span>
+        </label>
+      `).join("");
+    }
+  }
+
+  const months = Array.from(new Set((state.utilities || []).map(u => u.month).filter(Boolean))).sort();
+  const calcMetricForMonth = (metric, ym) => {
+    return (state.utilities || []).reduce((sum, u) => {
+      if (u.month !== ym) return sum;
+      if (metric.roomId !== "all" && u.roomId !== metric.roomId) return sum;
+      return sum + Number(u[metric.field] || 0);
+    }, 0);
+  };
+  const fmtMetric = (metric, val) => metric.unit === "vnd" ? formatVND(val) : `${val} ${metric.unit}`;
+
+  if (isChart) {
+    const metric = metricMap.get(utilChartMetricId) || metrics[0];
+    const labels = months.map(ym => `${ym.slice(5, 7)}/${ym.slice(0, 4)}`);
+    const values = months.map(ym => calcMetricForMonth(metric, ym));
+    const chartType = chartTypeSel?.value || "bar";
+    if (charts.utilCustom) charts.utilCustom.destroy();
+    charts.utilCustom = new Chart(document.getElementById("utilCustomChart"), {
+      type: chartType,
+      data: {
+        labels,
+        datasets: [{
+          label: metric.label,
+          data: values,
+          borderColor: "#4f46e5",
+          backgroundColor: chartType === "bar" ? "rgba(79, 70, 229, 0.72)" : "rgba(79, 70, 229, 0.14)",
+          fill: chartType === "line",
+          tension: 0.25,
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { tooltip: { callbacks: { label: ctx => fmtMetric(metric, ctx.raw) } } }
+      }
+    });
+  } else {
+    const activeMetrics = utilTableMetricIds.map(id => metricMap.get(id)).filter(Boolean);
+    const thead = document.getElementById("utilMatrixThead");
+    const tbody = document.getElementById("utilMatrixTbody");
+    const tfoot = document.getElementById("utilMatrixTfoot");
+    if (!activeMetrics.length) {
+      thead.innerHTML = `<tr><th class="px-3 py-2">Tháng</th></tr>`;
+      tbody.innerHTML = `<tr><td class="p-4 text-center text-slate-400">Chọn ít nhất 1 biến để tạo bảng.</td></tr>`;
+      tfoot.innerHTML = "";
+      return;
+    }
+    thead.innerHTML = `<tr><th class="px-3 py-2 bg-slate-100 sticky left-0">Tháng</th>${activeMetrics.map(m => `<th class="px-3 py-2 text-right whitespace-nowrap">${m.label}</th>`).join("")}</tr>`;
+    const totals = activeMetrics.map(() => 0);
+    tbody.innerHTML = months.map(ym => {
+      const mLabel = `${ym.slice(5, 7)}/${ym.slice(0, 4)}`;
+      const tds = activeMetrics.map((m, idx) => {
+        const val = calcMetricForMonth(m, ym);
+        totals[idx] += val;
+        return `<td class="px-3 py-2 text-right whitespace-nowrap ${val === 0 ? "text-slate-300" : "font-semibold text-slate-800"}">${fmtMetric(m, val)}</td>`;
+      }).join("");
+      return `<tr><td class="px-3 py-2 font-bold text-slate-700 bg-white sticky left-0 border-r border-slate-100 whitespace-nowrap">${mLabel}</td>${tds}</tr>`;
+    }).join("") || `<tr><td colspan="${activeMetrics.length + 1}" class="p-4 text-center text-slate-400">Chưa có dữ liệu Điện &amp; Nước.</td></tr>`;
+    tfoot.innerHTML = `<tr><td class="px-3 py-2 bg-teal-50 sticky left-0">Tổng</td>${activeMetrics.map((m, idx) => `<td class="px-3 py-2 text-right whitespace-nowrap">${fmtMetric(m, totals[idx])}</td>`).join("")}</tr>`;
+  }
 }
 
 </script>
