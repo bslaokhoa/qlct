@@ -77,15 +77,19 @@
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 pt-3 pb-6 flex-1">
 
     <!-- ==================== TAB 1: DASHBOARD & BIỂU ĐỒ ==================== -->
-    <section id="tab-dashboard" class="space-y-3">
-      <div class="card p-2.5 space-y-2">
+    <section id="tab-dashboard" class="space-y-4">
+      <div class="card p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5" id="dashQuickRangeGroup">
-            <button type="button" data-range="thisMonth" onclick="setQuickRange('thisMonth')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tháng này</button>
-            <button type="button" data-range="2024" onclick="setQuickRange('2024')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2024</button>
-            <button type="button" data-range="2025" onclick="setQuickRange('2025')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2025</button>
-            <button type="button" data-range="2026" onclick="setQuickRange('2026')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2026</button>
-            <button type="button" data-range="all" onclick="setQuickRange('all')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tất cả (2024–Nay)</button>
+          <div class="w-full space-y-1.5" id="dashQuickRangeGroup">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-range="thisMonth" onclick="setQuickRange('thisMonth')" class="w-full px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition whitespace-nowrap">Tháng này</button>
+              <button type="button" data-range="all" onclick="setQuickRange('all')" class="w-full px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition whitespace-nowrap">Tất cả (2024–Nay)</button>
+            </div>
+            <div id="dashYearsScrollRow" class="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" data-range="2024" onclick="setQuickRange('2024')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2024</button>
+              <button type="button" data-range="2025" onclick="setQuickRange('2025')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2025</button>
+              <button type="button" data-range="2026" onclick="setQuickRange('2026')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2026</button>
+            </div>
           </div>
           <div class="grid grid-cols-2 gap-1.5 w-full">
             <button type="button" onclick="togglePitOnDashboard()" id="btnTogglePitDashboard" aria-pressed="false" title="Bật/tắt chế độ Đã trừ thuế TNCN khỏi thống kê chi tiêu Tổng quan (không ảnh hưởng số dư nguồn tiền)" class="w-full justify-center px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5 transition whitespace-nowrap">
@@ -119,41 +123,41 @@
         </div>
       </div>
 
-      <!-- KPI Cards (siêu gọn, không kéo giãn chiều cao) -->
-      <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-5 gap-1.5 items-start">
-        <div class="card px-2 py-1.5 border-l-[3px] border-l-indigo-600">
-          <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng GD</p>
-          <p class="text-xs sm:text-sm font-bold text-indigo-800 leading-tight truncate" id="kpiTotalTx">0 GD</p>
-          <p class="text-[9px] text-slate-400 leading-tight truncate" id="kpiTotalTxSub">Kỳ chọn: 0 / Toàn bộ: 0</p>
+      <!-- KPI Cards (kích thước vừa vặn, không kéo giãn chiều cao) -->
+      <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-5 gap-2 items-start">
+        <div class="card px-3 py-2.5 border-l-4 border-l-indigo-600">
+          <p class="text-[10px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng GD</p>
+          <p class="text-sm sm:text-base font-bold text-indigo-800 mt-0.5 leading-snug truncate" id="kpiTotalTx">0 GD</p>
+          <p class="text-[10px] text-slate-400 mt-0.5 leading-tight truncate" id="kpiTotalTxSub">Kỳ chọn: 0 / Toàn bộ: 0</p>
         </div>
-        <div class="card px-2 py-1.5 border-l-[3px] border-l-emerald-500">
-          <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng Thu</p>
-          <p class="text-xs sm:text-sm font-bold text-emerald-700 leading-tight truncate" id="kpiIncome">0 ₫</p>
-          <p class="text-[9px] text-slate-400 leading-tight truncate" id="kpiIncomeCount">0 giao dịch</p>
+        <div class="card px-3 py-2.5 border-l-4 border-l-emerald-500">
+          <p class="text-[10px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng Thu</p>
+          <p class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5 leading-snug truncate" id="kpiIncome">0 ₫</p>
+          <p class="text-[10px] text-slate-400 mt-0.5 leading-tight truncate" id="kpiIncomeCount">0 giao dịch</p>
         </div>
-        <div class="card px-2 py-1.5 border-l-[3px] border-l-rose-500">
-          <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng Chi</p>
-          <p class="text-xs sm:text-sm font-bold text-rose-700 leading-tight truncate" id="kpiExpense">0 ₫</p>
-          <p class="text-[9px] text-slate-400 leading-tight truncate" id="kpiExpenseCount">0 giao dịch</p>
+        <div class="card px-3 py-2.5 border-l-4 border-l-rose-500">
+          <p class="text-[10px] font-semibold text-slate-500 uppercase leading-tight truncate">Tổng Chi</p>
+          <p class="text-sm sm:text-base font-bold text-rose-700 mt-0.5 leading-snug truncate" id="kpiExpense">0 ₫</p>
+          <p class="text-[10px] text-slate-400 mt-0.5 leading-tight truncate" id="kpiExpenseCount">0 giao dịch</p>
         </div>
-        <div class="card px-2 py-1.5 border-l-[3px] border-l-sky-500">
-          <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Chênh lệch</p>
-          <p class="text-xs sm:text-sm font-bold text-sky-700 leading-tight truncate" id="kpiNet">0 ₫</p>
-          <p class="text-[9px] text-slate-400 leading-tight truncate" id="kpiRatio">Chi/thu: 0%</p>
+        <div class="card px-3 py-2.5 border-l-4 border-l-sky-500">
+          <p class="text-[10px] font-semibold text-slate-500 uppercase leading-tight truncate">Chênh lệch</p>
+          <p class="text-sm sm:text-base font-bold text-sky-700 mt-0.5 leading-snug truncate" id="kpiNet">0 ₫</p>
+          <p class="text-[10px] text-slate-400 mt-0.5 leading-tight truncate" id="kpiRatio">Chi/thu: 0%</p>
         </div>
 
         <!-- Thẻ Số dư hiện tại theo nguồn tiền + Tùy chọn hiển thị nguồn -->
-        <div class="card px-2 py-1.5 border-l-[3px] border-l-teal-600 relative col-span-2 sm:col-span-1">
+        <div class="card px-3 py-2.5 border-l-4 border-l-teal-600 relative col-span-2 sm:col-span-1">
           <div class="flex items-center justify-between gap-1">
-            <p class="text-[9px] font-semibold text-slate-500 uppercase leading-tight truncate">Số Dư</p>
+            <p class="text-[10px] font-semibold text-slate-500 uppercase leading-tight truncate">Số Dư</p>
             <div class="flex items-center gap-1">
-              <button onclick="openTransferModal()" class="text-[9px] bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-1 py-0.2 rounded font-semibold" title="Hoán đổi tiền giữa các nguồn">⇄ Đổi</button>
-              <button onclick="toggleSourcePicker()" class="text-[9px] bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-1 py-0.2 rounded font-semibold">Nguồn</button>
-              <button onclick="editSourceBalancesModal()" class="text-[9px] text-teal-700 hover:underline font-semibold">Gốc</button>
+              <button onclick="openTransferModal()" class="text-[10px] bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded font-semibold" title="Hoán đổi tiền giữa các nguồn">⇄ Đổi</button>
+              <button onclick="toggleSourcePicker()" class="text-[10px] bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 px-1.5 py-0.5 rounded font-semibold">Nguồn</button>
+              <button onclick="editSourceBalancesModal()" class="text-[10px] text-teal-700 hover:underline font-semibold">Gốc</button>
             </div>
           </div>
-          <p class="text-xs sm:text-sm font-bold text-teal-800 leading-tight truncate" id="kpiTotalSourceBalance">0 ₫</p>
-          <div id="sourceBalancesBreakdown" class="mt-1 space-y-0 text-[10px] leading-snug border-t border-slate-100 pt-1"></div>
+          <p class="text-sm sm:text-base font-bold text-teal-800 mt-0.5 leading-snug truncate" id="kpiTotalSourceBalance">0 ₫</p>
+          <div id="sourceBalancesBreakdown" class="mt-1.5 space-y-0.5 text-[11px] leading-snug border-t border-slate-100 pt-1.5"></div>
 
           <div id="sourcePickerPopover" class="hidden absolute right-3 top-11 z-20 w-60 bg-white border border-slate-300 rounded-xl shadow-xl p-3 space-y-2">
             <div class="flex items-center justify-between border-b pb-1.5">
@@ -275,18 +279,20 @@
     <!-- ==================== TAB 2: LỊCH SỬ THU / CHI ==================== -->
     <section id="tab-history" class="hidden space-y-3">
       <div class="card p-3 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onclick="toggleHistoryFilterDrawer()" id="btnToggleHistoryFilters" class="px-3 py-1.5 text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-lg inline-flex items-center gap-1.5 transition">
-            <span id="chevHistoryFilters">▸</span>
-            <span>Bộ lọc Thu / Chi</span>
-            <span id="histActiveFilterBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-teal-700 text-white font-bold">Đang lọc</span>
-          </button>
-          <div class="flex flex-wrap gap-1" id="histQuickRangeGroup">
-            <button type="button" data-range="all" onclick="setHistoryRange('all')" class="px-2 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tất cả</button>
-            <button type="button" data-range="thisMonth" onclick="setHistoryRange('thisMonth')" class="px-2 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tháng này</button>
-            <button type="button" data-range="2024" onclick="setHistoryRange('2024')" class="px-2 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2024</button>
-            <button type="button" data-range="2025" onclick="setHistoryRange('2025')" class="px-2 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2025</button>
-            <button type="button" data-range="2026" onclick="setHistoryRange('2026')" class="px-2 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2026</button>
+        <div class="space-y-1.5" id="histQuickRangeGroup">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="toggleHistoryFilterDrawer()" id="btnToggleHistoryFilters" class="flex-1 min-w-0 justify-center px-2.5 py-1.5 text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-lg inline-flex items-center gap-1 transition whitespace-nowrap">
+              <span id="chevHistoryFilters">▸</span>
+              <span class="truncate">Bộ lọc Thu / Chi</span>
+              <span id="histActiveFilterBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-teal-700 text-white font-bold">Lọc</span>
+            </button>
+            <button type="button" data-range="thisMonth" onclick="setHistoryRange('thisMonth')" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tháng này</button>
+            <button type="button" data-range="all" onclick="setHistoryRange('all')" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tất cả</button>
+          </div>
+          <div id="histYearsScrollRow" class="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-range="2024" onclick="setHistoryRange('2024')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2024</button>
+            <button type="button" data-range="2025" onclick="setHistoryRange('2025')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2025</button>
+            <button type="button" data-range="2026" onclick="setHistoryRange('2026')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">2026</button>
           </div>
         </div>
 
@@ -427,33 +433,36 @@
     <!-- ==================== TAB 3: SỔ TIẾT KIỆM ==================== -->
     <section id="tab-savings" class="hidden space-y-3">
       <div class="card p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5" id="savQuickRangeGroup">
-            <button type="button" data-range="all" onclick="setSavingsRange('all')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tất cả thời kỳ</button>
-            <button type="button" data-range="2024" onclick="setSavingsRange('2024')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Năm 2024</button>
-            <button type="button" data-range="2025" onclick="setSavingsRange('2025')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Năm 2025</button>
-            <button type="button" data-range="2026" onclick="setSavingsRange('2026')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Năm 2026</button>
-            <button type="button" data-range="thisMonth" onclick="setSavingsRange('thisMonth')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Tháng này</button>
+        <div class="space-y-1.5" id="savQuickRangeGroup">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-range="all" onclick="setSavingsRange('all')" class="w-full px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition whitespace-nowrap">Tất cả thời kỳ</button>
+            <button type="button" onclick="toggleTimeDetailPanel('sav')" id="btnTimeDetail-sav" class="w-full justify-center px-2.5 py-1.5 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span id="chevTimeDetail-sav">▸</span>
+              <span>Chọn tháng</span>
+            </button>
           </div>
-          <button type="button" onclick="toggleTimeDetailPanel('sav')" id="btnTimeDetail-sav" class="px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg inline-flex items-center gap-1.5">
-            <span id="chevTimeDetail-sav">▸</span>
-            <span>Chọn tháng / Từ-đến ngày</span>
-          </button>
+          <div id="savYearsScrollRow" class="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" data-range="2024" onclick="setSavingsRange('2024')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Năm 2024</button>
+            <button type="button" data-range="2025" onclick="setSavingsRange('2025')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Năm 2025</button>
+            <button type="button" data-range="2026" onclick="setSavingsRange('2026')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Năm 2026</button>
+          </div>
         </div>
-        <div id="panelTimeDetail-sav" class="hidden pt-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Chọn tháng</label>
-            <select id="savMonthSelect" onchange="applyMonthDropdown('savings', this.value)" class="w-full border border-teal-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-teal-50/50 text-slate-800 font-medium">
-              <option value="">-- Tất cả tháng --</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Từ ngày</label>
-            <input type="date" id="savDateFrom" onchange="onManualDateRangeChange('savings')" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Đến ngày</label>
-            <input type="date" id="savDateTo" onchange="onManualDateRangeChange('savings')" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
+        <div id="panelTimeDetail-sav" class="hidden pt-2.5 border-t border-slate-100 space-y-2">
+          <input type="hidden" id="savDateFrom" />
+          <input type="hidden" id="savDateTo" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Từ tháng</label>
+              <select id="savMonthFromSelect" onchange="applySavingsMonthRange()" class="w-full border border-teal-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm bg-teal-50/50 text-slate-800 font-medium">
+                <option value="">-- Đầu kỳ --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Đến tháng</label>
+              <select id="savMonthToSelect" onchange="applySavingsMonthRange()" class="w-full border border-teal-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm bg-teal-50/50 text-slate-800 font-medium">
+                <option value="">-- Hiện tại --</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -632,34 +641,17 @@
     <!-- ==================== TAB ĐIỆN & NƯỚC (2 PHÒNG & CÔNG THỨC TỰ LẬP) ==================== -->
     <section id="tab-utilities" class="hidden space-y-4">
       <!-- Thanh điều khiển trên cùng -->
-      <div class="card p-3.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex flex-wrap items-center gap-1.5" id="utilRoomFilterGroup">
-          <button type="button" data-room="all" onclick="setUtilRoomFilter('all')" class="px-3 py-1.5 text-xs font-semibold bg-teal-700 text-white rounded-lg transition">Tất cả (2 phòng)</button>
-          <button type="button" data-room="room_1" onclick="setUtilRoomFilter('room_1')" id="btnUtilFilterRoom1" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Phòng 1</button>
-          <button type="button" data-room="room_2" onclick="setUtilRoomFilter('room_2')" id="btnUtilFilterRoom2" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">Phòng 2</button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="utilMonthFilter" onchange="renderUtilities()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-medium text-slate-700">
-            <option value="">-- Tất cả tháng --</option>
-          </select>
-          <select id="utilStatusFilter" onchange="renderUtilities()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-medium text-slate-700">
-            <option value="all">Tất cả trạng thái</option>
-            <option value="unpaid">Chưa đóng</option>
-            <option value="paid">Đã đóng</option>
-          </select>
-          <button type="button" onclick="toggleUtilAnalyticsPanel('chart')" class="px-3 py-1.5 text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg transition">
-            📊 Tạo biểu đồ
+      <div class="card p-3 space-y-2">
+        <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="utilRoomFilterGroup"></div>
+        <div class="grid grid-cols-3 gap-1.5 w-full">
+          <button type="button" onclick="toggleUtilAnalyticsPanel('chart')" class="w-full justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg inline-flex items-center gap-1 whitespace-nowrap transition">
+            <span>📊</span><span class="truncate">Tạo biểu đồ</span>
           </button>
-          <button type="button" onclick="toggleUtilAnalyticsPanel('table')" class="px-3 py-1.5 text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-lg transition">
-            📋 Tạo bảng
+          <button type="button" onclick="toggleUtilAnalyticsPanel('table')" class="w-full justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-lg inline-flex items-center gap-1 whitespace-nowrap transition">
+            <span>📋</span><span class="truncate">Tạo bảng</span>
           </button>
-          <button type="button" onclick="toggleUtilFormulaPanel()" id="btnToggleUtilFormula" class="px-3 py-1.5 text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg inline-flex items-center gap-1.5 transition">
-            <span id="chevUtilFormula">▾</span>
-            <span>Công thức &amp; Phòng</span>
-          </button>
-          <button type="button" onclick="openUtilityModal()" class="bg-teal-700 hover:bg-teal-600 text-white font-semibold px-3.5 py-1.5 rounded-lg text-xs sm:text-sm shadow">
-            + Ghi Điện / Nước
+          <button type="button" onclick="toggleUtilFormulaPanel()" id="btnToggleUtilFormula" class="w-full justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg inline-flex items-center gap-1 whitespace-nowrap transition">
+            <span id="chevUtilFormula">▾</span><span class="truncate">Công thức &amp; Phòng</span>
           </button>
         </div>
       </div>
@@ -668,21 +660,51 @@
       <div id="utilAnalyticsCard" class="hidden card p-4 space-y-3 border-l-4 border-l-indigo-500">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
           <h2 class="font-bold text-slate-800 text-sm sm:text-base" id="utilAnalyticsTitle">Biểu đồ Điện &amp; Nước theo tháng</h2>
-          <div class="flex items-center gap-2">
-            <select id="utilChartTypeSelect" onchange="renderUtilAnalytics()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-medium">
+          <div class="flex items-center gap-1.5">
+            <select id="utilChartRoomSelect" onchange="renderUtilAnalytics()" class="hidden border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-medium text-slate-700"></select>
+            <select id="utilChartTypeSelect" onchange="renderUtilAnalytics()" class="hidden border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white font-medium text-slate-700">
               <option value="bar">Biểu đồ cột</option>
               <option value="line">Biểu đồ đường</option>
             </select>
             <button type="button" onclick="closeUtilAnalyticsPanel()" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Đóng</button>
           </div>
         </div>
-        <div id="utilAnalyticsPicker" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 max-h-48 overflow-y-auto text-xs"></div>
+
+        <!-- Bộ chọn biến Biểu đồ: 5 nút rõ ràng -->
+        <div id="utilChartMetricButtons" class="hidden flex flex-wrap gap-1.5 text-xs"></div>
+
+        <!-- Bộ chọn Bảng: 3 dropdown gọn 1 hàng -->
+        <div id="utilTableControlsRow" class="hidden grid grid-cols-3 gap-1.5 text-xs">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Phòng</label>
+            <select id="utilTableRoomSelect" onchange="renderUtilAnalytics()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-[11px] sm:text-xs bg-white font-medium text-slate-800"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-amber-700 mb-0.5">Điện</label>
+            <select id="utilTableElecSelect" onchange="renderUtilAnalytics()" class="w-full border border-amber-300 rounded-lg px-2 py-1.5 text-[11px] sm:text-xs bg-amber-50/40 font-medium text-slate-800">
+              <option value="none">Ẩn</option>
+              <option value="amount" selected>Tiền điện</option>
+              <option value="qty">Số điện (kWh)</option>
+              <option value="both">Cả tiền &amp; số</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-sky-700 mb-0.5">Nước</label>
+            <select id="utilTableWaterSelect" onchange="renderUtilAnalytics()" class="w-full border border-sky-300 rounded-lg px-2 py-1.5 text-[11px] sm:text-xs bg-sky-50/40 font-medium text-slate-800">
+              <option value="none">Ẩn</option>
+              <option value="amount" selected>Tiền nước</option>
+              <option value="qty">Số nước (m³)</option>
+              <option value="both">Cả tiền &amp; số</option>
+            </select>
+          </div>
+        </div>
+
         <div id="utilChartWrap" class="hidden h-64 sm:h-72 pt-2 border-t border-slate-100">
           <canvas id="utilCustomChart"></canvas>
         </div>
         <div id="utilMatrixWrap" class="hidden overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-[11px] sm:text-xs text-left border-collapse">
-            <thead class="bg-slate-100 text-slate-700 uppercase text-[10px]" id="utilMatrixThead"></thead>
+            <thead class="bg-slate-100 text-slate-700 text-[10px]" id="utilMatrixThead"></thead>
             <tbody class="divide-y divide-slate-100" id="utilMatrixTbody"></tbody>
             <tfoot class="bg-teal-50 text-slate-900 font-bold border-t-2 border-teal-200" id="utilMatrixTfoot"></tfoot>
           </table>
@@ -4694,6 +4716,40 @@ async function deleteTransaction(id) {
 }
 
 // ==================== 5. SAVINGS & PERIOD FILTER ====================
+function renderDynamicYearScrollRows() {
+  const yearSet = new Set(["2024", "2025", "2026", String(new Date().getFullYear())]);
+  (state.transactions || []).forEach(t => { const y = getTxYear(t); if (/^\d{4}$/.test(y)) yearSet.add(y); });
+  (state.savings || []).forEach(s => { const y = getTxYear(s); if (/^\d{4}$/.test(y)) yearSet.add(y); });
+  const years = Array.from(yearSet).sort();
+
+  const configs = [
+    { id: "dashYearsScrollRow", fn: "setQuickRange", prefix: "" },
+    { id: "histYearsScrollRow", fn: "setHistoryRange", prefix: "" },
+    { id: "savYearsScrollRow", fn: "setSavingsRange", prefix: "Năm " },
+  ];
+  configs.forEach(cfg => {
+    const el = document.getElementById(cfg.id);
+    if (!el) return;
+    el.innerHTML = years.map(y =>
+      `<button type="button" data-range="${y}" onclick="${cfg.fn}('${y}')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">${cfg.prefix}${y}</button>`
+    ).join("");
+  });
+}
+
+function applySavingsMonthRange() {
+  let fromYM = document.getElementById("savMonthFromSelect")?.value || "";
+  let toYM = document.getElementById("savMonthToSelect")?.value || "";
+  if (fromYM && toYM && fromYM > toYM) {
+    const tmp = fromYM; fromYM = toYM; toYM = tmp;
+    document.getElementById("savMonthFromSelect").value = fromYM;
+    document.getElementById("savMonthToSelect").value = toYM;
+  }
+  document.getElementById("savDateFrom").value = fromYM ? getMonthBoundaryDates(fromYM).start : "";
+  document.getElementById("savDateTo").value = toYM ? getMonthBoundaryDates(toYM).end : "";
+  highlightQuickRangeBtn("savings", (!fromYM && !toYM) ? "all" : "");
+  renderSavings();
+}
+
 function setSavingsRange(mode) {
   const now = new Date();
   const y = now.getFullYear();
@@ -4705,7 +4761,7 @@ function setSavingsRange(mode) {
     const b = getMonthBoundaryDates(`${y}-${m}`);
     fromEl.value = b.start;
     toEl.value = b.end;
-  } else if (mode === "2024" || mode === "2025" || mode === "2026") {
+  } else if (/^\d{4}$/.test(mode)) {
     fromEl.value = `${mode}-01-01`;
     toEl.value = `${mode}-12-31`;
   } else {
@@ -5138,7 +5194,7 @@ function setHistoryRange(mode) {
     const b = getMonthBoundaryDates(`${y}-${m}`);
     fromEl.value = b.start;
     toEl.value = b.end;
-  } else if (mode === "2024" || mode === "2025" || mode === "2026") {
+  } else if (/^\d{4}$/.test(mode)) {
     fromEl.value = `${mode}-01-01`;
     toEl.value = `${mode}-12-31`;
   } else {
@@ -7096,7 +7152,8 @@ function populateMonthDropdowns() {
   const configs = [
     { selectId: "dashMonthSelect", fromId: "dashDateFrom", toId: "dashDateTo", defaultPlaceholder: "-- Tất cả / Tùy chỉnh ngày --" },
     { selectId: "histMonthSelect", fromId: "filterFrom", toId: "filterTo", defaultPlaceholder: "-- Tất cả tháng --" },
-    { selectId: "savMonthSelect", fromId: "savDateFrom", toId: "savDateTo", defaultPlaceholder: "-- Tất cả tháng --" },
+    { selectId: "savMonthFromSelect", fromId: "savDateFrom", toId: "savDateTo", defaultPlaceholder: "-- Đầu kỳ --", isFrom: true },
+    { selectId: "savMonthToSelect", fromId: "savDateFrom", toId: "savDateTo", defaultPlaceholder: "-- Hiện tại --", isTo: true },
     { selectId: "loanMonthSelect", fromId: "loanDateFrom", toId: "loanDateTo", defaultPlaceholder: "-- Tất cả tháng --" }
   ];
 
@@ -7149,10 +7206,18 @@ function applyMonthDropdown(scope, ym) {
 }
 
 function syncMonthDropdownWithInputs(scope) {
+  if (scope === "savings") {
+    const fVal = document.getElementById("savDateFrom")?.value || "";
+    const tVal = document.getElementById("savDateTo")?.value || "";
+    const fSel = document.getElementById("savMonthFromSelect");
+    const tSel = document.getElementById("savMonthToSelect");
+    if (fSel) fSel.value = fVal ? fVal.slice(0, 7) : "";
+    if (tSel) tSel.value = tVal ? tVal.slice(0, 7) : "";
+    return;
+  }
   const map = {
     dashboard: { selectId: "dashMonthSelect", fromId: "dashDateFrom", toId: "dashDateTo" },
     history: { selectId: "histMonthSelect", fromId: "filterFrom", toId: "filterTo" },
-    savings: { selectId: "savMonthSelect", fromId: "savDateFrom", toId: "savDateTo" },
     loans: { selectId: "loanMonthSelect", fromId: "loanDateFrom", toId: "loanDateTo" }
   };
   const cfg = map[scope];
@@ -7217,7 +7282,7 @@ function setQuickRange(mode) {
     const b = getMonthBoundaryDates(`${y}-${m}`);
     fromEl.value = b.start;
     toEl.value = b.end;
-  } else if (mode === "2024" || mode === "2025" || mode === "2026") {
+  } else if (/^\d{4}$/.test(mode)) {
     fromEl.value = `${mode}-01-01`;
     toEl.value = `${mode}-12-31`;
   } else {
@@ -8435,7 +8500,7 @@ function renderDashboard() {
   }
   const netEl = document.getElementById("kpiNet");
   netEl.textContent = (net >= 0 ? "+" : "") + formatVND(net);
-  netEl.className = `text-xs sm:text-sm font-bold leading-tight truncate ${net >= 0 ? "text-sky-700" : "text-rose-700"}`;
+  netEl.className = `text-sm sm:text-base font-bold mt-0.5 leading-snug truncate ${net >= 0 ? "text-sky-700" : "text-rose-700"}`;
   document.getElementById("kpiRatio").textContent = `Tỉ lệ chi / thu: ${ratio}%`;
 
   // Render Thẻ Số dư hiện tại theo nguồn tiền được chọn hiển thị
@@ -8666,6 +8731,10 @@ function renderDashboard() {
   });
 
   renderMonthlyMatrix();
+  const customWrap = document.getElementById("dashCustomChartWrap");
+  if (customWrap && !customWrap.classList.contains("hidden")) {
+    renderDashCustomChart();
+  }
 }
 
 // ==================== 12. JSON BACKUP & INITIALIZATION ====================
@@ -8826,6 +8895,7 @@ function refreshAllUI() {
   sanitizeCategoryConfig();
   syncPitToggleUI();
   syncMatrixPickerUI();
+  renderDynamicYearScrollRows();
   populateMonthDropdowns();
   populateHistoryFilters();
   populateLoanFilters();
@@ -9390,37 +9460,20 @@ function setUtilRoomFilter(roomId) {
   renderUtilities();
 }
 
-function populateUtilMonthFilter() {
-  const sel = document.getElementById("utilMonthFilter");
-  if (!sel) return;
-  const prev = sel.value;
-  const months = Array.from(new Set((state.utilities || []).map(u => u.month).filter(Boolean))).sort().reverse();
-  sel.innerHTML = `<option value="">-- Tất cả tháng --</option>` +
-    months.map(ym => {
-      const [y, m] = ym.split("-");
-      return `<option value="${ym}">Tháng ${m}/${y}</option>`;
-    }).join("");
-  if (prev && months.includes(prev)) sel.value = prev;
-}
-
 function renderUtilities() {
   syncUtilConfigInputsFromState();
-  populateUtilMonthFilter();
 
   const uc = getUtilitiesConfig();
   const filterGroup = document.getElementById("utilRoomFilterGroup");
   if (filterGroup) {
     filterGroup.innerHTML = [
-      { id: "all", name: `Tất cả (${uc.rooms.length} phòng)` },
-      ...uc.rooms
+      { id: "all", name: `Tất cả (${uc.rooms.length})` },
+      ...[...uc.rooms].reverse()
     ].map(r => {
       const isSel = utilRoomFilter === r.id;
-      return `<button type="button" data-room="${r.id}" onclick="setUtilRoomFilter('${r.id}')" class="px-3 py-1.5 text-xs rounded-lg transition ${isSel ? "bg-teal-700 text-white font-semibold" : "bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"}">${r.name}</button>`;
+      return `<button type="button" data-room="${r.id}" onclick="setUtilRoomFilter('${r.id}')" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-xs rounded-lg transition ${isSel ? "bg-teal-700 text-white font-semibold" : "bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium"}">${r.name}</button>`;
     }).join("");
   }
-
-  const monthF = document.getElementById("utilMonthFilter")?.value || "";
-  const statusF = document.getElementById("utilStatusFilter")?.value || "all";
 
   const allSorted = [...(state.utilities || [])].sort((a, b) =>
     (b.month || "").localeCompare(a.month || "") || (b.date || "").localeCompare(a.date || "")
@@ -9428,21 +9481,22 @@ function renderUtilities() {
 
   const filtered = allSorted.filter(u => {
     if (utilRoomFilter !== "all" && u.roomId !== utilRoomFilter) return false;
-    if (monthF && u.month !== monthF) return false;
-    if (statusF === "paid" && !u.paid) return false;
-    if (statusF === "unpaid" && u.paid) return false;
     return true;
   });
 
-  // Render động thẻ từng phòng + 1 thẻ tổng hợp
+  // Render động: chọn phòng nào chỉ hiện thẻ phòng đó; chọn Tất cả thì hiện các phòng + ô Tổng hợp cùng kiểu
   const borderPalette = ["border-l-amber-500", "border-l-sky-500", "border-l-indigo-500", "border-l-emerald-500", "border-l-rose-500"];
   const textPalette = ["text-amber-800", "text-sky-800", "text-indigo-800", "text-emerald-800", "text-rose-800"];
-  const roomCardsHtml = uc.rooms.map((r, idx) => {
+  const roomsToShow = utilRoomFilter === "all"
+    ? uc.rooms
+    : uc.rooms.filter(r => r.id === utilRoomFilter);
+
+  const roomCardsHtml = roomsToShow.map((r, idx) => {
     const borderCls = borderPalette[idx % borderPalette.length];
     const accentCls = textPalette[idx % textPalette.length];
-    const roomItems = allSorted.filter(u => u.roomId === r.id && (!monthF || u.month === monthF));
+    const roomItems = allSorted.filter(u => u.roomId === r.id);
     const latest = roomItems[0] || null;
-    const unpaidSum = allSorted.filter(u => u.roomId === r.id && !u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
+    const unpaidSum = roomItems.filter(u => !u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
     if (!latest) {
       return `
         <div class="card p-3.5 border-l-4 ${borderCls} flex flex-col justify-between">
@@ -9484,36 +9538,48 @@ function renderUtilities() {
     `;
   }).join("");
 
-  const sumTotal = filtered.reduce((s, u) => s + Number(u.totalAmount || 0), 0);
-  const sumPaid = filtered.filter(u => u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
-  const sumUnpaid = sumTotal - sumPaid;
-  const sumKwh = filtered.reduce((s, u) => s + Number(u.elecUsed || 0), 0);
-  const sumM3 = filtered.reduce((s, u) => s + Number(u.waterUsed || 0), 0);
-
   const cardsGrid = document.getElementById("utilRoomsCardsGrid");
   if (cardsGrid) {
-    cardsGrid.innerHTML = roomCardsHtml + `
-      <div class="card p-3.5 border-l-4 border-l-teal-600 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-teal-900 text-sm">Tổng hợp (${filtered.length} kỳ)</span>
-          <span class="text-[11px] font-semibold text-slate-500">${sumKwh} kWh • ${sumM3} m³</span>
+    if (utilRoomFilter !== "all") {
+      cardsGrid.className = "grid grid-cols-1 gap-3";
+      cardsGrid.innerHTML = roomCardsHtml;
+    } else {
+      cardsGrid.className = "grid grid-cols-1 md:grid-cols-3 gap-3";
+      const sumTotal = allSorted.reduce((s, u) => s + Number(u.totalAmount || 0), 0);
+      const sumElecAmt = allSorted.reduce((s, u) => s + Number(u.elecTotal || 0), 0);
+      const sumWaterAmt = allSorted.reduce((s, u) => s + Number(u.waterTotal || 0), 0);
+      const sumRoomRent = allSorted.reduce((s, u) => s + Number(u.roomRent || 0), 0);
+      const sumExtraFee = allSorted.reduce((s, u) => s + Number(u.extraFee || 0), 0);
+      const sumKwh = allSorted.reduce((s, u) => s + Number(u.elecUsed || 0), 0);
+      const sumM3 = allSorted.reduce((s, u) => s + Number(u.waterUsed || 0), 0);
+      const sumUnpaid = allSorted.filter(u => !u.paid).reduce((s, u) => s + Number(u.totalAmount || 0), 0);
+
+      cardsGrid.innerHTML = roomCardsHtml + `
+        <div class="card p-3.5 border-l-4 border-l-teal-600 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-teal-900 text-sm">Tổng hợp các phòng</span>
+            <span class="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">${uc.rooms.length} phòng</span>
+          </div>
+          <div class="mt-2 space-y-1 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-600">⚡ Điện (<strong>${sumKwh} kWh</strong>):</span>
+              <span class="font-semibold text-amber-800">${formatVND(sumElecAmt)}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">💧 Nước (<strong>${sumM3} m³</strong>):</span>
+              <span class="font-semibold text-sky-800">${formatVND(sumWaterAmt)}</span>
+            </div>
+            ${sumRoomRent > 0 ? `<div class="flex justify-between"><span class="text-slate-600">Tiền phòng:</span><span class="font-medium text-teal-700">${formatVND(sumRoomRent)}</span></div>` : ""}
+            ${sumExtraFee > 0 ? `<div class="flex justify-between"><span class="text-slate-600">Phí khác:</span><span class="font-medium text-slate-700">${formatVND(sumExtraFee)}</span></div>` : ""}
+            <div class="flex justify-between border-t border-slate-100 pt-1">
+              <span class="font-semibold text-slate-700">Tổng thành tiền:</span>
+              <span class="font-bold text-teal-900">${formatVND(sumTotal)}</span>
+            </div>
+            ${sumUnpaid > 0 ? `<div class="text-[11px] text-rose-600 font-semibold text-right">Còn chưa đóng: ${formatVND(sumUnpaid)}</div>` : `<div class="text-[11px] text-emerald-700 font-medium text-right">✓ Đã đóng đủ</div>`}
+          </div>
         </div>
-        <div class="mt-2 space-y-1 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-600">Tổng thành tiền:</span>
-            <span class="font-bold text-teal-900 text-sm">${formatVND(sumTotal)}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-emerald-700 font-medium">✓ Đã đóng:</span>
-            <span class="font-bold text-emerald-700">${formatVND(sumPaid)}</span>
-          </div>
-          <div class="flex justify-between border-t border-slate-100 pt-1">
-            <span class="text-rose-700 font-medium">○ Chưa đóng:</span>
-            <span class="font-bold text-rose-700">${formatVND(sumUnpaid)}</span>
-          </div>
-        </div>
-      </div>
-    `;
+      `;
+    }
   }
   if (utilAnalyticsMode) renderUtilAnalytics();
 
@@ -9999,27 +10065,15 @@ function renderDashCustomChart() {
 
 // ==================== BIỂU ĐỒ & BẢNG TÙY CHỌN (TAB ĐIỆN & NƯỚC) ====================
 let utilAnalyticsMode = null; // null | "chart" | "table"
-let utilChartMetricId = "total::all";
-let utilTableMetricIds = ["total::all", "elecAmt::all", "waterAmt::all"];
+let utilChartMetricKind = "total"; // total | elecAmt | waterAmt | elecQty | waterQty
 
-function getAvailableUtilityMetrics() {
-  const uc = getUtilitiesConfig();
-  const metrics = [
-    { id: "total::all", label: "Tổng tiền (Gộp các phòng)", unit: "vnd", field: "totalAmount", roomId: "all" },
-    { id: "elecAmt::all", label: "Tiền điện (Gộp các phòng)", unit: "vnd", field: "elecTotal", roomId: "all" },
-    { id: "elecQty::all", label: "Số điện kWh (Gộp các phòng)", unit: "kWh", field: "elecUsed", roomId: "all" },
-    { id: "waterAmt::all", label: "Tiền nước (Gộp các phòng)", unit: "vnd", field: "waterTotal", roomId: "all" },
-    { id: "waterQty::all", label: "Số nước m³ (Gộp các phòng)", unit: "m³", field: "waterUsed", roomId: "all" },
-  ];
-  uc.rooms.forEach(r => {
-    metrics.push({ id: `total::${r.id}`, label: `Tổng tiền (${r.name})`, unit: "vnd", field: "totalAmount", roomId: r.id });
-    metrics.push({ id: `elecAmt::${r.id}`, label: `Tiền điện (${r.name})`, unit: "vnd", field: "elecTotal", roomId: r.id });
-    metrics.push({ id: `elecQty::${r.id}`, label: `Số điện kWh (${r.name})`, unit: "kWh", field: "elecUsed", roomId: r.id });
-    metrics.push({ id: `waterAmt::${r.id}`, label: `Tiền nước (${r.name})`, unit: "vnd", field: "waterTotal", roomId: r.id });
-    metrics.push({ id: `waterQty::${r.id}`, label: `Số nước m³ (${r.name})`, unit: "m³", field: "waterUsed", roomId: r.id });
-  });
-  return metrics;
-}
+const UTIL_CHART_METRICS = [
+  { key: "total", label: "Tổng tiền", unit: "vnd", field: "totalAmount", color: "#0f766e" },
+  { key: "elecAmt", label: "Tiền điện", unit: "vnd", field: "elecTotal", color: "#d97706" },
+  { key: "waterAmt", label: "Tiền nước", unit: "vnd", field: "waterTotal", color: "#0284c7" },
+  { key: "elecQty", label: "Số điện (kWh)", unit: "kWh", field: "elecUsed", color: "#b45309" },
+  { key: "waterQty", label: "Số nước (m³)", unit: "m³", field: "waterUsed", color: "#0369a1" },
+];
 
 function toggleUtilAnalyticsPanel(mode) {
   if (utilAnalyticsMode === mode) {
@@ -10036,16 +10090,8 @@ function closeUtilAnalyticsPanel() {
   document.getElementById("utilAnalyticsCard")?.classList.add("hidden");
 }
 
-function selectUtilChartMetric(id) {
-  utilChartMetricId = id;
-  renderUtilAnalytics();
-}
-
-function toggleUtilTableMetric(id, checked) {
-  const set = new Set(utilTableMetricIds);
-  if (checked) set.add(id);
-  else set.delete(id);
-  utilTableMetricIds = Array.from(set);
+function selectUtilChartMetricKind(key) {
+  utilChartMetricKind = key;
   renderUtilAnalytics();
 }
 
@@ -10053,51 +10099,61 @@ function renderUtilAnalytics() {
   const card = document.getElementById("utilAnalyticsCard");
   if (!card || !utilAnalyticsMode) return;
 
-  const metrics = getAvailableUtilityMetrics();
-  const metricMap = new Map(metrics.map(m => [m.id, m]));
-  const pickerEl = document.getElementById("utilAnalyticsPicker");
+  const uc = getUtilitiesConfig();
+  const isChart = utilAnalyticsMode === "chart";
   const titleEl = document.getElementById("utilAnalyticsTitle");
+  const chartRoomSel = document.getElementById("utilChartRoomSelect");
   const chartTypeSel = document.getElementById("utilChartTypeSelect");
+  const chartBtns = document.getElementById("utilChartMetricButtons");
+  const tableControls = document.getElementById("utilTableControlsRow");
+  const tableRoomSel = document.getElementById("utilTableRoomSelect");
   const chartWrap = document.getElementById("utilChartWrap");
   const matrixWrap = document.getElementById("utilMatrixWrap");
 
-  const isChart = utilAnalyticsMode === "chart";
-  if (titleEl) titleEl.textContent = isChart ? "Biểu đồ Điện & Nước theo tháng" : "Bảng tổng hợp Điện & Nước theo tháng";
-  if (chartTypeSel) chartTypeSel.classList.toggle("hidden", !isChart);
-  if (chartWrap) chartWrap.classList.toggle("hidden", !isChart);
-  if (matrixWrap) matrixWrap.classList.toggle("hidden", isChart);
+  if (titleEl) titleEl.textContent = isChart ? "Biểu đồ Điện & Nước theo tháng" : "Bảng Điện & Nước theo tháng";
+  chartRoomSel?.classList.toggle("hidden", !isChart);
+  chartTypeSel?.classList.toggle("hidden", !isChart);
+  chartBtns?.classList.toggle("hidden", !isChart);
+  tableControls?.classList.toggle("hidden", isChart);
+  chartWrap?.classList.toggle("hidden", !isChart);
+  matrixWrap?.classList.toggle("hidden", isChart);
 
-  if (pickerEl) {
-    if (isChart) {
-      pickerEl.innerHTML = metrics.map(m => {
-        const active = m.id === utilChartMetricId;
-        return `<button type="button" onclick="selectUtilChartMetric('${m.id}')" class="px-2.5 py-1.5 rounded-lg border text-left transition ${active ? "bg-indigo-600 text-white border-indigo-600 font-semibold" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">${m.label}</button>`;
-      }).join("");
-    } else {
-      const selSet = new Set(utilTableMetricIds);
-      pickerEl.innerHTML = metrics.map(m => `
-        <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border cursor-pointer ${selSet.has(m.id) ? "bg-sky-50 border-sky-400 text-sky-900 font-semibold" : "bg-white border-slate-200 text-slate-700"}">
-          <input type="checkbox" ${selSet.has(m.id) ? "checked" : ""} onchange="toggleUtilTableMetric('${m.id}', this.checked)" class="rounded text-sky-700" />
-          <span class="truncate">${m.label}</span>
-        </label>
-      `).join("");
-    }
+  // Populate room dropdowns preserving current selection
+  if (chartRoomSel) {
+    const prev = chartRoomSel.value || "all";
+    chartRoomSel.innerHTML = `<option value="all">Tất cả phòng</option>` +
+      uc.rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join("");
+    if (prev === "all" || uc.rooms.some(r => r.id === prev)) chartRoomSel.value = prev;
+  }
+  if (tableRoomSel) {
+    const prev = tableRoomSel.value || "split";
+    tableRoomSel.innerHTML =
+      `<option value="all">Gộp các phòng</option>` +
+      `<option value="split">Tách từng phòng</option>` +
+      uc.rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join("");
+    if (prev === "all" || prev === "split" || uc.rooms.some(r => r.id === prev)) tableRoomSel.value = prev;
   }
 
   const months = Array.from(new Set((state.utilities || []).map(u => u.month).filter(Boolean))).sort();
-  const calcMetricForMonth = (metric, ym) => {
-    return (state.utilities || []).reduce((sum, u) => {
-      if (u.month !== ym) return sum;
-      if (metric.roomId !== "all" && u.roomId !== metric.roomId) return sum;
-      return sum + Number(u[metric.field] || 0);
-    }, 0);
-  };
-  const fmtMetric = (metric, val) => metric.unit === "vnd" ? formatVND(val) : `${val} ${metric.unit}`;
+  const calcFor = (roomId, field, ym) => (state.utilities || []).reduce((sum, u) => {
+    if (u.month !== ym) return sum;
+    if (roomId !== "all" && u.roomId !== roomId) return sum;
+    return sum + Number(u[field] || 0);
+  }, 0);
+  const fmtUnit = (unit, val) => unit === "vnd" ? formatVND(val) : `${val} ${unit}`;
 
   if (isChart) {
-    const metric = metricMap.get(utilChartMetricId) || metrics[0];
+    if (chartBtns) {
+      chartBtns.innerHTML = UTIL_CHART_METRICS.map(m => {
+        const active = m.key === utilChartMetricKind;
+        return `<button type="button" onclick="selectUtilChartMetricKind('${m.key}')" class="px-3 py-1.5 rounded-lg border font-semibold transition ${active ? "bg-indigo-600 text-white border-indigo-600 shadow-xs" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">${m.label}</button>`;
+      }).join("");
+    }
+    const metric = UTIL_CHART_METRICS.find(m => m.key === utilChartMetricKind) || UTIL_CHART_METRICS[0];
+    const roomId = chartRoomSel?.value || "all";
+    const roomLabel = roomId === "all" ? "Tất cả phòng" : getUtilRoomName(roomId);
     const labels = months.map(ym => `${ym.slice(5, 7)}/${ym.slice(0, 4)}`);
-    const values = months.map(ym => calcMetricForMonth(metric, ym));
+    const values = months.map(ym => calcFor(roomId, metric.field, ym));
     const chartType = chartTypeSel?.value || "bar";
     if (charts.utilCustom) charts.utilCustom.destroy();
     charts.utilCustom = new Chart(document.getElementById("utilCustomChart"), {
@@ -10105,10 +10161,10 @@ function renderUtilAnalytics() {
       data: {
         labels,
         datasets: [{
-          label: metric.label,
+          label: `${metric.label} (${roomLabel})`,
           data: values,
-          borderColor: "#4f46e5",
-          backgroundColor: chartType === "bar" ? "rgba(79, 70, 229, 0.72)" : "rgba(79, 70, 229, 0.14)",
+          borderColor: metric.color,
+          backgroundColor: chartType === "bar" ? metric.color + "cc" : metric.color + "22",
           fill: chartType === "line",
           tension: 0.25,
           borderRadius: 4
@@ -10117,32 +10173,68 @@ function renderUtilAnalytics() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { tooltip: { callbacks: { label: ctx => fmtMetric(metric, ctx.raw) } } }
+        plugins: { tooltip: { callbacks: { label: ctx => fmtUnit(metric.unit, ctx.raw) } } }
       }
     });
   } else {
-    const activeMetrics = utilTableMetricIds.map(id => metricMap.get(id)).filter(Boolean);
+    const roomScope = tableRoomSel?.value || "split";
+    const elecMode = document.getElementById("utilTableElecSelect")?.value || "amount";
+    const waterMode = document.getElementById("utilTableWaterSelect")?.value || "amount";
+    const targetRooms = roomScope === "all"
+      ? [{ id: "all", name: "Tổng" }]
+      : roomScope === "split"
+        ? uc.rooms
+        : uc.rooms.filter(r => r.id === roomScope);
+
+    const cols = [];
+    targetRooms.forEach(r => {
+      if (elecMode === "amount" || elecMode === "both") {
+        cols.push({ roomId: r.id, tag: r.name, label: "Tiền điện", field: "elecTotal", unit: "vnd", cls: "text-amber-800", badge: "bg-amber-100 text-amber-900" });
+      }
+      if (elecMode === "qty" || elecMode === "both") {
+        cols.push({ roomId: r.id, tag: r.name, label: "kWh", field: "elecUsed", unit: "kWh", cls: "text-amber-700", badge: "bg-amber-50 text-amber-800" });
+      }
+      if (waterMode === "amount" || waterMode === "both") {
+        cols.push({ roomId: r.id, tag: r.name, label: "Tiền nước", field: "waterTotal", unit: "vnd", cls: "text-sky-800", badge: "bg-sky-100 text-sky-900" });
+      }
+      if (waterMode === "qty" || waterMode === "both") {
+        cols.push({ roomId: r.id, tag: r.name, label: "m³", field: "waterUsed", unit: "m³", cls: "text-sky-700", badge: "bg-sky-50 text-sky-800" });
+      }
+    });
+
     const thead = document.getElementById("utilMatrixThead");
     const tbody = document.getElementById("utilMatrixTbody");
     const tfoot = document.getElementById("utilMatrixTfoot");
-    if (!activeMetrics.length) {
-      thead.innerHTML = `<tr><th class="px-3 py-2">Tháng</th></tr>`;
-      tbody.innerHTML = `<tr><td class="p-4 text-center text-slate-400">Chọn ít nhất 1 biến để tạo bảng.</td></tr>`;
+    if (!cols.length) {
+      thead.innerHTML = `<tr><th class="px-2 py-2">Tháng</th></tr>`;
+      tbody.innerHTML = `<tr><td class="p-4 text-center text-slate-400">Hãy chọn hiển thị Điện hoặc Nước để tạo bảng.</td></tr>`;
       tfoot.innerHTML = "";
       return;
     }
-    thead.innerHTML = `<tr><th class="px-3 py-2 bg-slate-100 sticky left-0">Tháng</th>${activeMetrics.map(m => `<th class="px-3 py-2 text-right whitespace-nowrap">${m.label}</th>`).join("")}</tr>`;
-    const totals = activeMetrics.map(() => 0);
+    thead.innerHTML = `
+      <tr>
+        <th class="px-2 py-2 bg-slate-100 sticky left-0 border-r border-slate-200 align-bottom whitespace-nowrap">Tháng</th>
+        ${cols.map(c => `
+          <th class="px-1.5 sm:px-2.5 py-2 text-right align-bottom border-r border-slate-200/70 whitespace-nowrap">
+            <div class="flex flex-col items-end gap-0.5 leading-tight">
+              <span class="px-1 py-0.5 rounded text-[9px] font-semibold leading-none ${c.badge}">${c.tag}</span>
+              <span class="font-bold text-slate-800 text-[10px] sm:text-[11px]">${c.label}</span>
+            </div>
+          </th>
+        `).join("")}
+      </tr>
+    `;
+    const totals = cols.map(() => 0);
     tbody.innerHTML = months.map(ym => {
       const mLabel = `${ym.slice(5, 7)}/${ym.slice(0, 4)}`;
-      const tds = activeMetrics.map((m, idx) => {
-        const val = calcMetricForMonth(m, ym);
+      const tds = cols.map((c, idx) => {
+        const val = calcFor(c.roomId, c.field, ym);
         totals[idx] += val;
-        return `<td class="px-3 py-2 text-right whitespace-nowrap ${val === 0 ? "text-slate-300" : "font-semibold text-slate-800"}">${fmtMetric(m, val)}</td>`;
+        return `<td class="px-1.5 sm:px-2.5 py-2 text-right whitespace-nowrap border-r border-slate-100 ${val === 0 ? "text-slate-300" : "font-semibold " + c.cls}">${val === 0 ? "0" : fmtUnit(c.unit, val)}</td>`;
       }).join("");
-      return `<tr><td class="px-3 py-2 font-bold text-slate-700 bg-white sticky left-0 border-r border-slate-100 whitespace-nowrap">${mLabel}</td>${tds}</tr>`;
-    }).join("") || `<tr><td colspan="${activeMetrics.length + 1}" class="p-4 text-center text-slate-400">Chưa có dữ liệu Điện &amp; Nước.</td></tr>`;
-    tfoot.innerHTML = `<tr><td class="px-3 py-2 bg-teal-50 sticky left-0">Tổng</td>${activeMetrics.map((m, idx) => `<td class="px-3 py-2 text-right whitespace-nowrap">${fmtMetric(m, totals[idx])}</td>`).join("")}</tr>`;
+      return `<tr><td class="px-2 py-2 font-bold text-slate-700 bg-white sticky left-0 border-r border-slate-200 whitespace-nowrap">${mLabel}</td>${tds}</tr>`;
+    }).join("") || `<tr><td colspan="${cols.length + 1}" class="p-4 text-center text-slate-400">Chưa có dữ liệu Điện &amp; Nước.</td></tr>`;
+    tfoot.innerHTML = `<tr><td class="px-2 py-2 bg-teal-50 sticky left-0 border-r border-teal-200">Tổng</td>${cols.map((c, idx) => `<td class="px-1.5 sm:px-2.5 py-2 text-right whitespace-nowrap border-r border-teal-100 ${c.cls}">${fmtUnit(c.unit, totals[idx])}</td>`).join("")}</tr>`;
   }
 }
 
