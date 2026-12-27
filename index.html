@@ -199,13 +199,9 @@
       </div>
 
       <!-- Bảng Ma trận Tháng x Tối đa 10 Danh mục Tùy Chọn (Thu, Chi, Mượn, Tiết kiệm) -->
-      <div class="card p-5 space-y-4" id="monthlyMatrixSection">
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="font-bold text-slate-800 text-base">Bảng Tổng Hợp Theo Tháng (01.2024 – Nay) — Chọn Tối Đa 10 Đề Mục</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Cột dọc bên trái là các tháng (<span class="font-semibold">01.2024, 02.2024...</span>). Tick chọn tối đa <span class="font-semibold text-teal-800">10 danh mục</span> từ Thu, Chi, Mượn/Vay, Tiết kiệm để làm tiêu đề hàng ngang.</p>
-          </div>
-
+      <div class="card p-4 space-y-3" id="monthlyMatrixSection">
+        <div class="border-b border-slate-100 pb-2">
+          <h2 class="font-bold text-slate-800 text-sm sm:text-base">Bảng tổng hợp (01.2024 – Nay)</h2>
         </div>
 
         <!-- Bộ chọn danh mục: 2 nút chung 1 dòng, mở cái này đóng cái kia -->
@@ -230,8 +226,9 @@
           </div>
         </div>
 
-        <!-- Bảng dữ liệu Tháng (cột dọc) x Đề mục được chọn (hàng ngang, tối đa 10) -->
-        <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-[540px] overflow-y-auto">
+        <!-- Bảng dữ liệu Tháng (cột dọc) x Đề mục được chọn (hàng ngang, tối đa 10) — nhấn giữ để mở full màn hình -->
+        <div id="monthlyMatrixTableWrap" class="overflow-x-auto border border-slate-200 rounded-xl max-h-[540px] overflow-y-auto relative">
+          <button type="button" id="btnExitMatrixFullscreen" onclick="toggleMatrixFullscreen(false)" class="hidden fixed top-3 right-3 z-[60] bg-slate-900/90 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-lg border border-white/20">× Thoát toàn màn hình</button>
           <table class="w-full text-[11px] sm:text-xs text-left border-collapse">
             <thead class="bg-slate-100 text-slate-700 uppercase text-[10px] sm:text-[11px] sticky top-0 z-20 shadow-sm" id="monthlyMatrixThead"></thead>
             <tbody id="monthlyMatrixTbody" class="divide-y divide-slate-100"></tbody>
@@ -260,18 +257,23 @@
             <h2 class="font-bold text-slate-800 text-sm sm:text-base">Biểu đồ tùy chọn theo tháng</h2>
             <p class="text-[11px] text-slate-500" id="dashCustomChartSubtitle">Chọn 1 biến để vẽ biểu đồ theo kỳ đang lọc</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
             <select id="dashCustomChartType" onchange="renderDashCustomChart()" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white font-medium text-slate-700">
               <option value="bar">Biểu đồ cột</option>
               <option value="line">Biểu đồ đường</option>
             </select>
-            <button type="button" onclick="openDashCustomChartPicker()" class="bg-teal-700 hover:bg-teal-600 text-white font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm shadow-xs">
-              📊 Tạo biểu đồ
+            <button type="button" onclick="openDashCustomChartPicker()" class="bg-teal-700 hover:bg-teal-600 text-white font-semibold px-3 py-1.5 rounded-lg text-xs sm:text-sm shadow-xs whitespace-nowrap">
+              Tạo biểu đồ
+            </button>
+            <button type="button" id="btnCloseDashCustomChart" onclick="closeDashCustomChart()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 whitespace-nowrap">
+              Đóng
             </button>
           </div>
         </div>
-        <div id="dashCustomChartWrap" class="hidden h-64 sm:h-72 pt-2 border-t border-slate-100">
-          <canvas id="dashCustomChart"></canvas>
+        <div id="dashCustomChartWrap" class="hidden pt-2 border-t border-slate-100 overflow-x-auto no-scrollbar">
+          <div id="dashCustomChartInner" class="h-64 sm:h-72 relative min-w-full">
+            <canvas id="dashCustomChart"></canvas>
+          </div>
         </div>
       </div>
     </section>
@@ -643,15 +645,15 @@
       <!-- Thanh điều khiển trên cùng -->
       <div class="card p-3 space-y-2">
         <div class="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="utilRoomFilterGroup"></div>
-        <div class="grid grid-cols-3 gap-1.5 w-full">
-          <button type="button" onclick="toggleUtilAnalyticsPanel('chart')" class="w-full justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg inline-flex items-center gap-1 whitespace-nowrap transition">
-            <span>📊</span><span class="truncate">Tạo biểu đồ</span>
+        <div class="flex items-center gap-1.5 w-full">
+          <button type="button" onclick="toggleUtilAnalyticsPanel('chart')" class="flex-1 justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 rounded-lg inline-flex items-center whitespace-nowrap transition">
+            Tạo biểu đồ
           </button>
-          <button type="button" onclick="toggleUtilAnalyticsPanel('table')" class="w-full justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-lg inline-flex items-center gap-1 whitespace-nowrap transition">
-            <span>📋</span><span class="truncate">Tạo bảng</span>
+          <button type="button" onclick="toggleUtilAnalyticsPanel('table')" class="flex-1 justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-lg inline-flex items-center whitespace-nowrap transition">
+            Tạo bảng
           </button>
-          <button type="button" onclick="toggleUtilFormulaPanel()" id="btnToggleUtilFormula" class="w-full justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg inline-flex items-center gap-1 whitespace-nowrap transition">
-            <span id="chevUtilFormula">▾</span><span class="truncate">Công thức &amp; Phòng</span>
+          <button type="button" onclick="toggleUtilFormulaPanel()" id="btnToggleUtilFormula" class="flex-[1.55] justify-center px-2 py-1.5 text-[11px] sm:text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg inline-flex items-center gap-1 whitespace-nowrap transition">
+            <span id="chevUtilFormula">▾</span><span>Công thức &amp; Phòng</span>
           </button>
         </div>
       </div>
@@ -719,7 +721,6 @@
             <p class="text-[11px] sm:text-xs text-slate-500">Thêm/sửa tên phòng và tự lập công thức tính tiền điện, tiền nước, tiền phòng, phí khác.</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="applyUtilFormulaPreset('standard')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Mẫu chuẩn đồng hồ</button>
             <button type="button" onclick="applyUtilFormulaPreset('fixedWater')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Mẫu nước khoán 100k</button>
           </div>
         </div>
@@ -733,6 +734,11 @@
             </div>
           </div>
           <div id="utilRoomsManagerList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="bg-amber-50/60 border border-amber-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <label for="utilFormulaRoomSelect" class="text-[11px] font-bold text-amber-900">Áp dụng đơn giá &amp; công thức cho:</label>
+          <select id="utilFormulaRoomSelect" onchange="onUtilFormulaRoomSelectChange()" class="border border-amber-300 bg-white rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-800 min-w-[190px]"></select>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -9137,6 +9143,39 @@ function getUtilRoomName(roomId) {
   return found ? found.name : roomId;
 }
 
+function getRoomEffectiveUtilityConfig(roomId = null) {
+  const uc = getUtilitiesConfig();
+  const room = roomId ? uc.rooms.find(r => r.id === roomId) : null;
+  return {
+    elecFormula: (room && room.elecFormula) ? room.elecFormula : (uc.elecFormula || "(elecNew - elecOld) * elecPrice"),
+    waterFormula: (room && room.waterFormula) ? room.waterFormula : (uc.waterFormula || "(waterNew - waterOld) * waterPrice"),
+    totalFormula: (room && room.totalFormula) ? room.totalFormula : (uc.totalFormula || "roomRent + elecTotal + waterTotal + extraFee"),
+    defaultElecPrice: (room && room.defaultElecPrice !== undefined && room.defaultElecPrice !== null) ? Number(room.defaultElecPrice) : Number(uc.defaultElecPrice ?? 3500),
+    defaultWaterPrice: (room && room.defaultWaterPrice !== undefined && room.defaultWaterPrice !== null) ? Number(room.defaultWaterPrice) : Number(uc.defaultWaterPrice ?? 15000),
+    defaultRoomRent: (room && room.defaultRoomRent !== undefined && room.defaultRoomRent !== null) ? Number(room.defaultRoomRent) : Number(uc.defaultRoomRent ?? 0),
+    defaultExtraFee: (room && room.defaultExtraFee !== undefined && room.defaultExtraFee !== null) ? Number(room.defaultExtraFee) : Number(uc.defaultExtraFee ?? 0),
+  };
+}
+
+function populateUtilFormulaRoomSelect() {
+  const sel = document.getElementById("utilFormulaRoomSelect");
+  if (!sel) return;
+  const uc = getUtilitiesConfig();
+  const prev = sel.value || "__default__";
+  sel.innerHTML =
+    `<option value="__default__">Mặc định (chung mọi phòng)</option>` +
+    uc.rooms.map(r => {
+      const hasCustom = Boolean(r.elecFormula || r.waterFormula || r.totalFormula || r.defaultElecPrice !== undefined || r.defaultWaterPrice !== undefined || r.defaultRoomRent !== undefined || r.defaultExtraFee !== undefined);
+      return `<option value="${r.id}">${r.name}${hasCustom ? " (riêng)" : ""}</option>`;
+    }).join("");
+  if (prev === "__default__" || uc.rooms.some(r => r.id === prev)) sel.value = prev;
+  else sel.value = "__default__";
+}
+
+function onUtilFormulaRoomSelectChange() {
+  syncUtilConfigInputsFromState(true);
+}
+
 function renderUtilRoomsManager() {
   const listEl = document.getElementById("utilRoomsManagerList");
   if (!listEl) return;
@@ -9239,24 +9278,24 @@ function evaluateUtilityFormulaExpr(formulaStr, vars) {
   }
 }
 
-function computeUtilityAmounts(rawInputs, customFormulas = null) {
-  const uc = getUtilitiesConfig();
+function computeUtilityAmounts(rawInputs, customFormulas = null, roomId = null) {
+  const eff = getRoomEffectiveUtilityConfig(roomId || rawInputs.roomId || null);
   const elecOld = Number(rawInputs.elecOld || 0);
   const elecNew = rawInputs.elecNew === "" || rawInputs.elecNew === null || rawInputs.elecNew === undefined ? elecOld : Number(rawInputs.elecNew || 0);
   const elecUsed = Math.max(0, elecNew - elecOld);
-  const elecPrice = Number(rawInputs.elecPrice ?? uc.defaultElecPrice ?? 3500);
+  const elecPrice = Number(rawInputs.elecPrice ?? eff.defaultElecPrice ?? 3500);
 
   const waterOld = Number(rawInputs.waterOld || 0);
   const waterNew = rawInputs.waterNew === "" || rawInputs.waterNew === null || rawInputs.waterNew === undefined ? waterOld : Number(rawInputs.waterNew || 0);
   const waterUsed = Math.max(0, waterNew - waterOld);
-  const waterPrice = Number(rawInputs.waterPrice ?? uc.defaultWaterPrice ?? 15000);
+  const waterPrice = Number(rawInputs.waterPrice ?? eff.defaultWaterPrice ?? 15000);
 
   const roomRent = Number(rawInputs.roomRent || 0);
   const extraFee = Number(rawInputs.extraFee || 0);
 
-  const elecF = customFormulas?.elecFormula ?? uc.elecFormula ?? "(elecNew - elecOld) * elecPrice";
-  const waterF = customFormulas?.waterFormula ?? uc.waterFormula ?? "(waterNew - waterOld) * waterPrice";
-  const totalF = customFormulas?.totalFormula ?? uc.totalFormula ?? "roomRent + elecTotal + waterTotal + extraFee";
+  const elecF = customFormulas?.elecFormula ?? eff.elecFormula ?? "(elecNew - elecOld) * elecPrice";
+  const waterF = customFormulas?.waterFormula ?? eff.waterFormula ?? "(waterNew - waterOld) * waterPrice";
+  const totalF = customFormulas?.totalFormula ?? eff.totalFormula ?? "roomRent + elecTotal + waterTotal + extraFee";
 
   const baseVars = {
     elecOld, elecNew, elecUsed, elecPrice, elecTotal: 0,
@@ -9325,10 +9364,15 @@ function applyUtilFormulaPreset(preset) {
   previewUtilFormulaConfig();
 }
 
-function syncUtilConfigInputsFromState() {
-  const uc = getUtilitiesConfig();
+function syncUtilConfigInputsFromState(forceReload = false) {
   const isEditingRoom = document.activeElement && document.activeElement.hasAttribute("data-util-room-input");
-  if (!isEditingRoom) renderUtilRoomsManager();
+  if (!isEditingRoom) {
+    renderUtilRoomsManager();
+    populateUtilFormulaRoomSelect();
+  }
+  const targetRoomId = document.getElementById("utilFormulaRoomSelect")?.value || "__default__";
+  const eff = getRoomEffectiveUtilityConfig(targetRoomId === "__default__" ? null : targetRoomId);
+
   const ep = document.getElementById("utilDefaultElecPriceInput");
   const wp = document.getElementById("utilDefaultWaterPriceInput");
   const rr = document.getElementById("utilDefaultRoomRentInput");
@@ -9336,13 +9380,14 @@ function syncUtilConfigInputsFromState() {
   const ef = document.getElementById("utilElecFormulaInput");
   const wf = document.getElementById("utilWaterFormulaInput");
   const tf = document.getElementById("utilTotalFormulaInput");
-  if (ep && document.activeElement !== ep) ep.value = Number(uc.defaultElecPrice ?? 3500);
-  if (wp && document.activeElement !== wp) wp.value = Number(uc.defaultWaterPrice ?? 15000);
-  if (rr && document.activeElement !== rr) rr.value = Number(uc.defaultRoomRent ?? 0);
-  if (ex && document.activeElement !== ex) ex.value = Number(uc.defaultExtraFee ?? 0);
-  if (ef && document.activeElement !== ef) ef.value = uc.elecFormula || "(elecNew - elecOld) * elecPrice";
-  if (wf && document.activeElement !== wf) wf.value = uc.waterFormula || "(waterNew - waterOld) * waterPrice";
-  if (tf && document.activeElement !== tf) tf.value = uc.totalFormula || "elecTotal + waterTotal + extraFee";
+
+  if (ep && (forceReload || document.activeElement !== ep)) ep.value = eff.defaultElecPrice;
+  if (wp && (forceReload || document.activeElement !== wp)) wp.value = eff.defaultWaterPrice;
+  if (rr && (forceReload || document.activeElement !== rr)) rr.value = eff.defaultRoomRent;
+  if (ex && (forceReload || document.activeElement !== ex)) ex.value = eff.defaultExtraFee;
+  if (ef && (forceReload || document.activeElement !== ef)) ef.value = eff.elecFormula;
+  if (wf && (forceReload || document.activeElement !== wf)) wf.value = eff.waterFormula;
+  if (tf && (forceReload || document.activeElement !== tf)) tf.value = eff.totalFormula;
   previewUtilFormulaConfig();
 }
 
@@ -9400,13 +9445,27 @@ async function saveUtilFormulaConfig() {
 
   pushUndoState("Cập nhật công thức & tên phòng điện nước");
   uc.rooms = updatedRooms;
-  uc.defaultElecPrice = defaultElecPrice;
-  uc.defaultWaterPrice = defaultWaterPrice;
-  uc.defaultRoomRent = defaultRoomRent;
-  uc.defaultExtraFee = defaultExtraFee;
-  uc.elecFormula = elecFormula;
-  uc.waterFormula = waterFormula;
-  uc.totalFormula = totalFormula;
+  const targetRoomId = document.getElementById("utilFormulaRoomSelect")?.value || "__default__";
+  if (targetRoomId !== "__default__") {
+    const targetRoom = uc.rooms.find(r => r.id === targetRoomId);
+    if (targetRoom) {
+      targetRoom.defaultElecPrice = defaultElecPrice;
+      targetRoom.defaultWaterPrice = defaultWaterPrice;
+      targetRoom.defaultRoomRent = defaultRoomRent;
+      targetRoom.defaultExtraFee = defaultExtraFee;
+      targetRoom.elecFormula = elecFormula;
+      targetRoom.waterFormula = waterFormula;
+      targetRoom.totalFormula = totalFormula;
+    }
+  } else {
+    uc.defaultElecPrice = defaultElecPrice;
+    uc.defaultWaterPrice = defaultWaterPrice;
+    uc.defaultRoomRent = defaultRoomRent;
+    uc.defaultExtraFee = defaultExtraFee;
+    uc.elecFormula = elecFormula;
+    uc.waterFormula = waterFormula;
+    uc.totalFormula = totalFormula;
+  }
 
   const roomNameMap = new Map(updatedRooms.map(r => [r.id, r.name]));
   const renamedUtils = [];
@@ -9583,9 +9642,10 @@ function renderUtilities() {
   }
   if (utilAnalyticsMode) renderUtilAnalytics();
 
+  const filteredSumTotal = filtered.reduce((s, u) => s + Number(u.totalAmount || 0), 0);
   const sumTextEl = document.getElementById("utilTableSummaryText");
   if (sumTextEl) {
-    sumTextEl.innerHTML = `Hiển thị <strong>${filtered.length}</strong> kỳ • Tổng: <span class="text-teal-800 font-bold">${formatVND(sumTotal)}</span>`;
+    sumTextEl.innerHTML = `Hiển thị <strong>${filtered.length}</strong> kỳ • Tổng: <span class="text-teal-800 font-bold">${formatVND(filteredSumTotal)}</span>`;
   }
 
   const tbody = document.getElementById("utilitiesTableBody");
@@ -9653,15 +9713,16 @@ function onUtilModalRoomChange() {
   document.getElementById("utilElecOld").value = oldElec;
   elecNewEl.value = "";
   elecNewEl.placeholder = oldElec > 0 ? `> ${oldElec}` : "Nhập số mới";
-  document.getElementById("utilElecPrice").value = Number(uc.defaultElecPrice ?? 3500);
+  const eff = getRoomEffectiveUtilityConfig(roomId);
+  document.getElementById("utilElecPrice").value = eff.defaultElecPrice;
   document.getElementById("utilWaterOld").value = oldWater;
   waterNewEl.value = "";
   waterNewEl.placeholder = oldWater > 0 ? `> ${oldWater}` : "Nhập số mới";
-  document.getElementById("utilWaterPrice").value = Number(uc.defaultWaterPrice ?? 15000);
+  document.getElementById("utilWaterPrice").value = eff.defaultWaterPrice;
   const rentEl = document.getElementById("utilRoomRent");
-  if (rentEl) rentEl.value = Number(uc.defaultRoomRent ?? 0);
+  if (rentEl) rentEl.value = eff.defaultRoomRent;
   const extraEl = document.getElementById("utilExtraFee");
-  if (extraEl) extraEl.value = Number(uc.defaultExtraFee ?? 0);
+  if (extraEl) extraEl.value = eff.defaultExtraFee;
   updateUtilityModalPreview();
 }
 
@@ -9714,8 +9775,10 @@ function closeUtilityModal() {
 }
 
 function updateUtilityModalPreview() {
-  const uc = getUtilitiesConfig();
+  const roomId = document.getElementById("utilRoomId")?.value || null;
+  const eff = getRoomEffectiveUtilityConfig(roomId);
   const calc = computeUtilityAmounts({
+    roomId,
     elecOld: document.getElementById("utilElecOld").value,
     elecNew: document.getElementById("utilElecNew").value,
     elecPrice: document.getElementById("utilElecPrice").value,
@@ -9724,12 +9787,12 @@ function updateUtilityModalPreview() {
     waterPrice: document.getElementById("utilWaterPrice").value,
     roomRent: document.getElementById("utilRoomRent")?.value || 0,
     extraFee: document.getElementById("utilExtraFee").value
-  });
+  }, null, roomId);
 
   document.getElementById("utilElecLiveSub").textContent = `${calc.elecUsed} kWh • ${formatVND(calc.elecTotal)}`;
   document.getElementById("utilWaterLiveSub").textContent = `${calc.waterUsed} m³ • ${formatVND(calc.waterTotal)}`;
   document.getElementById("utilTotalLivePreview").textContent = formatVND(calc.totalAmount);
-  document.getElementById("utilModalFormulaHint").textContent = uc.totalFormula || "elecTotal + waterTotal + extraFee";
+  document.getElementById("utilModalFormulaHint").textContent = eff.totalFormula;
 }
 
 async function saveUtilityItem(e) {
@@ -9738,6 +9801,7 @@ async function saveUtilityItem(e) {
   const roomId = document.getElementById("utilRoomId").value;
   const roomName = getUtilRoomName(roomId);
   const calc = computeUtilityAmounts({
+    roomId,
     elecOld: document.getElementById("utilElecOld").value,
     elecNew: document.getElementById("utilElecNew").value,
     elecPrice: document.getElementById("utilElecPrice").value,
@@ -9746,7 +9810,7 @@ async function saveUtilityItem(e) {
     waterPrice: document.getElementById("utilWaterPrice").value,
     roomRent: document.getElementById("utilRoomRent")?.value || 0,
     extraFee: document.getElementById("utilExtraFee").value
-  });
+  }, null, roomId);
 
   const existing = (state.utilities || []).find(x => x.id === id);
   const item = {
@@ -9938,6 +10002,14 @@ function openDashCustomChartPicker() {
   modal.classList.add("flex");
 }
 
+function closeDashCustomChart() {
+  document.getElementById("dashCustomChartWrap")?.classList.add("hidden");
+  document.getElementById("btnCloseDashCustomChart")?.classList.add("hidden");
+  const subEl = document.getElementById("dashCustomChartSubtitle");
+  if (subEl) subEl.textContent = "Chọn 1 biến để vẽ biểu đồ theo kỳ đang lọc";
+  if (charts.dashCustom) { charts.dashCustom.destroy(); charts.dashCustom = null; }
+}
+
 function closeDashCustomChartPicker() {
   const modal = document.getElementById("dashCustomChartModal");
   if (!modal) return;
@@ -10038,6 +10110,12 @@ function renderDashCustomChart() {
 
   if (subEl) subEl.textContent = `Đang vẽ: ${item.fullLabel} (${monthKeys.length} tháng)`;
   wrap.classList.remove("hidden");
+  document.getElementById("btnCloseDashCustomChart")?.classList.remove("hidden");
+  const innerEl = document.getElementById("dashCustomChartInner");
+  if (innerEl) {
+    const minW = Math.max(wrap.clientWidth || 320, labels.length * 52);
+    innerEl.style.width = minW + "px";
+  }
 
   if (charts.dashCustom) charts.dashCustom.destroy();
   charts.dashCustom = new Chart(canvas, {
@@ -10237,6 +10315,57 @@ function renderUtilAnalytics() {
     tfoot.innerHTML = `<tr><td class="px-2 py-2 bg-teal-50 sticky left-0 border-r border-teal-200">Tổng</td>${cols.map((c, idx) => `<td class="px-1.5 sm:px-2.5 py-2 text-right whitespace-nowrap border-r border-teal-100 ${c.cls}">${fmtUnit(c.unit, totals[idx])}</td>`).join("")}</tr>`;
   }
 }
+
+
+// ==================== TOÀN MÀN HÌNH BẢNG TỔNG HỢP (NHẤN GIỮ) ====================
+let matrixFullscreenActive = false;
+
+function toggleMatrixFullscreen(forceState = null) {
+  const wrap = document.getElementById("monthlyMatrixTableWrap");
+  const exitBtn = document.getElementById("btnExitMatrixFullscreen");
+  if (!wrap) return;
+  matrixFullscreenActive = forceState !== null ? Boolean(forceState) : !matrixFullscreenActive;
+  if (matrixFullscreenActive) {
+    wrap.className = "fixed inset-0 z-50 bg-white overflow-auto p-1";
+    exitBtn?.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  } else {
+    wrap.className = "overflow-x-auto border border-slate-200 rounded-xl max-h-[540px] overflow-y-auto relative";
+    exitBtn?.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+}
+
+(function bindMatrixFullscreenLongPress() {
+  const bind = () => {
+    const wrap = document.getElementById("monthlyMatrixTableWrap");
+    if (!wrap || wrap.dataset.fsBound === "1") return;
+    wrap.dataset.fsBound = "1";
+    let timer = null;
+    let sx = 0, sy = 0;
+    const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+    wrap.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      sx = e.clientX; sy = e.clientY;
+      cancel();
+      timer = setTimeout(() => {
+        timer = null;
+        if (!matrixFullscreenActive) toggleMatrixFullscreen(true);
+      }, 450);
+    });
+    wrap.addEventListener("pointermove", (e) => {
+      if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel();
+    });
+    wrap.addEventListener("pointerup", cancel);
+    wrap.addEventListener("pointercancel", cancel);
+    wrap.addEventListener("scroll", cancel, { passive: true });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && matrixFullscreenActive) toggleMatrixFullscreen(false);
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+  else bind();
+})();
 
 </script>
 </body>
