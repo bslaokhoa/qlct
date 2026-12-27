@@ -228,7 +228,6 @@
 
         <!-- Bảng dữ liệu Tháng (cột dọc) x Đề mục được chọn (hàng ngang, tối đa 10) — nhấn giữ để mở full màn hình -->
         <div id="monthlyMatrixTableWrap" class="overflow-x-auto border border-slate-200 rounded-xl max-h-[540px] overflow-y-auto relative">
-          <button type="button" id="btnExitMatrixFullscreen" onclick="toggleMatrixFullscreen(false)" class="hidden fixed top-3 right-3 z-[60] bg-slate-900/90 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-lg border border-white/20">× Thoát toàn màn hình</button>
           <table class="w-full text-[11px] sm:text-xs text-left border-collapse">
             <thead class="bg-slate-100 text-slate-700 uppercase text-[10px] sm:text-[11px] sticky top-0 z-20 shadow-sm" id="monthlyMatrixThead"></thead>
             <tbody id="monthlyMatrixTbody" class="divide-y divide-slate-100"></tbody>
@@ -720,9 +719,7 @@
             <h2 class="font-bold text-slate-800 text-sm sm:text-base">Thiết lập Phòng &amp; Ô Lập Công Thức Tính Thành Tiền</h2>
             <p class="text-[11px] sm:text-xs text-slate-500">Thêm/sửa tên phòng và tự lập công thức tính tiền điện, tiền nước, tiền phòng, phí khác.</p>
           </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="applyUtilFormulaPreset('fixedWater')" class="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Mẫu nước khoán 100k</button>
-          </div>
+
         </div>
 
         <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-2.5 space-y-2">
@@ -7901,9 +7898,12 @@ function renderMonthlyMatrix() {
     return;
   }
 
+  const thangHeaderContent = (typeof matrixFullscreenActive !== "undefined" && matrixFullscreenActive)
+    ? `<div class="flex items-center gap-1.5"><button type="button" onclick="toggleMatrixFullscreen(false)" title="Thoát toàn màn hình" class="w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs leading-none inline-flex items-center justify-center shrink-0 shadow-xs">&times;</button><span>Tháng</span></div>`
+    : `Tháng`;
   theadEl.innerHTML = `
     <tr>
-      <th class="px-2.5 sm:px-3.5 py-2 bg-slate-100 border-r border-slate-200 whitespace-nowrap sticky left-0 z-20 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.12)]">Tháng</th>
+      <th class="px-2.5 sm:px-3.5 py-2 bg-slate-100 border-r border-slate-200 whitespace-nowrap sticky left-0 z-20 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.12)]">${thangHeaderContent}</th>
       ${activeCols.map(col => `
         <th class="px-2.5 sm:px-3.5 py-2 bg-slate-100 text-right whitespace-nowrap border-r border-slate-200/70 align-bottom">
           <div class="flex flex-col items-end gap-0.5">
@@ -7996,6 +7996,9 @@ function renderMonthlyMatrix() {
   });
 
   const colTotals = new Array(activeCols.length).fill(0);
+  const distinctYears = new Set(monthKeys.map(ym => ym.slice(0, 4)));
+  const showYearSubtotals = distinctYears.size > 1;
+  let yearTotals = new Array(activeCols.length).fill(0);
 
   tbodyEl.innerHTML = monthKeys.map((ym, rIdx) => {
     const [y, m] = ym.split("-");
@@ -8007,6 +8010,7 @@ function renderMonthlyMatrix() {
     const cellsHtml = activeCols.map((col, cIdx) => {
       const val = computeMatrixCellValue(col.id, bucket);
       colTotals[cIdx] += val;
+      yearTotals[cIdx] += val;
       if (val === 0) {
         return `<td class="px-2.5 sm:px-3.5 py-2 text-right whitespace-nowrap text-slate-300 border-r border-slate-100">0</td>`;
       }
@@ -8017,12 +8021,33 @@ function renderMonthlyMatrix() {
       return `<td class="px-2.5 sm:px-3.5 py-2 text-right whitespace-nowrap border-r border-slate-100 ${colorCls}">${prefix}${formatVND(val)}</td>`;
     }).join("");
 
-    return `
+    let rowHtml = `
       <tr class="${rowBg} hover:bg-teal-50/40 transition-colors">
         <td class="px-2.5 sm:px-3.5 py-2 font-bold text-slate-800 ${stickyBg} border-r border-slate-200 whitespace-nowrap sticky left-0 z-10 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)]">${monthLabel}</td>
         ${cellsHtml}
       </tr>
     `;
+
+    const nextYear = rIdx < monthKeys.length - 1 ? monthKeys[rIdx + 1].slice(0, 4) : null;
+    if (showYearSubtotals && nextYear !== y) {
+      const subCells = activeCols.map((col, cIdx) => {
+        const tot = yearTotals[cIdx];
+        const prefix = col.signed && tot > 0 ? "+" : "";
+        const colorCls = col.signed
+          ? (tot >= 0 ? "text-emerald-800" : "text-rose-700")
+          : col.tone;
+        return `<td class="px-2.5 sm:px-3.5 py-2 text-right whitespace-nowrap border-r border-amber-200/70 font-bold ${colorCls}">${prefix}${formatVND(tot)}</td>`;
+      }).join("");
+      rowHtml += `
+        <tr class="bg-amber-50/90 border-y border-amber-200">
+          <td class="px-2.5 sm:px-3.5 py-2 font-bold text-amber-900 bg-amber-50 border-r border-amber-200 whitespace-nowrap sticky left-0 z-10 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.08)]">Tổng ${y}</td>
+          ${subCells}
+        </tr>
+      `;
+      yearTotals = new Array(activeCols.length).fill(0);
+    }
+
+    return rowHtml;
   }).join("");
 
   tfootEl.innerHTML = `
@@ -9145,15 +9170,15 @@ function getUtilRoomName(roomId) {
 
 function getRoomEffectiveUtilityConfig(roomId = null) {
   const uc = getUtilitiesConfig();
-  const room = roomId ? uc.rooms.find(r => r.id === roomId) : null;
+  const room = (roomId ? uc.rooms.find(r => r.id === roomId) : null) || uc.rooms[0] || {};
   return {
-    elecFormula: (room && room.elecFormula) ? room.elecFormula : (uc.elecFormula || "(elecNew - elecOld) * elecPrice"),
-    waterFormula: (room && room.waterFormula) ? room.waterFormula : (uc.waterFormula || "(waterNew - waterOld) * waterPrice"),
-    totalFormula: (room && room.totalFormula) ? room.totalFormula : (uc.totalFormula || "roomRent + elecTotal + waterTotal + extraFee"),
-    defaultElecPrice: (room && room.defaultElecPrice !== undefined && room.defaultElecPrice !== null) ? Number(room.defaultElecPrice) : Number(uc.defaultElecPrice ?? 3500),
-    defaultWaterPrice: (room && room.defaultWaterPrice !== undefined && room.defaultWaterPrice !== null) ? Number(room.defaultWaterPrice) : Number(uc.defaultWaterPrice ?? 15000),
-    defaultRoomRent: (room && room.defaultRoomRent !== undefined && room.defaultRoomRent !== null) ? Number(room.defaultRoomRent) : Number(uc.defaultRoomRent ?? 0),
-    defaultExtraFee: (room && room.defaultExtraFee !== undefined && room.defaultExtraFee !== null) ? Number(room.defaultExtraFee) : Number(uc.defaultExtraFee ?? 0),
+    elecFormula: room.elecFormula || uc.elecFormula || "(elecNew - elecOld) * elecPrice",
+    waterFormula: room.waterFormula || uc.waterFormula || "(waterNew - waterOld) * waterPrice",
+    totalFormula: room.totalFormula || uc.totalFormula || "roomRent + elecTotal + waterTotal + extraFee",
+    defaultElecPrice: (room.defaultElecPrice !== undefined && room.defaultElecPrice !== null) ? Number(room.defaultElecPrice) : Number(uc.defaultElecPrice ?? 3500),
+    defaultWaterPrice: (room.defaultWaterPrice !== undefined && room.defaultWaterPrice !== null) ? Number(room.defaultWaterPrice) : Number(uc.defaultWaterPrice ?? 15000),
+    defaultRoomRent: (room.defaultRoomRent !== undefined && room.defaultRoomRent !== null) ? Number(room.defaultRoomRent) : Number(uc.defaultRoomRent ?? 0),
+    defaultExtraFee: (room.defaultExtraFee !== undefined && room.defaultExtraFee !== null) ? Number(room.defaultExtraFee) : Number(uc.defaultExtraFee ?? 0),
   };
 }
 
@@ -9161,15 +9186,10 @@ function populateUtilFormulaRoomSelect() {
   const sel = document.getElementById("utilFormulaRoomSelect");
   if (!sel) return;
   const uc = getUtilitiesConfig();
-  const prev = sel.value || "__default__";
-  sel.innerHTML =
-    `<option value="__default__">Mặc định (chung mọi phòng)</option>` +
-    uc.rooms.map(r => {
-      const hasCustom = Boolean(r.elecFormula || r.waterFormula || r.totalFormula || r.defaultElecPrice !== undefined || r.defaultWaterPrice !== undefined || r.defaultRoomRent !== undefined || r.defaultExtraFee !== undefined);
-      return `<option value="${r.id}">${r.name}${hasCustom ? " (riêng)" : ""}</option>`;
-    }).join("");
-  if (prev === "__default__" || uc.rooms.some(r => r.id === prev)) sel.value = prev;
-  else sel.value = "__default__";
+  const prev = sel.value;
+  sel.innerHTML = uc.rooms.map(r => `<option value="${r.id}">${r.name}</option>`).join("");
+  if (prev && uc.rooms.some(r => r.id === prev)) sel.value = prev;
+  else if (uc.rooms.length > 0) sel.value = uc.rooms[0].id;
 }
 
 function onUtilFormulaRoomSelectChange() {
@@ -9204,7 +9224,17 @@ async function addUtilityRoom() {
   }
   pushUndoState(`Thêm phòng "${name}"`);
   const newId = "room_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
-  uc.rooms.push({ id: newId, name });
+  uc.rooms.push({
+    id: newId,
+    name,
+    elecFormula: uc.elecFormula || "(elecNew - elecOld) * elecPrice",
+    waterFormula: uc.waterFormula || "(waterNew - waterOld) * waterPrice",
+    totalFormula: uc.totalFormula || "roomRent + elecTotal + waterTotal + extraFee",
+    defaultElecPrice: Number(uc.defaultElecPrice ?? 3500),
+    defaultWaterPrice: Number(uc.defaultWaterPrice ?? 15000),
+    defaultRoomRent: Number(uc.defaultRoomRent ?? 0),
+    defaultExtraFee: Number(uc.defaultExtraFee ?? 0)
+  });
   if (inp) inp.value = "";
   await persistLocal();
   renderUtilities();
@@ -9370,8 +9400,9 @@ function syncUtilConfigInputsFromState(forceReload = false) {
     renderUtilRoomsManager();
     populateUtilFormulaRoomSelect();
   }
-  const targetRoomId = document.getElementById("utilFormulaRoomSelect")?.value || "__default__";
-  const eff = getRoomEffectiveUtilityConfig(targetRoomId === "__default__" ? null : targetRoomId);
+  const uc = getUtilitiesConfig();
+  const targetRoomId = document.getElementById("utilFormulaRoomSelect")?.value || uc.rooms[0]?.id || null;
+  const eff = getRoomEffectiveUtilityConfig(targetRoomId);
 
   const ep = document.getElementById("utilDefaultElecPriceInput");
   const wp = document.getElementById("utilDefaultWaterPriceInput");
@@ -9445,27 +9476,19 @@ async function saveUtilFormulaConfig() {
 
   pushUndoState("Cập nhật công thức & tên phòng điện nước");
   uc.rooms = updatedRooms;
-  const targetRoomId = document.getElementById("utilFormulaRoomSelect")?.value || "__default__";
-  if (targetRoomId !== "__default__") {
-    const targetRoom = uc.rooms.find(r => r.id === targetRoomId);
-    if (targetRoom) {
-      targetRoom.defaultElecPrice = defaultElecPrice;
-      targetRoom.defaultWaterPrice = defaultWaterPrice;
-      targetRoom.defaultRoomRent = defaultRoomRent;
-      targetRoom.defaultExtraFee = defaultExtraFee;
-      targetRoom.elecFormula = elecFormula;
-      targetRoom.waterFormula = waterFormula;
-      targetRoom.totalFormula = totalFormula;
-    }
-  } else {
-    uc.defaultElecPrice = defaultElecPrice;
-    uc.defaultWaterPrice = defaultWaterPrice;
-    uc.defaultRoomRent = defaultRoomRent;
-    uc.defaultExtraFee = defaultExtraFee;
-    uc.elecFormula = elecFormula;
-    uc.waterFormula = waterFormula;
-    uc.totalFormula = totalFormula;
+  const targetRoomId = document.getElementById("utilFormulaRoomSelect")?.value || uc.rooms[0]?.id;
+  const targetRoom = uc.rooms.find(r => r.id === targetRoomId);
+  if (!targetRoom) {
+    alert("Vui lòng chọn phòng cần lưu công thức.");
+    return;
   }
+  targetRoom.defaultElecPrice = defaultElecPrice;
+  targetRoom.defaultWaterPrice = defaultWaterPrice;
+  targetRoom.defaultRoomRent = defaultRoomRent;
+  targetRoom.defaultExtraFee = defaultExtraFee;
+  targetRoom.elecFormula = elecFormula;
+  targetRoom.waterFormula = waterFormula;
+  targetRoom.totalFormula = totalFormula;
 
   const roomNameMap = new Map(updatedRooms.map(r => [r.id, r.name]));
   const renamedUtils = [];
@@ -10322,18 +10345,16 @@ let matrixFullscreenActive = false;
 
 function toggleMatrixFullscreen(forceState = null) {
   const wrap = document.getElementById("monthlyMatrixTableWrap");
-  const exitBtn = document.getElementById("btnExitMatrixFullscreen");
   if (!wrap) return;
   matrixFullscreenActive = forceState !== null ? Boolean(forceState) : !matrixFullscreenActive;
   if (matrixFullscreenActive) {
-    wrap.className = "fixed inset-0 z-50 bg-white overflow-auto p-1";
-    exitBtn?.classList.remove("hidden");
+    wrap.className = "fixed inset-0 z-50 bg-white overflow-auto";
     document.body.style.overflow = "hidden";
   } else {
     wrap.className = "overflow-x-auto border border-slate-200 rounded-xl max-h-[540px] overflow-y-auto relative";
-    exitBtn?.classList.add("hidden");
     document.body.style.overflow = "";
   }
+  renderMonthlyMatrix();
 }
 
 (function bindMatrixFullscreenLongPress() {
