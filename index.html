@@ -187,7 +187,7 @@
           <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
               <h2 class="font-bold text-slate-800 text-sm sm:text-base">Chi tiết theo Nguồn Thu (Kỳ chọn)</h2>
-              <p class="text-[11px] text-slate-500">Nhấn giữ hoặc nhấp đúp nguồn thu để mở Lịch sử đã lọc</p>
+              <p class="text-[11px] text-slate-500">Nhấp nhóm để xổ tiểu mục con • Nhấn giữ hoặc nhấp đúp để mở Lịch sử đã lọc</p>
             </div>
           </div>
           <div id="incomeBreakdownList" class="divide-y divide-slate-100 text-xs sm:text-sm"></div>
@@ -201,50 +201,28 @@
             <h2 class="font-bold text-slate-800 text-base">Bảng Tổng Hợp Theo Tháng (01.2024 – Nay) — Chọn Tối Đa 10 Đề Mục</h2>
             <p class="text-xs text-slate-500 mt-0.5">Cột dọc bên trái là các tháng (<span class="font-semibold">01.2024, 02.2024...</span>). Tick chọn tối đa <span class="font-semibold text-teal-800">10 danh mục</span> từ Thu, Chi, Mượn/Vay, Tiết kiệm để làm tiêu đề hàng ngang.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="selectDefaultMatrixColumns()" class="px-2.5 py-1 text-xs font-medium bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 rounded-lg">Gợi ý (10 mục)</button>
-            <button onclick="setAllMatrixColumns(false)" class="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">Bỏ chọn hết</button>
-          </div>
+
         </div>
 
-        <!-- Bộ chọn danh mục (mặc định thu gọn, bấm để sổ ra / thu lại) -->
-        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="toggleMatrixPickerPanel()" id="btnToggleMatrixPicker" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 transition">
-                <span id="matrixPickerChevron">▸</span>
-                <span id="matrixPickerToggleText">Chọn đề mục (sổ ra)</span>
-              </button>
-              <button type="button" onclick="toggleMatrixSelectedPanel()" id="btnToggleMatrixSelected" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 border border-teal-300 text-teal-800 hover:bg-teal-100 transition">
-                <span id="matrixSelectedChevron">▸</span>
-                <span id="matrixSelectedCountLabel">Các danh mục được chọn (0/10)</span>
-              </button>
-            </div>
-            <span class="text-[11px] text-slate-400">Bấm để mở/thu gọn bộ chọn hoặc các mục đã chọn</span>
+        <!-- Bộ chọn danh mục: 2 nút chung 1 dòng, mở cái này đóng cái kia -->
+        <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-2.5 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="toggleMatrixPickerPanel()" id="btnToggleMatrixPicker" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-800 hover:bg-slate-100 transition whitespace-nowrap">
+              <span id="matrixPickerChevron">▸</span>
+              <span id="matrixPickerToggleText">Chọn danh mục</span>
+            </button>
+            <button type="button" onclick="toggleMatrixSelectedPanel()" id="btnToggleMatrixSelected" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-teal-50 border border-teal-300 text-teal-800 hover:bg-teal-100 transition whitespace-nowrap">
+              <span id="matrixSelectedChevron">▸</span>
+              <span id="matrixSelectedCountLabel">Mục đã chọn (0/10)</span>
+            </button>
           </div>
 
           <div id="matrixSelectedBody" class="hidden pt-2 border-t border-slate-200/80 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] text-slate-500">Bấm dấu <strong>×</strong> trên từng mục để gỡ nhanh khỏi bảng</span>
-              <button type="button" onclick="setAllMatrixColumns(false)" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa hết đang chọn</button>
+              <button type="button" onclick="setAllMatrixColumns(false)" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa hết</button>
             </div>
             <div id="matrixSelectedChips" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <div id="matrixPickerBody" class="hidden pt-2.5 border-t border-slate-200/80 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5" id="matrixGroupFilterTabs">
-                <button type="button" onclick="setMatrixGroupTab('all')" id="mgrp-all" class="mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-700 text-white">Tất cả</button>
-                <button type="button" onclick="setMatrixGroupTab('summary')" id="mgrp-summary" class="mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Tổng hợp</button>
-                <button type="button" onclick="setMatrixGroupTab('income')" id="mgrp-income" class="mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Thu</button>
-                <button type="button" onclick="setMatrixGroupTab('expense')" id="mgrp-expense" class="mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Chi</button>
-                <button type="button" onclick="setMatrixGroupTab('loan')" id="mgrp-loan" class="mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Mượn &amp; Vay</button>
-                <button type="button" onclick="setMatrixGroupTab('saving')" id="mgrp-saving" class="mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100">Tiết kiệm</button>
-              </div>
-              <input type="text" id="matrixCategorySearch" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="renderMatrixColumnPicker()" placeholder="Tìm tên danh mục..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white w-44" />
-            </div>
-
-            <div id="matrixColumnPicker" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-56 overflow-y-auto pr-1 text-xs"></div>
           </div>
         </div>
 
@@ -671,7 +649,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tên Phòng 1</label>
             <input type="text" id="utilRoom1NameInput" oninput="previewUtilFormulaConfig()" placeholder="Phòng 1" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800" />
@@ -681,12 +659,20 @@
             <input type="text" id="utilRoom2NameInput" oninput="previewUtilFormulaConfig()" placeholder="Phòng 2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Đơn giá Điện mặc định (đ/kWh)</label>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Đơn giá Điện (đ/kWh)</label>
             <input type="number" id="utilDefaultElecPriceInput" oninput="previewUtilFormulaConfig()" min="0" step="100" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-amber-800" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Đơn giá Nước mặc định (đ/m³)</label>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Đơn giá Nước (đ/m³)</label>
             <input type="number" id="utilDefaultWaterPriceInput" oninput="previewUtilFormulaConfig()" min="0" step="500" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-sky-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tiền phòng mặc định (đ)</label>
+            <input type="number" id="utilDefaultRoomRentInput" oninput="previewUtilFormulaConfig()" min="0" step="10000" placeholder="VD: 2500000" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-teal-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Phí khác mặc định (đ)</label>
+            <input type="number" id="utilDefaultExtraFeeInput" oninput="previewUtilFormulaConfig()" min="0" step="5000" placeholder="VD: 50000" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-800" />
           </div>
         </div>
 
@@ -719,6 +705,7 @@
             <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('waterUsed')" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-mono">waterUsed (m³)</button>
             <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('waterPrice')" class="px-2 py-0.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-900 font-mono">waterPrice (Giá nước)</button>
             <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('waterTotal')" class="px-2 py-0.5 rounded bg-sky-200 hover:bg-sky-300 text-sky-950 font-mono font-semibold">waterTotal</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('roomRent')" class="px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-mono font-semibold">roomRent (Tiền phòng)</button>
             <button type="button" onmousedown="event.preventDefault()" onclick="insertUtilFormulaToken('extraFee')" class="px-2 py-0.5 rounded bg-teal-100 hover:bg-teal-200 text-teal-900 font-mono font-semibold">extraFee (Phí khác)</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/80">
@@ -1108,6 +1095,39 @@
   </div>
 
 
+
+  <!-- ==================== MODAL TOÀN MÀN HÌNH: CHỌN DANH MỤC BẢNG TỔNG HỢP ==================== -->
+  <div id="matrixPickerModal" onclick="if(event.target===this) closeMatrixPickerModal()" class="fixed inset-0 bg-slate-900/60 hidden items-stretch sm:items-center justify-center z-50 sm:p-4">
+    <div class="bg-white w-full h-full sm:max-w-3xl sm:h-[90vh] sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-teal-800 text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-bold text-sm sm:text-base truncate">Chọn danh mục bảng tổng hợp</h3>
+          <p class="text-[11px] text-teal-100" id="matrixModalCountSub">Đã chọn 0/10 đề mục</p>
+        </div>
+        <button type="button" onclick="closeMatrixPickerModal()" class="w-8 h-8 rounded-lg bg-teal-700 hover:bg-teal-600 flex items-center justify-center text-xl font-bold leading-none shrink-0">&times;</button>
+      </div>
+
+      <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 space-y-2.5 shrink-0">
+        <div class="grid grid-cols-3 gap-2" id="matrixGroupFilterTabs">
+          <button type="button" onclick="setMatrixGroupTab('all')" id="mgrp-all" class="mgrp-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-xs transition text-center">Tất cả</button>
+          <button type="button" onclick="setMatrixGroupTab('summary')" id="mgrp-summary" class="mgrp-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition text-center">Tổng hợp</button>
+          <button type="button" onclick="setMatrixGroupTab('income')" id="mgrp-income" class="mgrp-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition text-center">Thu</button>
+          <button type="button" onclick="setMatrixGroupTab('expense')" id="mgrp-expense" class="mgrp-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition text-center">Chi</button>
+          <button type="button" onclick="setMatrixGroupTab('loan')" id="mgrp-loan" class="mgrp-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition text-center">Mượn vay</button>
+          <button type="button" onclick="setMatrixGroupTab('saving')" id="mgrp-saving" class="mgrp-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition text-center">Tiết kiệm</button>
+        </div>
+        <input type="text" id="matrixCategorySearch" enterkeyhint="search" onkeydown="if(event.key==='Enter')this.blur()" oninput="renderMatrixColumnPicker()" placeholder="Tìm tên danh mục hoặc tiểu mục..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+      </div>
+
+      <div id="matrixColumnPicker" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 text-sm bg-white"></div>
+
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-xs text-slate-500">Tối đa 10 đề mục</span>
+        <button type="button" onclick="closeMatrixPickerModal()" class="px-5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-teal-700 hover:bg-teal-600 text-white shadow">Xong</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: SỬA / XÓA DANH MỤC & TIỂU MỤC (NHẤP ĐÚP) ==================== -->
   <div id="catActionModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
@@ -1298,12 +1318,16 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Phí khác / Tiền phòng (VNĐ)</label>
-            <input type="number" id="utilExtraFee" oninput="updateUtilityModalPreview()" step="any" value="0" placeholder="VD: 50000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tiền phòng (VNĐ)</label>
+            <input type="number" id="utilRoomRent" oninput="updateUtilityModalPreview()" step="any" value="0" placeholder="VD: 2500000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phí khác (VNĐ)</label>
+            <input type="number" id="utilExtraFee" oninput="updateUtilityModalPreview()" step="any" value="0" placeholder="VD: 50000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Ghi chú</label>
             <input type="text" id="utilNote" placeholder="VD: Rác + Wifi..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
@@ -1493,9 +1517,11 @@ const DEFAULT_CONFIG = {
     ],
     elecFormula: "(elecNew - elecOld) * elecPrice",
     waterFormula: "(waterNew - waterOld) * waterPrice",
-    totalFormula: "elecTotal + waterTotal + extraFee",
+    totalFormula: "roomRent + elecTotal + waterTotal + extraFee",
     defaultElecPrice: 3500,
-    defaultWaterPrice: 15000
+    defaultWaterPrice: 15000,
+    defaultRoomRent: 0,
+    defaultExtraFee: 0
   }
 };
 
@@ -2521,6 +2547,10 @@ window.addEventListener("keydown", (e) => {
   if (isEditingText) return;
 
   const isMod = e.ctrlKey || e.metaKey;
+  if (e.key === "Escape" && typeof matrixPickerExpanded !== "undefined" && matrixPickerExpanded) {
+    closeMatrixPickerModal();
+    return;
+  }
   if (!isMod || e.altKey) return;
 
   if (e.key.toLowerCase() === "z" && !e.shiftKey) {
@@ -3728,7 +3758,7 @@ function importExcelWorkbook(event) {
               flow,
               amount: Math.abs(vnd),
               category: cat,
-              subcategory: flow === "expense" ? subcat : "",
+              subcategory: subcat,
               note: rawNote,
               source,
               excludeFromStats
@@ -4931,7 +4961,8 @@ function populateHistorySubcategoryFilter() {
   if (!subWrap || !subSel) return;
 
   const isExpenseScope = flowVal === "expense" || catVal.startsWith("[Chi] ");
-  if (!isExpenseScope) {
+  const isIncomeScope = flowVal === "income" || catVal.startsWith("[Thu] ");
+  if (!isExpenseScope && !isIncomeScope) {
     subWrap.classList.add("hidden");
     subSel.value = "all";
     return;
@@ -4940,25 +4971,27 @@ function populateHistorySubcategoryFilter() {
   subWrap.classList.remove("hidden");
   const prevSub = subSel.value || "all";
   const subSet = new Set();
+  const targetFlow = isIncomeScope ? "income" : "expense";
+  const cfgSubMap = isIncomeScope ? (state.config.incomeSubcategories || {}) : (state.config.expenseCategories || {});
 
-  if (catVal.startsWith("[Chi] ")) {
+  if (catVal.startsWith("[Chi] ") || catVal.startsWith("[Thu] ")) {
     const rawCat = catVal.slice(6);
-    (state.config.expenseCategories[rawCat] || []).forEach(s => {
+    (cfgSubMap[rawCat] || []).forEach(s => {
       if (s && String(s).trim()) subSet.add(String(s).trim());
     });
     (state.transactions || []).forEach(t => {
-      if (t.flow === "expense" && String(t.category || "").trim() === rawCat && t.subcategory && String(t.subcategory).trim()) {
+      if (t.flow === targetFlow && String(t.category || "").trim() === rawCat && t.subcategory && String(t.subcategory).trim()) {
         subSet.add(String(t.subcategory).trim());
       }
     });
   } else {
-    Object.values(state.config.expenseCategories || {}).forEach(arr => {
+    Object.values(cfgSubMap).forEach(arr => {
       (arr || []).forEach(s => {
         if (s && String(s).trim()) subSet.add(String(s).trim());
       });
     });
     (state.transactions || []).forEach(t => {
-      if (t.flow === "expense" && t.subcategory && String(t.subcategory).trim()) {
+      if (t.flow === targetFlow && t.subcategory && String(t.subcategory).trim()) {
         subSet.add(String(t.subcategory).trim());
       }
     });
@@ -4966,7 +4999,7 @@ function populateHistorySubcategoryFilter() {
 
   const subList = Array.from(subSet);
   subSel.innerHTML =
-    `<option value="all">Tất cả tiểu mục chi</option>` +
+    `<option value="all">Tất cả tiểu mục ${isIncomeScope ? "thu" : "chi"}</option>` +
     `<option value="__none__">-- Không có tiểu mục --</option>` +
     subList.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join("");
 
@@ -5209,7 +5242,7 @@ function renderHistory() {
       if (label !== catF) return false;
     }
     if (subF !== "all") {
-      if (t.flow !== "expense") return false;
+      if (flowF !== "all" && t.flow !== flowF) return false;
       const cleanSub = String(t.subcategory || "").trim();
       if (subF === "__none__") {
         if (cleanSub !== "") return false;
@@ -6126,6 +6159,9 @@ function updateMatrixIdsAfterCategoryChange(oldPrefixId, newPrefixId) {
     if (oldPrefixId.startsWith("exp_cat:") && id.startsWith("exp_sub:" + oldPrefixId.slice(8) + "::")) {
       return "exp_sub:" + newPrefixId.slice(8) + "::" + id.slice(("exp_sub:" + oldPrefixId.slice(8) + "::").length);
     }
+    if (oldPrefixId.startsWith("inc_cat:") && id.startsWith("inc_sub:" + oldPrefixId.slice(8) + "::")) {
+      return "inc_sub:" + newPrefixId.slice(8) + "::" + id.slice(("inc_sub:" + oldPrefixId.slice(8) + "::").length);
+    }
     return id;
   });
   state.config.matrixSelectedIds = Array.from(new Set(updated));
@@ -6780,9 +6816,11 @@ function deleteIncomeCategory(name) {
     delete state.config.categories[delIncId];
   }
   state.config.incomeCategories = state.config.incomeCategories.filter(c => c !== name);
+  if (state.config.incomeSubcategories) delete state.config.incomeSubcategories[name];
+  expandedIncCatManagerGroups.delete(name);
   if (Array.isArray(state.config.matrixSelectedIds)) {
     state.config.matrixSelectedIds = state.config.matrixSelectedIds.filter(
-      id => id !== `inc_cat:${name}`
+      id => id !== `inc_cat:${name}` && !id.startsWith(`inc_sub:${name}::`)
     );
   }
   syncConfigChange();
@@ -7112,13 +7150,19 @@ let matrixActiveGroupTab = "all";
 let matrixPickerExpanded = false;
 let matrixSelectedExpanded = false;
 
+let expandedMatrixExpGroups = new Set();
+let expandedMatrixIncGroups = new Set();
+
 function syncMatrixPickerUI() {
-  const bodyEl = document.getElementById("matrixPickerBody");
+  const modalEl = document.getElementById("matrixPickerModal");
   const chevEl = document.getElementById("matrixPickerChevron");
   const textEl = document.getElementById("matrixPickerToggleText");
-  if (bodyEl) bodyEl.classList.toggle("hidden", !matrixPickerExpanded);
+  if (modalEl) {
+    modalEl.classList.toggle("hidden", !matrixPickerExpanded);
+    modalEl.classList.toggle("flex", matrixPickerExpanded);
+  }
   if (chevEl) chevEl.textContent = matrixPickerExpanded ? "▾" : "▸";
-  if (textEl) textEl.textContent = matrixPickerExpanded ? "Thu gọn bộ chọn" : "Chọn đề mục (sổ ra)";
+  if (textEl) textEl.textContent = "Chọn danh mục";
 
   const selBodyEl = document.getElementById("matrixSelectedBody");
   const selChevEl = document.getElementById("matrixSelectedChevron");
@@ -7128,14 +7172,33 @@ function syncMatrixPickerUI() {
 
 function toggleMatrixPickerPanel() {
   matrixPickerExpanded = !matrixPickerExpanded;
+  if (matrixPickerExpanded) matrixSelectedExpanded = false;
   syncMatrixPickerUI();
   if (matrixPickerExpanded) renderMatrixColumnPicker();
 }
 
+function closeMatrixPickerModal() {
+  matrixPickerExpanded = false;
+  syncMatrixPickerUI();
+}
+
 function toggleMatrixSelectedPanel() {
   matrixSelectedExpanded = !matrixSelectedExpanded;
+  if (matrixSelectedExpanded) matrixPickerExpanded = false;
   syncMatrixPickerUI();
   if (matrixSelectedExpanded) renderMatrixColumnPicker();
+}
+
+function toggleMatrixExpGroup(cat) {
+  if (expandedMatrixExpGroups.has(cat)) expandedMatrixExpGroups.delete(cat);
+  else expandedMatrixExpGroups.add(cat);
+  renderMatrixColumnPicker();
+}
+
+function toggleMatrixIncGroup(cat) {
+  if (expandedMatrixIncGroups.has(cat)) expandedMatrixIncGroups.delete(cat);
+  else expandedMatrixIncGroups.add(cat);
+  renderMatrixColumnPicker();
 }
 
 function getAllAvailableMatrixCategories() {
@@ -7180,7 +7243,8 @@ function getAllAvailableMatrixCategories() {
     signed: true
   });
 
-  // 1. Danh mục THU
+  // 1. Danh mục THU (nhóm chính & tiểu mục con)
+  const incSubMap = state.config?.incomeSubcategories || {};
   const incCats = new Set(state.config?.incomeCategories || []);
   state.transactions.forEach(t => {
     if (t.flow === "income" && t.category) incCats.add(String(t.category).trim());
@@ -7195,6 +7259,27 @@ function getAllAvailableMatrixCategories() {
       badgeClass: "bg-emerald-100 text-emerald-800",
       tone: "text-emerald-700",
       signed: false
+    });
+
+    const subNames = new Set(incSubMap[cat] || []);
+    state.transactions.forEach(t => {
+      if (t.flow === "income" && String(t.category || "").trim() === cat && t.subcategory) {
+        subNames.add(String(t.subcategory).trim());
+      }
+    });
+    Array.from(subNames).filter(Boolean).forEach(sub => {
+      addItem({
+        id: `inc_sub:${cat}::${sub}`,
+        group: "income",
+        groupLabel: "Thu",
+        parentCat: cat,
+        isSubcategory: true,
+        title: sub,
+        fullLabel: `[Thu] ${sub}`,
+        badgeClass: "bg-emerald-50 text-emerald-800",
+        tone: "text-emerald-700",
+        signed: false
+      });
     });
   });
 
@@ -7229,6 +7314,7 @@ function getAllAvailableMatrixCategories() {
         id: `exp_sub:${cat}::${sub}`,
         group: "expense",
         groupLabel: "Chi",
+        parentCat: cat,
         isSubcategory: true,
         title: sub,
         fullLabel: `[Chi] ${sub}`,
@@ -7353,8 +7439,8 @@ function setMatrixGroupTab(groupKey) {
   document.querySelectorAll(".mgrp-btn").forEach(btn => {
     const active = btn.id === "mgrp-" + groupKey;
     btn.className = active
-      ? "mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-700 text-white"
-      : "mgrp-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100";
+      ? "mgrp-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 text-white shadow-xs transition text-center"
+      : "mgrp-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition text-center";
   });
   renderMatrixColumnPicker();
 }
@@ -7364,13 +7450,18 @@ function renderMatrixColumnPicker() {
   const itemMap = new Map(allItems.map(i => [i.id, i]));
   const selectedIds = getMatrixSelectedIds();
   const selectedSet = new Set(selectedIds);
+  const atLimit = selectedIds.length >= MATRIX_MAX_COLUMNS;
 
   const countEl = document.getElementById("matrixSelectedCountLabel");
   if (countEl) {
-    countEl.textContent = `Các danh mục được chọn (${selectedIds.length}/${MATRIX_MAX_COLUMNS})`;
+    countEl.textContent = `Mục đã chọn (${selectedIds.length}/${MATRIX_MAX_COLUMNS})`;
     countEl.className = selectedIds.length >= MATRIX_MAX_COLUMNS
-      ? "text-xs font-bold text-amber-700"
-      : "text-xs font-bold text-teal-800";
+      ? "text-xs sm:text-sm font-bold text-amber-700"
+      : "text-xs sm:text-sm font-bold text-teal-800";
+  }
+  const modalCountEl = document.getElementById("matrixModalCountSub");
+  if (modalCountEl) {
+    modalCountEl.textContent = `Đã chọn ${selectedIds.length}/${MATRIX_MAX_COLUMNS} đề mục`;
   }
 
   const chipsEl = document.getElementById("matrixSelectedChips");
@@ -7383,48 +7474,132 @@ function renderMatrixColumnPicker() {
             <span class="inline-flex items-center gap-1.5 bg-teal-700 text-white px-2.5 py-1 rounded-full text-xs font-medium shadow-xs">
               <span class="font-bold opacity-80">${idx + 1}.</span>
               <span>${item.fullLabel}</span>
-              <button type="button" onclick="toggleMatrixCategory('${id}', false)" class="ml-0.5 text-teal-100 hover:text-white font-bold leading-none">&times;</button>
+              <button type="button" onclick="toggleMatrixCategory('${id.replace(/'/g, "\\'")}', false)" class="ml-0.5 text-teal-100 hover:text-white font-bold leading-none">&times;</button>
             </span>
           `;
         }).join("")
-      : `<span class="text-xs text-slate-400 italic">Chưa chọn đề mục nào. Hãy tick chọn tối đa 10 danh mục bên dưới.</span>`;
+      : `<span class="text-xs text-slate-400 italic">Chưa chọn đề mục nào. Bấm "Chọn danh mục" để chọn tối đa 10 mục.</span>`;
   }
-
-  const searchQ = (document.getElementById("matrixCategorySearch")?.value || "").trim().toLowerCase();
-  const filteredItems = allItems.filter(item => {
-    if (matrixActiveGroupTab !== "all" && item.group !== matrixActiveGroupTab) return false;
-    if (searchQ) {
-      const hay = `${item.groupLabel} ${item.title} ${item.fullLabel}`.toLowerCase();
-      if (!hay.includes(searchQ)) return false;
-    }
-    return true;
-  });
 
   const pickerEl = document.getElementById("matrixColumnPicker");
   if (!pickerEl) return;
 
-  const atLimit = selectedIds.length >= MATRIX_MAX_COLUMNS;
-  pickerEl.innerHTML = filteredItems.map(item => {
+  const searchQ = (document.getElementById("matrixCategorySearch")?.value || "").trim().toLowerCase();
+
+  const renderFlatRow = (item) => {
     const checked = selectedSet.has(item.id);
     const disabled = !checked && atLimit;
-    const isSub = Boolean(item.isSubcategory);
+    const escId = escapeJsInlineAttr(item.id);
     return `
-      <label class="flex items-center gap-2 ${isSub ? "pl-5 pr-2.5" : "px-2.5"} py-1.5 rounded-lg border transition ${
+      <label class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-colors ${
         checked
           ? "bg-teal-50 border-teal-400 text-teal-950 font-semibold cursor-pointer"
           : disabled
             ? "bg-slate-100/70 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed"
             : "bg-white border-slate-200 text-slate-700 hover:border-teal-300 cursor-pointer"
       }" title="${item.fullLabel}">
-        <input type="checkbox" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} onchange="toggleMatrixCategory('${item.id}', this.checked)" class="rounded text-teal-700 shrink-0" />
-        ${isSub
-          ? `<span class="text-slate-400 text-[11px] shrink-0">↳</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${item.badgeClass}">${item.groupLabel}</span>`
-        }
-        <span class="truncate">${item.title}</span>
+        <input type="checkbox" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} onchange="toggleMatrixCategory('${escId}', this.checked)" class="rounded text-teal-700 w-4 h-4 shrink-0" />
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${item.badgeClass}">${item.groupLabel}</span>
+        <span class="truncate text-sm">${item.isSubcategory ? `${item.parentCat ? item.parentCat + " → " : ""}${item.title}` : item.title}</span>
       </label>
     `;
-  }).join("") || `<p class="text-xs text-slate-400 col-span-full py-4 text-center">Không tìm thấy danh mục phù hợp.</p>`;
+  };
+
+  if (searchQ) {
+    const filtered = allItems.filter(item => {
+      if (matrixActiveGroupTab !== "all" && item.group !== matrixActiveGroupTab) return false;
+      const hay = `${item.groupLabel} ${item.parentCat || ""} ${item.title} ${item.fullLabel}`.toLowerCase();
+      return hay.includes(searchQ);
+    });
+    pickerEl.innerHTML = filtered.length
+      ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${filtered.map(renderFlatRow).join("")}</div>`
+      : `<p class="text-xs text-slate-400 py-8 text-center">Không tìm thấy danh mục phù hợp với "${searchQ}".</p>`;
+    return;
+  }
+
+  const renderAccordionSection = (groupKey, headingLabel, accentCls, subBorderCls, expandedSet, toggleFnName) => {
+    const parents = allItems.filter(i => i.group === groupKey && !i.isSubcategory);
+    if (!parents.length) return "";
+    const cardsHtml = parents.map(p => {
+      const subs = allItems.filter(i => i.group === groupKey && i.isSubcategory && i.parentCat === p.title);
+      const isExpanded = expandedSet.has(p.title);
+      const pChecked = selectedSet.has(p.id);
+      const pDisabled = !pChecked && atLimit;
+      const selectedSubCount = subs.filter(s => selectedSet.has(s.id)).length;
+      const escPId = escapeJsInlineAttr(p.id);
+      const escPTitle = escapeJsInlineAttr(p.title);
+
+      return `
+        <div class="border border-slate-200 rounded-xl bg-slate-50/60 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 px-3 py-2.5">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <input type="checkbox" ${pChecked ? "checked" : ""} ${pDisabled ? "disabled" : ""} onchange="toggleMatrixCategory('${escPId}', this.checked)" class="rounded text-teal-700 w-4 h-4 shrink-0 cursor-pointer" title="Chọn cả nhóm ${p.title}" />
+              <button type="button" onclick="${toggleFnName}('${escPTitle}')" class="flex items-center gap-1.5 min-w-0 flex-1 text-left">
+                ${subs.length > 0 ? `<span class="${accentCls} text-xs font-bold w-3.5 text-center shrink-0">${isExpanded ? "▾" : "▸"}</span>` : `<span class="w-3.5 shrink-0"></span>`}
+                <span class="font-bold text-slate-800 truncate text-sm">${p.title}</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${selectedSubCount > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-700 text-white">${selectedSubCount}</span>` : ""}
+              ${subs.length > 0 ? `<button type="button" onclick="${toggleFnName}('${escPTitle}')" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${subs.length} mục</button>` : ""}
+            </div>
+          </div>
+          ${isExpanded && subs.length > 0 ? `
+          <div class="bg-white border-t ${subBorderCls} divide-y divide-slate-100">
+            ${subs.map(s => {
+              const sChecked = selectedSet.has(s.id);
+              const sDisabled = !sChecked && atLimit;
+              const escSId = escapeJsInlineAttr(s.id);
+              return `
+                <label class="flex items-center gap-2.5 pl-9 pr-3 py-2 text-xs sm:text-sm ${
+                  sChecked ? "bg-teal-50/70 text-teal-950 font-semibold cursor-pointer" : sDisabled ? "text-slate-400 opacity-60 cursor-not-allowed" : "text-slate-700 hover:bg-slate-50 cursor-pointer"
+                }">
+                  <input type="checkbox" ${sChecked ? "checked" : ""} ${sDisabled ? "disabled" : ""} onchange="toggleMatrixCategory('${escSId}', this.checked)" class="rounded text-teal-700 w-4 h-4 shrink-0" />
+                  <span class="truncate">${s.title}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="space-y-2">
+        ${matrixActiveGroupTab === "all" ? `<h4 class="text-xs font-bold uppercase tracking-wide ${accentCls} pt-1">${headingLabel}</h4>` : ""}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-start">${cardsHtml}</div>
+      </div>
+    `;
+  };
+
+  const parts = [];
+  if (matrixActiveGroupTab === "all" || matrixActiveGroupTab === "summary") {
+    const items = allItems.filter(i => i.group === "summary");
+    if (items.length) {
+      parts.push(`<div class="space-y-2">${matrixActiveGroupTab === "all" ? `<h4 class="text-xs font-bold uppercase tracking-wide text-sky-700 pt-1">Tổng hợp</h4>` : ""}<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${items.map(renderFlatRow).join("")}</div></div>`);
+    }
+  }
+  if (matrixActiveGroupTab === "all" || matrixActiveGroupTab === "income") {
+    parts.push(renderAccordionSection("income", "Khoản Thu", "text-emerald-700", "border-emerald-100", expandedMatrixIncGroups, "toggleMatrixIncGroup"));
+  }
+  if (matrixActiveGroupTab === "all" || matrixActiveGroupTab === "expense") {
+    parts.push(renderAccordionSection("expense", "Khoản Chi", "text-rose-700", "border-rose-100", expandedMatrixExpGroups, "toggleMatrixExpGroup"));
+  }
+  if (matrixActiveGroupTab === "all" || matrixActiveGroupTab === "loan") {
+    const items = allItems.filter(i => i.group === "loan");
+    if (items.length) {
+      parts.push(`<div class="space-y-2">${matrixActiveGroupTab === "all" ? `<h4 class="text-xs font-bold uppercase tracking-wide text-indigo-700 pt-1">Mượn &amp; Vay</h4>` : ""}<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${items.map(renderFlatRow).join("")}</div></div>`);
+    }
+  }
+  if (matrixActiveGroupTab === "all" || matrixActiveGroupTab === "saving") {
+    const items = allItems.filter(i => i.group === "saving");
+    if (items.length) {
+      parts.push(`<div class="space-y-2">${matrixActiveGroupTab === "all" ? `<h4 class="text-xs font-bold uppercase tracking-wide text-amber-700 pt-1">Tiết kiệm</h4>` : ""}<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${items.map(renderFlatRow).join("")}</div></div>`);
+    }
+  }
+
+  pickerEl.innerHTML = parts.filter(Boolean).join("") || `<p class="text-xs text-slate-400 py-8 text-center">Không có danh mục nào.</p>`;
 }
 
 function toggleMatrixCategory(id, isChecked) {
@@ -7526,6 +7701,7 @@ function computeMatrixCellValue(itemId, rowMap) {
     return (rowMap.totalIncome || 0) - (rowMap.totalExpense || 0);
   }
   if (kind === "inc_cat") return rowMap.incCat[key] || 0;
+  if (kind === "inc_sub") return rowMap.incSub[key] || 0;
   if (kind === "exp_cat") return rowMap.expCat[key] || 0;
   if (kind === "exp_sub") return rowMap.expSub[key] || 0;
   if (kind === "loan_lend") return rowMap.loanLend || 0;
@@ -7566,10 +7742,10 @@ function renderMonthlyMatrix() {
     <tr>
       <th class="px-2.5 sm:px-3.5 py-2 bg-slate-100 border-r border-slate-200 whitespace-nowrap sticky left-0 z-20 shadow-[2px_0_4px_-2px_rgba(15,23,42,0.12)]">Tháng</th>
       ${activeCols.map(col => `
-        <th class="px-2.5 sm:px-3.5 py-2 bg-slate-100 text-right whitespace-nowrap border-r border-slate-200/70">
-          <div class="flex items-center justify-end gap-1">
-            <span class="px-1 py-0.5 rounded text-[9px] sm:text-[10px] font-semibold normal-case ${col.badgeClass}">${col.groupLabel}</span>
-            <span class="font-bold text-slate-800">${col.title}</span>
+        <th class="px-2.5 sm:px-3.5 py-2 bg-slate-100 text-right whitespace-nowrap border-r border-slate-200/70 align-bottom">
+          <div class="flex flex-col items-end gap-0.5">
+            <span class="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-semibold normal-case leading-none ${col.badgeClass}">${col.groupLabel}</span>
+            <span class="font-bold text-slate-800 leading-tight">${col.title}</span>
           </div>
         </th>
       `).join("")}
@@ -7582,6 +7758,7 @@ function renderMonthlyMatrix() {
       totalIncome: 0,
       totalExpense: 0,
       incCat: {},
+      incSub: {},
       expCat: {},
       expSub: {},
       loanLend: 0,
@@ -7609,6 +7786,10 @@ function renderMonthlyMatrix() {
     if (t.flow === "income") {
       bucket.totalIncome += amt;
       bucket.incCat[cat] = (bucket.incCat[cat] || 0) + amt;
+      if (sub) {
+        const subKey = `${cat}::${sub}`;
+        bucket.incSub[subKey] = (bucket.incSub[subKey] || 0) + amt;
+      }
     } else if (t.flow === "expense") {
       bucket.totalExpense += amt;
       bucket.expCat[cat] = (bucket.expCat[cat] || 0) + amt;
@@ -7988,6 +8169,7 @@ function renderLoans() {
 
 // ==================== 11. DASHBOARD & CHARTS ====================
 let expandedDashCategories = new Set();
+let expandedDashIncomeCategories = new Set();
 
 function toggleDashCategoryExpand(cat) {
   if (!cat) return;
@@ -7995,6 +8177,16 @@ function toggleDashCategoryExpand(cat) {
     expandedDashCategories.delete(cat);
   } else {
     expandedDashCategories.add(cat);
+  }
+  renderDashboard();
+}
+
+function toggleDashIncomeCategoryExpand(cat) {
+  if (!cat) return;
+  if (expandedDashIncomeCategories.has(cat)) {
+    expandedDashIncomeCategories.delete(cat);
+  } else {
+    expandedDashIncomeCategories.add(cat);
   }
   renderDashboard();
 }
@@ -8030,7 +8222,7 @@ function openHistoryFilteredByGroup(flow, category, subcategory = "") {
   }
 
   populateHistorySubcategoryFilter();
-  if (subSel && flow === "expense") {
+  if (subSel && (flow === "expense" || flow === "income")) {
     if (subcategory) {
       const hasSubOption = [...subSel.options].some(o => o.value === subcategory);
       if (!hasSubOption) {
@@ -8259,29 +8451,85 @@ function renderDashboard() {
   });
 
   const incTotals = {};
+  const incSubTotalsByCat = {};
   incTxs.forEach(t => {
     const icat = t.category || "Thu nhập khác";
-    incTotals[icat] = (incTotals[icat] || 0) + Number(t.amount || 0);
+    const sub = String(t.subcategory || "").trim() || "(Chung / Không tiểu mục)";
+    const amt = Number(t.amount || 0);
+    incTotals[icat] = (incTotals[icat] || 0) + amt;
+    if (!incSubTotalsByCat[icat]) incSubTotalsByCat[icat] = {};
+    incSubTotalsByCat[icat][sub] = (incSubTotalsByCat[icat][sub] || 0) + amt;
   });
   const sortedIncs = Object.entries(incTotals).sort((a, b) => b[1] - a[1]);
   const incListEl = document.getElementById("incomeBreakdownList");
   incListEl.innerHTML = sortedIncs.map(([icat, amt]) => {
     const pct = totalInc > 0 ? ((amt / totalInc) * 100).toFixed(1) : 0;
+    const isExpanded = expandedDashIncomeCategories.has(icat);
+    const subEntries = Object.entries(incSubTotalsByCat[icat] || {}).sort((a, b) => b[1] - a[1]);
+    const hasSubItems = subEntries.length > 0 && !(subEntries.length === 1 && subEntries[0][0] === "(Chung / Không tiểu mục)");
+
+    const subListHtml = isExpanded
+      ? `<div class="mt-2 mb-1 pl-4 pr-1 py-1.5 bg-slate-50/90 border-l-2 border-emerald-400 rounded-r-lg space-y-1.5">
+          ${subEntries.map(([subName, subAmt]) => {
+            const subPctOfCat = amt > 0 ? ((subAmt / amt) * 100).toFixed(1) : 0;
+            const subPctOfTotal = totalInc > 0 ? ((subAmt / totalInc) * 100).toFixed(1) : 0;
+            return `
+              <div data-inc-sub-row="1" data-cat="${icat.replace(/"/g, '&quot;')}" data-sub="${subName.replace(/"/g, '&quot;')}" class="flex items-center justify-between gap-2 py-1 px-2 rounded hover:bg-emerald-50/80 cursor-pointer select-none transition" title="Nhấn giữ hoặc nhấp đúp để xem giao dịch tiểu mục này">
+                <div class="min-w-0 flex items-center gap-1.5">
+                  <span class="text-emerald-600 text-[11px]">•</span>
+                  <span class="text-slate-700 font-medium truncate text-xs">${subName}</span>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="font-semibold text-slate-800 text-xs">${formatVND(subAmt)}</span>
+                  <span class="text-[11px] text-slate-400 ml-1">(${subPctOfCat}% nhóm • ${subPctOfTotal}%)</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>`
+      : "";
+
     return `
-      <div data-inc-cat-row="${icat.replace(/"/g, '&quot;')}" class="py-2.5 px-2 -mx-2 rounded-lg flex items-center justify-between gap-2 hover:bg-emerald-50/50 cursor-pointer select-none transition" title="Nhấn giữ hoặc nhấp đúp để mở Lịch sử nguồn thu ${icat}">
-        <span class="font-medium text-slate-700 truncate">${icat}</span>
-        <div class="text-right shrink-0">
-          <span class="font-bold text-emerald-700">${formatVND(amt)}</span>
-          <span class="text-xs text-slate-400 ml-1.5">(${pct}%)</span>
+      <div class="py-2">
+        <div data-inc-cat-row="${icat.replace(/"/g, '&quot;')}" class="flex items-center justify-between gap-2 px-2 py-1 -mx-2 rounded-lg hover:bg-emerald-50/50 cursor-pointer select-none transition" title="Nhấp để xổ tiểu mục • Nhấn giữ hoặc nhấp đúp để mở Lịch sử nhóm ${icat}">
+          <div class="min-w-0 flex items-center gap-1.5">
+            <span class="text-xs font-bold ${hasSubItems ? 'text-emerald-700' : 'text-slate-300'} w-3.5 inline-block text-center">${isExpanded ? '▾' : '▸'}</span>
+            <span class="font-semibold text-slate-800 truncate">${icat}</span>
+            ${hasSubItems ? `<span class="text-[10px] px-1.5 py-0.2 bg-slate-100 text-slate-500 rounded-full">${subEntries.length}</span>` : ''}
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-bold text-emerald-700">${formatVND(amt)}</span>
+            <span class="text-xs text-slate-400 ml-1.5">(${pct}%)</span>
+          </div>
         </div>
+        ${subListHtml}
       </div>
     `;
   }).join("") || `<p class="text-slate-400 py-4 text-center">Chưa có dữ liệu thu nhập trong khoảng thời gian này.</p>`;
 
   incListEl.querySelectorAll("[data-inc-cat-row]").forEach(rowEl => {
     const incName = rowEl.getAttribute("data-inc-cat-row");
+    rowEl.addEventListener("click", () => {
+      if (rowEl.dataset.longPressed === "1") {
+        rowEl.dataset.longPressed = "0";
+        return;
+      }
+      toggleDashIncomeCategoryExpand(incName);
+    });
     attachLongPressHistoryTrigger(rowEl, () => {
       openHistoryFilteredByGroup("income", incName);
+    });
+  });
+
+  incListEl.querySelectorAll("[data-inc-sub-row]").forEach(subEl => {
+    const catName = subEl.getAttribute("data-cat");
+    const subName = subEl.getAttribute("data-sub");
+    attachLongPressHistoryTrigger(subEl, () => {
+      if (subName === "(Chung / Không tiểu mục)") {
+        openHistoryFilteredByGroup("income", catName);
+      } else {
+        openHistoryFilteredByGroup("income", catName, subName);
+      }
     });
   });
 
@@ -8359,7 +8607,7 @@ function sanitizeImportedJsonArray(arr, kind) {
         flow,
         amount: amt,
         category: catStr,
-        subcategory: flow === "expense" ? String(raw.subcategory || raw.chiTiet || "").trim() : "",
+        subcategory: String(raw.subcategory || raw.chiTiet || "").trim(),
         note: noteStr,
         source: String(raw.source || raw.nguonTien || (flow === "income" ? "BIDV" : "Tiền mặt")).trim(),
         excludeFromStats
@@ -8732,7 +8980,7 @@ function evaluateUtilityFormulaExpr(formulaStr, vars) {
     .replace(/,/g, ".");
 
   // Kiểm tra chỉ chứa tên biến hợp lệ, số, phép toán và hàm Math cơ bản
-  const stripped = expr.replace(/\b(elecOld|elecNew|elecUsed|elecPrice|elecTotal|waterOld|waterNew|waterUsed|waterPrice|waterTotal|extraFee|Math\.max|Math\.min|Math\.round|Math\.floor|Math\.ceil|max|min|round)\b/g, "0");
+  const stripped = expr.replace(/\b(elecOld|elecNew|elecUsed|elecPrice|elecTotal|waterOld|waterNew|waterUsed|waterPrice|waterTotal|roomRent|extraFee|Math\.max|Math\.min|Math\.round|Math\.floor|Math\.ceil|max|min|round)\b/g, "0");
   if (!/^[0-9+\-*/().\s]+$/.test(stripped)) {
     return { ok: false, value: 0, error: "Có ký tự hoặc tên biến chưa hợp lệ" };
   }
@@ -8741,7 +8989,7 @@ function evaluateUtilityFormulaExpr(formulaStr, vars) {
     const fn = new Function(
       "elecOld", "elecNew", "elecUsed", "elecPrice", "elecTotal",
       "waterOld", "waterNew", "waterUsed", "waterPrice", "waterTotal",
-      "extraFee",
+      "roomRent", "extraFee",
       `"use strict"; const max=Math.max, min=Math.min, round=Math.round; return (${expr});`
     );
     const res = fn(
@@ -8755,6 +9003,7 @@ function evaluateUtilityFormulaExpr(formulaStr, vars) {
       Number(vars.waterUsed || 0),
       Number(vars.waterPrice || 0),
       Number(vars.waterTotal || 0),
+      Number(vars.roomRent || 0),
       Number(vars.extraFee || 0)
     );
     if (typeof res !== "number" || !isFinite(res) || isNaN(res)) {
@@ -8769,25 +9018,26 @@ function evaluateUtilityFormulaExpr(formulaStr, vars) {
 function computeUtilityAmounts(rawInputs, customFormulas = null) {
   const uc = getUtilitiesConfig();
   const elecOld = Number(rawInputs.elecOld || 0);
-  const elecNew = Number(rawInputs.elecNew || 0);
+  const elecNew = rawInputs.elecNew === "" || rawInputs.elecNew === null || rawInputs.elecNew === undefined ? elecOld : Number(rawInputs.elecNew || 0);
   const elecUsed = Math.max(0, elecNew - elecOld);
   const elecPrice = Number(rawInputs.elecPrice ?? uc.defaultElecPrice ?? 3500);
 
   const waterOld = Number(rawInputs.waterOld || 0);
-  const waterNew = Number(rawInputs.waterNew || 0);
+  const waterNew = rawInputs.waterNew === "" || rawInputs.waterNew === null || rawInputs.waterNew === undefined ? waterOld : Number(rawInputs.waterNew || 0);
   const waterUsed = Math.max(0, waterNew - waterOld);
   const waterPrice = Number(rawInputs.waterPrice ?? uc.defaultWaterPrice ?? 15000);
 
+  const roomRent = Number(rawInputs.roomRent || 0);
   const extraFee = Number(rawInputs.extraFee || 0);
 
   const elecF = customFormulas?.elecFormula ?? uc.elecFormula ?? "(elecNew - elecOld) * elecPrice";
   const waterF = customFormulas?.waterFormula ?? uc.waterFormula ?? "(waterNew - waterOld) * waterPrice";
-  const totalF = customFormulas?.totalFormula ?? uc.totalFormula ?? "elecTotal + waterTotal + extraFee";
+  const totalF = customFormulas?.totalFormula ?? uc.totalFormula ?? "roomRent + elecTotal + waterTotal + extraFee";
 
   const baseVars = {
     elecOld, elecNew, elecUsed, elecPrice, elecTotal: 0,
     waterOld, waterNew, waterUsed, waterPrice, waterTotal: 0,
-    extraFee
+    roomRent, extraFee
   };
 
   const elecRes = evaluateUtilityFormulaExpr(elecF, baseVars);
@@ -8797,12 +9047,12 @@ function computeUtilityAmounts(rawInputs, customFormulas = null) {
   const waterTotal = waterRes.ok ? waterRes.value : Math.round(waterUsed * waterPrice);
 
   const totalRes = evaluateUtilityFormulaExpr(totalF, { ...baseVars, elecTotal, waterTotal });
-  const totalAmount = totalRes.ok ? totalRes.value : Math.round(elecTotal + waterTotal + extraFee);
+  const totalAmount = totalRes.ok ? totalRes.value : Math.round(roomRent + elecTotal + waterTotal + extraFee);
 
   return {
     elecOld, elecNew, elecUsed, elecPrice, elecTotal,
     waterOld, waterNew, waterUsed, waterPrice, waterTotal,
-    extraFee, totalAmount,
+    roomRent, extraFee, totalAmount,
     elecOk: elecRes.ok, elecError: elecRes.error,
     waterOk: waterRes.ok, waterError: waterRes.error,
     totalOk: totalRes.ok, totalError: totalRes.error
@@ -8842,11 +9092,11 @@ function applyUtilFormulaPreset(preset) {
   if (preset === "standard") {
     elecInp.value = "(elecNew - elecOld) * elecPrice";
     waterInp.value = "(waterNew - waterOld) * waterPrice";
-    totalInp.value = "elecTotal + waterTotal + extraFee";
+    totalInp.value = "roomRent + elecTotal + waterTotal + extraFee";
   } else if (preset === "fixedWater") {
     elecInp.value = "(elecNew - elecOld) * elecPrice";
     waterInp.value = "100000";
-    totalInp.value = "elecTotal + waterTotal + extraFee";
+    totalInp.value = "roomRent + elecTotal + waterTotal + extraFee";
   }
   previewUtilFormulaConfig();
 }
@@ -8857,6 +9107,8 @@ function syncUtilConfigInputsFromState() {
   const r2 = document.getElementById("utilRoom2NameInput");
   const ep = document.getElementById("utilDefaultElecPriceInput");
   const wp = document.getElementById("utilDefaultWaterPriceInput");
+  const rr = document.getElementById("utilDefaultRoomRentInput");
+  const ex = document.getElementById("utilDefaultExtraFeeInput");
   const ef = document.getElementById("utilElecFormulaInput");
   const wf = document.getElementById("utilWaterFormulaInput");
   const tf = document.getElementById("utilTotalFormulaInput");
@@ -8865,6 +9117,8 @@ function syncUtilConfigInputsFromState() {
   if (r2 && document.activeElement !== r2) r2.value = uc.rooms[1]?.name || "Phòng 2";
   if (ep && document.activeElement !== ep) ep.value = Number(uc.defaultElecPrice ?? 3500);
   if (wp && document.activeElement !== wp) wp.value = Number(uc.defaultWaterPrice ?? 15000);
+  if (rr && document.activeElement !== rr) rr.value = Number(uc.defaultRoomRent ?? 0);
+  if (ex && document.activeElement !== ex) ex.value = Number(uc.defaultExtraFee ?? 0);
   if (ef && document.activeElement !== ef) ef.value = uc.elecFormula || "(elecNew - elecOld) * elecPrice";
   if (wf && document.activeElement !== wf) wf.value = uc.waterFormula || "(waterNew - waterOld) * waterPrice";
   if (tf && document.activeElement !== tf) tf.value = uc.totalFormula || "elecTotal + waterTotal + extraFee";
@@ -8879,9 +9133,11 @@ function previewUtilFormulaConfig() {
   const totalFormula = document.getElementById("utilTotalFormulaInput")?.value || "";
   const elecPrice = Number(document.getElementById("utilDefaultElecPriceInput")?.value || 3500);
   const waterPrice = Number(document.getElementById("utilDefaultWaterPriceInput")?.value || 15000);
+  const roomRent = Number(document.getElementById("utilDefaultRoomRentInput")?.value || 0);
+  const extraFee = Number(document.getElementById("utilDefaultExtraFeeInput")?.value || 0);
 
   const sample = computeUtilityAmounts(
-    { elecOld: 100, elecNew: 150, elecPrice, waterOld: 10, waterNew: 15, waterPrice, extraFee: 20000 },
+    { elecOld: 100, elecNew: 150, elecPrice, waterOld: 10, waterNew: 15, waterPrice, roomRent, extraFee },
     { elecFormula, waterFormula, totalFormula }
   );
 
@@ -8893,7 +9149,7 @@ function previewUtilFormulaConfig() {
   if (errs.length > 0) {
     previewEl.innerHTML = `<span class="text-rose-600 font-semibold">⚠ ${errs.join(" • ")}</span>`;
   } else {
-    previewEl.innerHTML = `Thử nhanh (50 kWh điện, 5 m³ nước, phí khác 20.000 ₫): Điện <strong class="text-amber-800">${formatVND(sample.elecTotal)}</strong> + Nước <strong class="text-sky-800">${formatVND(sample.waterTotal)}</strong> + Phí khác 20.000 ₫ ⇒ Tổng thành tiền: <strong class="text-teal-800">${formatVND(sample.totalAmount)}</strong>`;
+    previewEl.innerHTML = `Thử nhanh (50 kWh điện, 5 m³ nước, tiền phòng ${formatVND(roomRent)}, phí khác ${formatVND(extraFee)}): Điện <strong class="text-amber-800">${formatVND(sample.elecTotal)}</strong> + Nước <strong class="text-sky-800">${formatVND(sample.waterTotal)}</strong> ⇒ Tổng: <strong class="text-teal-800">${formatVND(sample.totalAmount)}</strong>`;
   }
 }
 
@@ -8903,9 +9159,11 @@ async function saveUtilFormulaConfig() {
   const r2Name = (document.getElementById("utilRoom2NameInput")?.value || "").trim() || "Phòng 2";
   const defaultElecPrice = Math.max(0, Number(document.getElementById("utilDefaultElecPriceInput")?.value || 0));
   const defaultWaterPrice = Math.max(0, Number(document.getElementById("utilDefaultWaterPriceInput")?.value || 0));
+  const defaultRoomRent = Math.max(0, Number(document.getElementById("utilDefaultRoomRentInput")?.value || 0));
+  const defaultExtraFee = Math.max(0, Number(document.getElementById("utilDefaultExtraFeeInput")?.value || 0));
   const elecFormula = (document.getElementById("utilElecFormulaInput")?.value || "").trim() || "(elecNew - elecOld) * elecPrice";
   const waterFormula = (document.getElementById("utilWaterFormulaInput")?.value || "").trim() || "(waterNew - waterOld) * waterPrice";
-  const totalFormula = (document.getElementById("utilTotalFormulaInput")?.value || "").trim() || "elecTotal + waterTotal + extraFee";
+  const totalFormula = (document.getElementById("utilTotalFormulaInput")?.value || "").trim() || "roomRent + elecTotal + waterTotal + extraFee";
 
   const check = computeUtilityAmounts(
     { elecOld: 100, elecNew: 150, elecPrice: defaultElecPrice, waterOld: 10, waterNew: 15, waterPrice: defaultWaterPrice, extraFee: 0 },
@@ -8923,6 +9181,8 @@ async function saveUtilFormulaConfig() {
   ];
   uc.defaultElecPrice = defaultElecPrice;
   uc.defaultWaterPrice = defaultWaterPrice;
+  uc.defaultRoomRent = defaultRoomRent;
+  uc.defaultExtraFee = defaultExtraFee;
   uc.elecFormula = elecFormula;
   uc.waterFormula = waterFormula;
   uc.totalFormula = totalFormula;
@@ -9159,12 +9419,22 @@ function onUtilModalRoomChange() {
   const roomId = document.getElementById("utilRoomId").value;
   const uc = getUtilitiesConfig();
   const latest = getLatestReadingForRoom(roomId);
-  document.getElementById("utilElecOld").value = latest ? Number(latest.elecNew || 0) : 0;
-  document.getElementById("utilElecNew").value = latest ? Number(latest.elecNew || 0) : 0;
-  document.getElementById("utilElecPrice").value = latest ? Number(latest.elecPrice || uc.defaultElecPrice) : Number(uc.defaultElecPrice || 3500);
-  document.getElementById("utilWaterOld").value = latest ? Number(latest.waterNew || 0) : 0;
-  document.getElementById("utilWaterNew").value = latest ? Number(latest.waterNew || 0) : 0;
-  document.getElementById("utilWaterPrice").value = latest ? Number(latest.waterPrice || uc.defaultWaterPrice) : Number(uc.defaultWaterPrice || 15000);
+  const oldElec = latest ? Number(latest.elecNew || 0) : 0;
+  const oldWater = latest ? Number(latest.waterNew || 0) : 0;
+  const elecNewEl = document.getElementById("utilElecNew");
+  const waterNewEl = document.getElementById("utilWaterNew");
+  document.getElementById("utilElecOld").value = oldElec;
+  elecNewEl.value = "";
+  elecNewEl.placeholder = oldElec > 0 ? `> ${oldElec}` : "Nhập số mới";
+  document.getElementById("utilElecPrice").value = Number(uc.defaultElecPrice ?? 3500);
+  document.getElementById("utilWaterOld").value = oldWater;
+  waterNewEl.value = "";
+  waterNewEl.placeholder = oldWater > 0 ? `> ${oldWater}` : "Nhập số mới";
+  document.getElementById("utilWaterPrice").value = Number(uc.defaultWaterPrice ?? 15000);
+  const rentEl = document.getElementById("utilRoomRent");
+  if (rentEl) rentEl.value = Number(uc.defaultRoomRent ?? 0);
+  const extraEl = document.getElementById("utilExtraFee");
+  if (extraEl) extraEl.value = Number(uc.defaultExtraFee ?? 0);
   updateUtilityModalPreview();
 }
 
@@ -9188,6 +9458,8 @@ function openUtilityModal(utilId = null, defaultRoomId = null) {
     document.getElementById("utilWaterOld").value = Number(u.waterOld || 0);
     document.getElementById("utilWaterNew").value = Number(u.waterNew || 0);
     document.getElementById("utilWaterPrice").value = Number(u.waterPrice ?? uc.defaultWaterPrice);
+    const rentEl = document.getElementById("utilRoomRent");
+    if (rentEl) rentEl.value = Number(u.roomRent || 0);
     document.getElementById("utilExtraFee").value = Number(u.extraFee || 0);
     document.getElementById("utilNote").value = u.note || "";
     document.getElementById("utilPaid").checked = Boolean(u.paid);
@@ -9197,7 +9469,6 @@ function openUtilityModal(utilId = null, defaultRoomId = null) {
     roomSel.value = defaultRoomId || (utilRoomFilter !== "all" ? utilRoomFilter : "room_1");
     document.getElementById("utilMonth").value = new Date().toISOString().slice(0, 7);
     document.getElementById("utilDate").value = new Date().toISOString().slice(0, 10);
-    document.getElementById("utilExtraFee").value = "0";
     document.getElementById("utilNote").value = "";
     document.getElementById("utilPaid").checked = false;
     onUtilModalRoomChange();
@@ -9222,6 +9493,7 @@ function updateUtilityModalPreview() {
     waterOld: document.getElementById("utilWaterOld").value,
     waterNew: document.getElementById("utilWaterNew").value,
     waterPrice: document.getElementById("utilWaterPrice").value,
+    roomRent: document.getElementById("utilRoomRent")?.value || 0,
     extraFee: document.getElementById("utilExtraFee").value
   });
 
@@ -9243,6 +9515,7 @@ async function saveUtilityItem(e) {
     waterOld: document.getElementById("utilWaterOld").value,
     waterNew: document.getElementById("utilWaterNew").value,
     waterPrice: document.getElementById("utilWaterPrice").value,
+    roomRent: document.getElementById("utilRoomRent")?.value || 0,
     extraFee: document.getElementById("utilExtraFee").value
   });
 
@@ -9263,6 +9536,7 @@ async function saveUtilityItem(e) {
     waterUsed: calc.waterUsed,
     waterPrice: calc.waterPrice,
     waterTotal: calc.waterTotal,
+    roomRent: calc.roomRent,
     extraFee: calc.extraFee,
     totalAmount: calc.totalAmount,
     paid: Boolean(document.getElementById("utilPaid").checked),
